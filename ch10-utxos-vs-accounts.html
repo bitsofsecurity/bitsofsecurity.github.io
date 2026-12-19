@@ -1,0 +1,648 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 10. Bitcoin unspent transaction outputs vs. Ethereum accounts - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-10-bitcoin-unspent-transaction-outputs-vs-ethereum-accounts"><a class="header" href="#chapter-10-bitcoin-unspent-transaction-outputs-vs-ethereum-accounts">Chapter 10. Bitcoin unspent transaction outputs vs. Ethereum accounts</a></h1>
+<h2 id="banknotes-and-a-bank-account"><a class="header" href="#banknotes-and-a-bank-account">Banknotes and a bank account</a></h2>
+<p>Think about the two ways you can carry money.</p>
+<p>The first is a wallet full of banknotes and coins. Each note is a separate thing, with its own value printed on it. When you pay for something that costs 7, and you hold a 5 and a 10, you can't tear off 7 from the 10. You hand over the whole 10, and the shop gives you 3 back. Your "balance" is not written anywhere. It is simply the sum of the notes you happen to have.</p>
+<p>The second is a bank account. There is one number, the balance, kept by the bank. When you pay 7, the number goes down by 7. Nothing is handed over whole, and nothing comes back as change.</p>
+<p>Bitcoin works like the wallet of banknotes. Ethereum works like the bank account. That one difference explains most of what looks different in the two tools: why the Bitcoin tool lists forty addresses in two groups, receive and change, while the Ethereum tool lists one address per account and has no change at all; why Bitcoin has descriptors and Ethereum does not; and why a restored Ethereum wallet can look empty for a reason that has nothing to do with your words.</p>
+<p>Chapter 6 showed what the two systems share: the words, the key tree and the curve. This chapter collects everything that truly differs, starting with how each one keeps track of money.</p>
+<h2 id="bitcoin-keeps-coins"><a class="header" href="#bitcoin-keeps-coins">Bitcoin keeps coins</a></h2>
+<h3 id="unspent-outputs"><a class="header" href="#unspent-outputs">Unspent outputs</a></h3>
+<p>A Bitcoin transaction takes some existing coins and turns them into new ones. The Bitcoin developer guide, at developer.bitcoin.org, describes it in two sentences: "Each input spends the satoshis paid to a previous output. Each output then waits as an Unspent Transaction Output (UTXO) until a later input spends it."<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> (A <strong>satoshi</strong> is the smallest unit of bitcoin, one hundred-millionth of a coin.)</p>
+<p>An <strong>unspent transaction output</strong>, or <strong>UTXO</strong>, is one banknote. It has an amount, and it is locked to one of your addresses. The same guide goes on: "When your Bitcoin wallet tells you that you have a 10,000 satoshi balance, it really means that you have 10,000 satoshis waiting in one or more UTXOs."<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup> Your wallet adds up the notes and shows you the total. The network never stores that total. It stores the notes. Sparrow, the Bitcoin wallet this guide uses, makes a point of showing them: "Instead of trying to fit an account model, Sparrow embraces Bitcoin's UTXO model."<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<h3 id="change"><a class="header" href="#change">Change</a></h3>
+<p>Now the part that surprises people. A banknote can only be spent whole. In the developer guide's words: "because a UTXO can only be spent once, the full value of the included UTXOs must be spent or given to a miner as a transaction fee. Few people will have UTXOs that exactly match the amount they want to pay, so most transactions include a change output."<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<p>Here is an example with made-up amounts. You hold one UTXO of 0.5 BTC and want to pay someone 0.2 BTC. Your wallet builds a transaction with:</p>
+<ul>
+<li><strong>one input:</strong> your 0.5 BTC UTXO, spent whole;</li>
+<li><strong>output 1:</strong> 0.2 BTC to the person you are paying;</li>
+<li><strong>output 2:</strong> 0.2999 BTC back to you, the <strong>change</strong>;</li>
+<li>and the 0.0001 BTC left over goes to the miner as the fee.</li>
+</ul>
+<p>Check the sum: 0.2 + 0.2999 + 0.0001 = 0.5 (our calculation). Every satoshi of the input is accounted for. The old 0.5 note is gone for good, and two new notes exist: one belongs to the person you paid, one to you.</p>
+<p>The change goes back to you, but not to the address it came from. The developer guide explains that change outputs could reuse the old address, "but for the reasons described in the next subsection, it is highly recommended that change outputs be sent to a new P2PKH or P2SH address."<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup> (Those are older address types; the same advice holds for the <code>bc1q</code> addresses in the tools.) The reason in the next subsection is privacy: a fresh address for every payment and every piece of change makes it far harder for an outsider to follow your coins.<sup class="footnote-reference" id="fr-3-3"><a href="#footnote-3">3</a></sup></p>
+<p>So a Bitcoin wallet needs a steady supply of new addresses of its own, for two different jobs: addresses to hand out to people who pay you, and addresses for its own change. That is exactly what the two lists in the Bitcoin tool are.</p>
+<h3 id="receive-and-change-two-chains"><a class="header" href="#receive-and-change-two-chains">Receive and change: two chains</a></h3>
+<p>Chapter 8 showed the five levels of a path, <code>m / purpose' / coin_type' / account' / change / address_index</code>. The fourth level, <strong>change</strong>, is always 0 or 1, and it splits each account into two separate lists of addresses. 0 is for addresses that are meant to be seen outside your wallet: the ones you give to people who pay you. 1 is for addresses that are never shown to anyone: your wallet uses them only to send itself the change described in the previous section.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> You could, technically, ask someone to pay you at a change address, and the coins would arrive. But the change chain is meant for your wallet's own change, and BIP44 has wallets search for used addresses on the receive chain only, as the next section shows. So hand out receive addresses only.</p>
+<p>So, below each account, the tree splits in two:</p>
+<ul>
+<li><strong><code>/0/…</code>, the receive chain</strong> (BIP44's "external chain"): addresses you give to other people.</li>
+<li><strong><code>/1/…</code>, the change chain</strong> (BIP44's "internal chain"): addresses your wallet uses for its own change. You never hand these out.</li>
+</ul>
+<p>Both chains are normal (not hardened) steps, so the account xpub can list both (chapter 8). The Bitcoin tool shows them as two lists, each address with its full path.<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-14a-receive-addresses-test-phrase.png" alt="Figure 10.1. The Bitcoin tool, section 2, public test phrase, no passphrase: First 20 receive addresses, from m/84'/0'/0'/0/0 (bc1qcr8te4kr609gcawutmrza0j4xv80j" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 10.1.</strong> <em>The Bitcoin tool, section 2, public test phrase, no passphrase: <strong>First 20 receive addresses</strong>, from <code>m/84'/0'/0'/0/0</code> (<code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>) to <code>m/84'/0'/0'/0/19</code>. The fourth number in every path is 0: the receive chain.</em></p>
+</figcaption>
+</figure>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-14b-change-addresses-test-phrase.png" alt="Figure 10.2. The same wallet: First 20 change addresses, from m/84'/0'/0'/1/0 (bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el) to m/84'/0'/0'/1/19. The fourth numbe" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 10.2.</strong> <em>The same wallet: <strong>First 20 change addresses</strong>, from <code>m/84'/0'/0'/1/0</code> (<code>bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el</code>) to <code>m/84'/0'/0'/1/19</code>. The fourth number is 1: the change chain.</em></p>
+</figcaption>
+</figure>
+<div class="note test">
+<p class="note-title">Test it: three addresses from the standard itself</p>
+<p>With the <strong>public test phrase only</strong>, in the Bitcoin tool, section 2, no passphrase, press <strong>Derive wallet details</strong> and look at the two lists. Then open BIP84 (note 6) and scroll to "Test vectors". It lists three addresses for this phrase:</p>
+<ul>
+<li>"Account 0, first receiving address = m/84'/0'/0'/0/0": <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code></li>
+<li>"Account 0, second receiving address = m/84'/0'/0'/0/1": <code>bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g</code></li>
+<li>"Account 0, first change address = m/84'/0'/0'/1/0": <code>bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el</code></li>
+</ul>
+<p>Find each one in the tool, by its path. Receive 00, receive 01 and change 00 match the standard, character for character.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> The standard itself puts the first change address at <code>…/1/0</code>, on its own chain.</p>
+</div>
+<h2 id="why-twenty-the-gap-limit"><a class="header" href="#why-twenty-the-gap-limit">Why twenty: the gap limit</a></h2>
+<p>When you restore a wallet from your words, the wallet has no list of addresses. It never had one. As chapter 8 showed, it recomputes them from the seed. But a chain has billions of possible addresses. How does the wallet know when to stop looking for ones you have used?</p>
+<p>BIP44 gives the rule: "Address gap limit is currently set to 20. If the software hits 20 unused addresses in a row, it expects there are no used addresses beyond this point and stops searching the address chain."<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup></p>
+<p>BIP44 adds two details that explain the shape of the tool:</p>
+<ul>
+<li><strong>Only the receive chain is searched that way.</strong> "We scan just the external chains, because internal chains receive only coins that come from the associated external chains."<sup class="footnote-reference" id="fr-4-3"><a href="#footnote-4">4</a></sup> Change only ever comes from your own spending, so it follows the receive chain.</li>
+<li><strong>Wallets should stop you creating a gap.</strong> "Wallet software should warn when the user is trying to exceed the gap limit on an external chain by generating a new address."<sup class="footnote-reference" id="fr-4-4"><a href="#footnote-4">4</a></sup></li>
+</ul>
+<p>The practical lesson: if you hand out more than twenty receive addresses that are never paid, and someone then pays the twenty-first, a freshly restored wallet following this rule may not see it. The coins are not lost. The wallet simply has not looked far enough. But it is one more way a restored wallet can look emptier than it is.</p>
+<p>This is also why the Bitcoin tool shows <strong>twenty</strong> addresses on each chain: the standard look-ahead window.<sup class="footnote-reference" id="fr-5-2"><a href="#footnote-5">5</a></sup> If your wallet and the tool agree on the first twenty, they are computing the same chain, and every later address follows from the same keys.</p>
+<p>If a restored wallet does look emptier than it should, it can be told to look further. Sparrow's documentation gives the gap limit as the likely reason when a restored wallet is missing newer transactions, and the fix is to raise it: in the wallet's <strong>Settings</strong> tab, click <strong>Advanced</strong>, increase the value, then <strong>Close</strong> and <strong>Apply</strong>. It also advises against raising it too far, because the wallet then takes longer to load.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></p>
+<h2 id="bitcoin-paths-one-number-for-each-kind-of-address"><a class="header" href="#bitcoin-paths-one-number-for-each-kind-of-address">Bitcoin paths: one number for each kind of address</a></h2>
+<h3 id="purpose-and-coin-type"><a class="header" href="#purpose-and-coin-type">Purpose and coin type</a></h3>
+<p>Chapter 8 left two numbers unexplained: the <code>84'</code> and the <code>0'</code> at the start of <code>m/84'/0'/0'/0/0</code>.</p>
+<p>The first level is the <strong>purpose</strong>. BIP43 introduced it to stop wallets that all claim to follow BIP32 from building incompatible trees: "This purpose determines the further structure beneath this node."<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup> Each later standard takes its own BIP number as its purpose number. BIP44 uses <code>44'</code>; BIP84 says "For the purpose-path level it uses 84'".<sup class="footnote-reference" id="fr-6-2"><a href="#footnote-6">6</a></sup></p>
+<p>Why would Bitcoin need several layouts? Because Bitcoin has several <strong>script types</strong>: different ways of locking a coin to a key, each with its own kind of address. BIP84 is the layout for one of them, which it calls P2WPKH: it "uses the same account-structure as defined in BIP 44 and BIP 49, but only uses a different purpose value to indicate the different transaction serialization method."<sup class="footnote-reference" id="fr-6-3"><a href="#footnote-6">6</a></sup> P2WPKH addresses are the ones starting <code>bc1q</code> (chapter 6), usually called <strong>native SegWit</strong>. Some other purpose numbers you may meet:</p>
+<p><strong>Table 10.1.</strong> <em>Purpose numbers and the address types they stand for</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Purpose</th><th>Standard</th><th>Address type</th><th>First address of the test phrase starts</th></tr></thead><tbody>
+<tr><td><code>48'</code></td><td>BIP48</td><td>Multisig, native SegWit (P2WSH)</td><td><code>bc1q…</code>, but needs several keys (chapter 19)</td></tr>
+<tr><td><code>49'</code></td><td>BIP49</td><td>SegWit "nested" inside an older format<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></td><td>(not shown by the tools)</td></tr>
+<tr><td><code>84'</code></td><td>BIP84</td><td>Native SegWit, P2WPKH</td><td><code>bc1q…</code> (the Bitcoin tool)</td></tr>
+<tr><td><code>86'</code></td><td>BIP86</td><td>Taproot, P2TR<sup class="footnote-reference" id="fr-9-2"><a href="#footnote-9">9</a></sup></td><td><code>bc1p…</code> (BIP86's own test values)</td></tr>
+</tbody></table>
+</div>
+<p>The Bitcoin tool does native SegWit (<code>84'</code>) only.<sup class="footnote-reference" id="fr-5-3"><a href="#footnote-5">5</a></sup> That is deliberate: one address type, done carefully and tested against the standard. Multisig wallets, which need more than one key to spend, follow BIP48 instead. It adds one more level for the script type, so a native SegWit multisig account sits at <code>m/48'/0'/0'/2'</code>. Multisig is covered in full in chapter 19.</p>
+<p>The second level is the <strong>coin type</strong>. BIP44: "This level creates a separate subtree for every cryptocoin, avoiding reusing addresses across cryptocoins".<sup class="footnote-reference" id="fr-4-5"><a href="#footnote-4">4</a></sup> The numbers are kept in a public register, SLIP-0044, where Bitcoin is <code>0</code> and Ether is <code>60</code>.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup> That is where the <code>60'</code> in every Ethereum path comes from.</p>
+<p>So there are two layers. BIP44 set out the five levels, <code>m / purpose' / coin_type' / account' / change / address_index</code>, and took <code>44'</code> as its own purpose.<sup class="footnote-reference" id="fr-4-6"><a href="#footnote-4">4</a></sup> BIP84 kept the same five levels and changed only the purpose, to <code>84'</code>, for <code>bc1q</code> addresses.<sup class="footnote-reference" id="fr-6-4"><a href="#footnote-6">6</a></sup> Ethereum wallets use BIP44's layout as it stands, with coin type <code>60'</code>:<sup class="footnote-reference" id="fr-10-2"><a href="#footnote-10">10</a></sup> the first address on the Ethereum tool's standard path is <code>m/44'/60'/0'/0/0</code> (chapter 8).</p>
+<p>The two levels you will meet most often are the account and the one below it. BIP44 makes the account level hardened, and the level below it not: "Public derivation is used at this level."<sup class="footnote-reference" id="fr-4-7"><a href="#footnote-4">4</a></sup> That is why one public key at the lower level can list a whole chain of addresses.</p>
+<p><strong>Table 10.2.</strong> <em>The account level and the level below it</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Level</th><th>Name in BIP44</th><th>Bitcoin (BIP84)</th><th>Ethereum (standard path)</th><th>What a key at this level derives</th></tr></thead><tbody>
+<tr><td>3</td><td>account (hardened)</td><td><code>m/84'/0'/0'</code></td><td><code>m/44'/60'/0'</code></td><td>The whole account: every chain below it. Bitcoin wallets show its public key as the account xpub (chapter 8).</td></tr>
+<tr><td>4</td><td>change (not hardened)</td><td><code>m/84'/0'/0'/0</code> (receive) or <code>m/84'/0'/0'/1</code> (change)</td><td><code>m/44'/60'/0'/0</code></td><td>One chain of addresses: <code>…/0</code>, <code>…/1</code>, <code>…/2</code> and so on. The Ethereum tool shows its extended keys at this level (chapter 8).</td></tr>
+</tbody></table>
+</div>
+<p>Some wallets show the Bitcoin account key as a <code>zpub</code> instead of an <code>xpub</code>. It is the same key with a different version prefix, which BIP84 defines (chapter 8).</p>
+<h3 id="why-the-type-matters-when-you-restore"><a class="header" href="#why-the-type-matters-when-you-restore">Why the type matters when you restore</a></h3>
+<p>The same words, with a different purpose number, give a completely different branch of the tree, and so different addresses. BIP84 is frank about the consequence: "This BIP is not backwards compatible by design … An incompatible wallet will not discover accounts at all and the user will notice that something is wrong."<sup class="footnote-reference" id="fr-6-5"><a href="#footnote-6">6</a></sup></p>
+<p>In plain words: if you restore your words into a wallet that looks under <code>44'</code> while your coins sit under <code>84'</code>, the wallet looks empty. Your mnemonic words are correct. Your passphrase is right. The wallet is simply looking in the wrong branch. This is the Bitcoin version of a problem that Ethereum has in a sharper form, as you will see below.</p>
+<p>So your words, your passphrase and the path together are the whole description of a wallet. The words alone don't say which branch you used. That is the problem descriptors solve.</p>
+<h2 id="descriptors-a-wallet-written-as-one-line"><a class="header" href="#descriptors-a-wallet-written-as-one-line">Descriptors: a wallet written as one line</a></h2>
+<h3 id="the-problem"><a class="header" href="#the-problem">The problem</a></h3>
+<p>Here is how the authors of the descriptor standard, BIP380, describe it: "Given just the private keys, it is not possible for restored wallets to know which kinds of output scripts and addresses to produce. This has lead to incompatibilities between wallets when restoring a backup or exporting data for a watch only wallet."<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup></p>
+<p>A <strong>descriptor</strong> is their answer: one line of text that says exactly which addresses a wallet uses. The Bitcoin tool shows these two for the test phrase, and a third that combines them, which comes up below:<sup class="footnote-reference" id="fr-5-4"><a href="#footnote-5">5</a></sup></p>
+<p><strong>Receive descriptor:</strong>
+<code>wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/0/*)#afwvtk2s</code></p>
+<p><strong>Change descriptor:</strong>
+<code>wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/1/*)#vatdkr6g</code></p>
+<p>It looks dense. It is made of pieces you already know.</p>
+<h3 id="reading-it-origin-key-rest"><a class="header" href="#reading-it-origin-key-rest">Reading it: origin, key, rest</a></h3>
+<p>Start at the outside and work in.</p>
+<p><strong><code>wpkh( … )</code></strong> is the script type. It stands for "witness public key hash", the P2WPKH type from the previous section: the <code>bc1q</code> addresses. BIP382 says it "takes a single key expression as an argument and produces a P2WPKH output script."<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup> So this one word replaces the guesswork of the purpose number.</p>
+<p>Inside the brackets is the <strong>key expression</strong>, and it has three parts. Here is the receive descriptor again, with the parts marked:</p>
+<pre><code>wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZ…PC7PW6V/0/*)#afwvtk2s
+     └──── origin ──────┘└───── key ────────┘└rest┘
+</code></pre>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d09-descriptor.svg" alt="Figure 10.3. Reading a descriptor: origin, key, rest. The test phrase's receive descriptor, as the Bitcoin tool shows it. Origin [73c5da0a/84h/0h/0h]: which wal" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 10.3.</strong> <em>Reading a descriptor: origin, key, rest. The test phrase's receive descriptor, as the Bitcoin tool shows it. Origin <code>[73c5da0a/84h/0h/0h]</code>: which wallet (fingerprint) and which path to the key. Key <code>xpub6CatWdiZ…PC7PW6V</code>: the account's extended public key. Rest <code>/0/*</code>: the receive chain, every index; <code>/1/*</code> is the change chain. Checksum <code>#afwvtk2s</code>: catches typos in the whole line (BIP380).</em></p>
+</figcaption>
+</figure>
+<p><strong>The origin: <code>[73c5da0a/84h/0h/0h]</code>.</strong> This is a note about where the key came from. BIP380 defines it as "Exactly 8 hex characters for the fingerprint of the key where the derivation starts", followed by the "derivation steps between the fingerprint and the key that follows".<sup class="footnote-reference" id="fr-11-2"><a href="#footnote-11">11</a></sup> So it says: start at the wallet whose master fingerprint is <code>73c5da0a</code> (chapter 8), and go down <code>84h</code>, then <code>0h</code>, then <code>0h</code>. That is <code>m/84'/0'/0'</code>, the account, the same path the tool shows in its <strong>Derivation path</strong> row. The row writes the hardened steps with <code>'</code> and the descriptor with <code>h</code>: two spellings of the same thing, as chapter 8 showed. More on that below.</p>
+<p>Notice that all three steps are hardened. From chapter 8 you know what that means: they can only be worked out with the private key. Nobody holding only the xpub could compute them. That is why they are written down as a <em>note</em>, rather than something a wallet calculates. A signing device that holds your seed uses this note to find the matching private keys. A watch-only wallet uses it to tell the signing device which keys to use.</p>
+<p><strong>The key: <code>xpub6CatWdiZ…PC7PW6V</code>.</strong> The account's extended public key, the same <strong>Account xpub</strong> the tool shows a few rows above. BIP380 explains why it is the account xpub, and not the root: when a descriptor is shared without private keys, "The exporter should derive the extended public key at the last hardened derivation step and use that extended public key as the key in the descriptor."<sup class="footnote-reference" id="fr-11-3"><a href="#footnote-11">11</a></sup> The last hardened step is the account, so the account xpub is the key.</p>
+<p><strong>The rest: <code>/0/*</code>.</strong> The steps <em>after</em> the key, which anyone with the xpub can follow, because they are normal steps. <code>/0</code> is the receive chain. The <code>*</code> means every child: in BIP380's words, it denotes "all direct unhardened … children".<sup class="footnote-reference" id="fr-11-4"><a href="#footnote-11">11</a></sup> So <code>/0/*</code> means receive address 0, 1, 2 and so on. In the change descriptor, the rest is <code>/1/*</code>: the change chain.</p>
+<p>The tool's third line, <strong>Receive and change descriptor</strong>, puts both in one. Its rest is <code>/&lt;0;1&gt;/*</code>, which means "chain 0 and chain 1". BIP389 added this form because the two lines are almost identical; in its words, "Thus it is useful to have a notation to represent both descriptors as a single descriptor where one of the derivation steps is a pair of values." A wallet reads the first number as the receive chain and the second as the change chain.<sup class="footnote-reference" id="fr-11-5"><a href="#footnote-11">11</a></sup> Everything before the <code>&lt;</code> is the same as in the other two lines. This is the line Sparrow shows for a wallet (chapter 15).</p>
+<p>Put back together, the pieces give the full paths of the address lists:</p>
+<p><strong>Table 10.3.</strong> <em>From descriptor to full path</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Origin</th><th>+ key's steps</th><th>= full path</th><th>Address</th></tr></thead><tbody>
+<tr><td><code>m/84'/0'/0'</code></td><td><code>/0/0</code></td><td><code>m/84'/0'/0'/0/0</code></td><td>receive 0, <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code></td></tr>
+<tr><td><code>m/84'/0'/0'</code></td><td><code>/0/1</code></td><td><code>m/84'/0'/0'/0/1</code></td><td>receive 1, <code>bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g</code></td></tr>
+<tr><td><code>m/84'/0'/0'</code></td><td><code>/1/0</code></td><td><code>m/84'/0'/0'/1/0</code></td><td>change 0, <code>bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el</code></td></tr>
+</tbody></table>
+</div>
+<p>Those full paths are exactly what each line of the tool's address lists shows.<sup class="footnote-reference" id="fr-5-5"><a href="#footnote-5">5</a></sup></p>
+<h3 id="one-address-or-a-whole-wallet"><a class="header" href="#one-address-or-a-whole-wallet">One address, or a whole wallet</a></h3>
+<p>The split matters, and moving the bracket changes the meaning. Compare the tool's receive descriptor with a line like this:</p>
+<p><code>wpkh([73c5da0a/84h/0h/0h/0/0]KEY)</code></p>
+<p>Here the origin goes all the way down to one address, <code>m/84'/0'/0'/0/0</code>, and the key after the bracket would be the single public key of that one address, not an xpub. BIP380 allows a plain public key there: "66 hex character string beginning with 02 or 03 representing a compressed public key".<sup class="footnote-reference" id="fr-11-6"><a href="#footnote-11">11</a></sup> There is no <code>*</code> and no rest. That descriptor describes exactly one address. It is not a wallet.</p>
+<p>So when you look at a descriptor, find the closing bracket. What comes before it tells you how the key was reached. What comes after it tells you which addresses the line covers.</p>
+<h3 id="why-the-split-matters-for-your-backup"><a class="header" href="#why-the-split-matters-for-your-backup">Why the split matters for your backup</a></h3>
+<p>The two halves do two different jobs:</p>
+<ul>
+<li><strong>The key and the rest</strong> (<code>xpub…/0/*</code> and <code>xpub…/1/*</code>) are enough to list every address of the account. That is a watch-only wallet: it can see, but never spend.</li>
+<li><strong>The origin</strong> (<code>[73c5da0a/84h/0h/0h]</code>) tells a device that holds the seed which path leads to the private keys for those addresses.</li>
+</ul>
+<p>Your words and passphrase can recreate all of it, if you also know the path. The descriptor <em>is</em> the path, written down in a form wallets can read. And because it contains the xpub, it is private information in the same way (chapter 8): it reveals every address and the whole history of the account. Treat a descriptor like a bank statement.</p>
+<h3 id="the-checksum-and-the--against-h-problem"><a class="header" href="#the-checksum-and-the--against-h-problem">The checksum, and the <code>'</code> against <code>h</code> problem</a></h3>
+<p>The last part, <code>#afwvtk2s</code>, is a checksum over the whole line, much like the checksum in your words (chapter 7). BIP380 describes it as "an error correcting checksum similar to bech32", and lists what it guarantees; for example, "Any 1 symbol error is always detected", and "Random errors have a chance of 1 in 2^40 of being undetected."<sup class="footnote-reference" id="fr-11-7"><a href="#footnote-11">11</a></sup></p>
+<p>There is one catch. Chapter 8 showed that tools write a hardened step as <code>'</code> or as <code>h</code>. BIP380 allows both: "the hardened indicator h may be replaced with alternative hardened indicator of '".<sup class="footnote-reference" id="fr-11-8"><a href="#footnote-11">11</a></sup> They mean the same thing. But the checksum is calculated over the exact characters, so the two spellings of the same wallet get different checksums, without anything being wrong.</p>
+<p>The Bitcoin tool does what Sparrow and Specter DIY do: it shows paths with <code>'</code> and writes <code>h</code> in its descriptors. So for the same wallet, its checksums and theirs are the same. Other tools may write <code>'</code> in their descriptors, and then the checksum differs. If it does, compare the parts: the <strong>fingerprint, the path, the xpub and the first addresses</strong>, and treat a different checksum as a question of spelling, not an alarm.<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup></p>
+<div class="note test">
+<p class="note-title">Test it: compute the checksum yourself</p>
+<p>BIP380 publishes the checksum as a short piece of Python. You can run it on any computer: a descriptor holds no private key, and this is the public test phrase. (For a real wallet, remember that a descriptor is private information; keep it on your own offline computer.)</p>
+<ol>
+<li>Open BIP380 (note 11), find the Python code under "Checksum", and copy it, from <code>INPUT_CHARSET = …</code> to the end of <code>descsum_create</code>, into a file called <code>descsum.py</code>.</li>
+<li>Add these three lines at the end of the file:</li>
+</ol>
+<pre><code>x = "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V"
+print(descsum_create("wpkh([73c5da0a/84h/0h/0h]" + x + "/0/*)"))
+print(descsum_create("wpkh([73c5da0a/84'/0'/0']" + x + "/0/*)"))
+</code></pre>
+<ol start="3">
+<li>Run <code>python3 descsum.py</code>.</li>
+</ol>
+<p>The first line ends <code>#afwvtk2s</code>, the checksum the Bitcoin tool shows. The second, the same wallet written with <code>'</code>, ends <code>#wc3n3van</code>.<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup> Same fingerprint, same path, same xpub, same addresses; a different checksum. That is why the tool tells you to compare the xpub and the addresses first.</p>
+</div>
+<p>The Bitcoin tool shows the descriptors so you can compare them with your wallet's.<sup class="footnote-reference" id="fr-5-6"><a href="#footnote-5">5</a></sup> Chapter 14 walks through those fields, and chapter 15 compares them with Sparrow.</p>
+<h2 id="ethereum-keeps-accounts"><a class="header" href="#ethereum-keeps-accounts">Ethereum keeps accounts</a></h2>
+<h3 id="a-balance-and-a-counter"><a class="header" href="#a-balance-and-a-counter">A balance and a counter</a></h3>
+<p>Now the bank account. ethereum.org describes an Ethereum account as "an entity with an ether (ETH) balance that can send messages on Ethereum".<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup> Among the fields the network stores for every account are these two:</p>
+<ul>
+<li><strong><code>balance</code></strong>: "The number of wei owned by this address." (A <strong>wei</strong> is the smallest unit of ether; there are 10^18 wei per ETH.)</li>
+<li><strong><code>nonce</code></strong>: "A counter that indicates the number of transactions sent from an externally-owned account".<sup class="footnote-reference" id="fr-15-2"><a href="#footnote-15">15</a></sup></li>
+</ul>
+<p>That is the bank account in two lines: one number for how much you have, and one for how many payments you have made. There are no banknotes. When you send 0.2 ETH from an account holding 0.5, the network lowers your balance and raises the recipient's, and adds one to your nonce. Nothing is spent whole. Nothing comes back as change.</p>
+<p>The <strong>nonce</strong> is a running count. ethereum.org's page on transactions calls it "a sequentially incrementing counter which indicates the transaction number from the account".<sup class="footnote-reference" id="fr-15-3"><a href="#footnote-15">15</a></sup> Your first transaction carries nonce 0, the next 1, and so on. It also protects you: the accounts page adds that "Only one transaction with a given nonce can be executed for each account, protecting against replay attacks where signed transactions are repeatedly broadcast and re-executed."<sup class="footnote-reference" id="fr-15-4"><a href="#footnote-15">15</a></sup> You rarely see it, but it is the bank account's statement number: one count per account, not one per banknote.</p>
+<p>An "externally-owned account" is the kind made from a private key, the kind your words produce. The other kind, a contract account, is a program on the network; it comes up again below. ethereum.org adds a line worth keeping in mind: "An account is not a wallet. A wallet is an interface or application that lets you interact with your Ethereum account".<sup class="footnote-reference" id="fr-15-5"><a href="#footnote-15">15</a></sup></p>
+<p>Ledger, describing how its own app lays out accounts, puts the whole difference in one sentence: "Unlike the UTXO model, the crypto assets using the Account model have only one address for each account." And, in the same paragraph: "There is no "change address" for this kind of crypto assets."<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<h3 id="what-this-means-for-the-tool"><a class="header" href="#what-this-means-for-the-tool">What this means for the tool</a></h3>
+<p>Everything about the Ethereum tool's layout follows from this:</p>
+<ul>
+<li><strong>One address per account.</strong> An Ethereum account <em>is</em> its address. There is no reason to make a fresh address for every payment, because nothing is being split into notes. You can use one address for years.</li>
+<li><strong>No change chain.</strong> There is no change, so there is nothing to send it to. The fourth level of the path is always <code>0</code>.</li>
+<li><strong>No descriptor.</strong> Ethereum has one standard address type for accounts made from keys (chapter 6), so there is no script type to record. And Ethereum wallets show no fingerprint (chapter 6). The check is the address itself.</li>
+</ul>
+<h3 id="two-ways-to-number-your-accounts"><a class="header" href="#two-ways-to-number-your-accounts">Two ways to number your accounts</a></h3>
+<p>If every account has one address, how does a wallet give you a second account? Here Ethereum wallets have taken two different paths through the same tree, and the Ethereum tool shows both.</p>
+<p><strong>The standard path</strong> keeps one BIP44 account, <code>0'</code>, and counts upwards in the last number:</p>
+<p><code>m/44'/60'/0'/0/0</code>, <code>m/44'/60'/0'/0/1</code>, <code>m/44'/60'/0'/0/2</code>, …</p>
+<p><strong>The Ledger Live path</strong> makes a new hardened BIP44 account for each address, and always takes the first address inside it:</p>
+<p><code>m/44'/60'/0'/0/0</code>, <code>m/44'/60'/1'/0/0</code>, <code>m/44'/60'/2'/0/0</code>, …</p>
+<p>Ledger's article gives the general pattern for coins that use accounts, where "the last two level are usually equal to "0"".<sup class="footnote-reference" id="fr-16-2"><a href="#footnote-16">16</a></sup> The tool's second list is the <strong>Ledger Live path</strong>, with one hardened account per address.<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup></p>
+<p>Look at the two lists of paths. They start at the same place: account <code>0'</code>, chain <code>0</code>, index <code>0</code>. So <strong>address #1 is the same on both</strong>. After that they go different ways: the standard path moves along the last number, the Ledger Live path moves along the third. From #2 onwards, every address is different.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-03c-standard-and-ledger-live-side-by-side.png" alt="Figure 10.4. The Ethereum tool, section 2, public test phrase, no passphrase. Left: the standard path, #1 to #3 at m/44'/60'/0'/0/0, /0/1, /0/2. Right: the Ledg" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 10.4.</strong> <em>The Ethereum tool, section 2, public test phrase, no passphrase. Left: the standard path, #1 to #3 at <code>m/44'/60'/0'/0/0</code>, <code>/0/1</code>, <code>/0/2</code>. Right: the Ledger Live path, #1 to #3 at <code>m/44'/60'/0'/0/0</code>, <code>m/44'/60'/1'/0/0</code>, <code>m/44'/60'/2'/0/0</code>. #1 is <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code> on both; #2 is <code>0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0</code> on the standard path and <code>0x78839F6054d7ed13918bAe0473BA31b1Ca9D7265</code> on the Ledger Live path.</em></p>
+<p><em><strong>Private keys are shown in this screenshot.</strong> They belong to the public test phrase only, which anyone can open.</em></p>
+</figcaption>
+</figure>
+<p>That is the practical point, and the tool notes it under the Ledger Live list: address #1 is the same on both paths, and from #2 onwards they differ. It is the usual reason a restored wallet looks empty.<sup class="footnote-reference" id="fr-17-2"><a href="#footnote-17">17</a></sup></p>
+<p>Picture it. You used a wallet that follows the Ledger Live path, and your coins sit in accounts #1 and #2. You restore your words into a wallet that follows the standard path. Account #1 appears with its balance, which is reassuring. Account #2 is empty. Your mnemonic words are correct, your passphrase is right, and the money is still there. It is at <code>m/44'/60'/1'/0/0</code>, and the new wallet is looking at <code>m/44'/60'/0'/0/1</code>. The fix is a wallet that can look on the right path; chapter 16 covers how to tell which one you need.</p>
+<p>That is the Ethereum form of the Bitcoin problem from the purpose section: the same words, a different branch, an empty-looking wallet. It is sharper in Ethereum because the two paths agree on the first account, so a quick check of #1 passes and the problem only shows up later.</p>
+<div class="note test">
+<p class="note-title">Test it: two paths, one tree</p>
+<p>With the <strong>public test phrase only</strong>, in the Ethereum tool, section 2, no passphrase, press <strong>Derive wallet details</strong>.</p>
+<ol>
+<li>Compare #1 in both lists. Both are <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>.</li>
+<li>Compare #2. Standard path: <code>0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0</code>. Ledger Live path: <code>0x78839F6054d7ed13918bAe0473BA31b1Ca9D7265</code>.<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup></li>
+<li>Copy the Ledger Live #2 address into section 3, <strong>Check an address</strong>, and press <strong>Check address</strong>. Under <strong>Wallet in section 2</strong>, the tool tells you where it found it: address #2 on the Ledger Live path, <code>m/44'/60'/1'/0/0</code>.<sup class="footnote-reference" id="fr-19-1"><a href="#footnote-19">19</a></sup></li>
+</ol>
+<p>When you check a real wallet, compare at least the first two or three addresses, never just #1. Address #1 can't tell the two paths apart.</p>
+</div>
+<p>Chapter 8 showed one more consequence. The standard path's addresses are all normal children of one key at <code>m/44'/60'/0'/0</code>, so the tool's <strong>Extended public key at m/44'/60'/0'/0</strong> can list all of them. The Ledger Live addresses each sit behind their own hardened account step, so no single xpub can list them.</p>
+<h2 id="the-ethereum-address-checksum"><a class="header" href="#the-ethereum-address-checksum">The Ethereum address checksum</a></h2>
+<h3 id="capital-letters-as-a-check"><a class="header" href="#capital-letters-as-a-check">Capital letters as a check</a></h3>
+<p>Chapter 6 showed that a Bitcoin address carries a strong checksum inside it. An Ethereum address, as the network sees it, is just 40 hex characters. Hex uses the digits 0 to 9 and the letters a to f, and the network does not care whether a letter is written as a capital or small. So <code>0x9858effd…</code> and <code>0x9858EFFD…</code> are the same address.</p>
+<p>In 2016, EIP-55 turned that freedom into a check.<sup class="footnote-reference" id="fr-20-1"><a href="#footnote-20">20</a></sup> (An <strong>EIP</strong>, Ethereum Improvement Proposal, is Ethereum's version of a BIP.) The idea: take the address in small letters, hash it with Keccak-256 (chapter 6), and use the hash to decide which letters to write as capitals. In the standard's own words: print each letter "in uppercase if the 4*i th bit of the hash of the lowercase hexadecimal address is 1 otherwise print it in lowercase."<sup class="footnote-reference" id="fr-20-2"><a href="#footnote-20">20</a></sup> Digits stay as they are; they have no capital form.</p>
+<p>So the capitals in <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code> are not decoration. They are a fingerprint of the rest of the address. Change any character, and the hash changes completely, and with it the pattern of capitals that <em>should</em> be there. A wallet that checks the pattern will notice that it no longer fits.</p>
+<div class="note look">
+<p class="note-title">Look closer: the capitals of address #1, worked out</p>
+<p>Take address #1 in small letters, <code>9858effd232b4033e47d90003d41ec34ecaeda94</code>, and hash those 40 characters, as text, with Keccak-256. The hash begins <code>bf80d7bc</code>.<sup class="footnote-reference" id="fr-21-1"><a href="#footnote-21">21</a></sup></p>
+<p>EIP-55's JavaScript version uses a simple rule: line up the address and the hash character by character, and write a letter as a capital if the hash character in the same position is 8 or more (8, 9, a to f).<sup class="footnote-reference" id="fr-20-3"><a href="#footnote-20">20</a></sup></p>
+<p><strong>Table 10.4.</strong> <em>The first eight characters of address #1: which letters become capitals</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Position</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead><tbody>
+<tr><td>Address</td><td>9</td><td>8</td><td>5</td><td>8</td><td>e</td><td>f</td><td>f</td><td>d</td></tr>
+<tr><td>Hash</td><td>b</td><td>f</td><td>8</td><td>0</td><td>d</td><td>7</td><td>b</td><td>c</td></tr>
+<tr><td>Result</td><td>9</td><td>8</td><td>5</td><td>8</td><td><strong>E</strong></td><td>f</td><td><strong>F</strong></td><td><strong>D</strong></td></tr>
+</tbody></table>
+</div>
+<p>Position 5: hash <code>d</code> (13), 8 or more, so <strong>E</strong>. Position 6: hash <code>7</code>, less than 8, so <code>f</code> stays small. Positions 7 and 8: <code>b</code> and <code>c</code>, so <strong>F</strong> and <strong>D</strong>. Positions 1 to 4 are digits and stay as they are. The result, <code>9858EfFD</code>, is exactly how the address begins in both tools.</p>
+<p>One warning if you try this at home: Keccak-256 is not the function many programming libraries call SHA3-256 (chapter 6). Use a real Keccak-256, or the result will not match.</p>
+</div>
+<h3 id="how-strong-is-it"><a class="header" href="#how-strong-is-it">How strong is it?</a></h3>
+<p>EIP-55 gives its own figures: "On average there will be 15 check bits per address, and the net probability that a randomly generated address if mistyped will accidentally pass a check is 0.0247%."<sup class="footnote-reference" id="fr-20-4"><a href="#footnote-20">20</a></sup> Both numbers can be worked out from the rule:</p>
+<ul>
+<li>Each of the 16 hex characters is a letter in 6 cases out of 16 (a to f). Over 40 characters, that is 40 × 6/16 = <strong>15</strong> letters on average, and each letter carries one bit of check: capital or not.<sup class="footnote-reference" id="fr-22-1"><a href="#footnote-22">22</a></sup></li>
+<li>A mistyped address has a new, unrelated hash, so each of its letters has a one-in-two chance of happening to be in the right case. For any one character, the chance of passing is 10/16 (a digit, nothing to check) plus 6/16 × 1/2 (a letter that happens to fit), which is 13/16 = 0.8125. For all 40 characters: 0.8125^40 ≈ 0.000247, or <strong>0.0247%</strong>, the EIP's figure.<sup class="footnote-reference" id="fr-22-2"><a href="#footnote-22">22</a></sup></li>
+</ul>
+<p>Address #1 of the test phrase happens to have 16 letters, 10 capitals and 6 small.<sup class="footnote-reference" id="fr-21-2"><a href="#footnote-21">21</a></sup> For that address, a random mistyping slips through about 1 time in 2^16, or 1 in 65,536 (our calculation). EIP-55 is honest that this is "not as good as a 4-byte check code".<sup class="footnote-reference" id="fr-20-5"><a href="#footnote-20">20</a></sup> Bitcoin's bech32 checksum, which "guarantees detection of any error affecting at most 4 characters" (chapter 6), is stronger. But it is far better than nothing.</p>
+<h3 id="all-small-letters-no-check-at-all"><a class="header" href="#all-small-letters-no-check-at-all">All small letters: no check at all</a></h3>
+<p>The check only works if the capitals are there. An address written all in small letters, or all in capitals, is still a valid address, and the network accepts it. But it carries no check. EIP-55's own test cases include "All caps" and "All Lower" addresses as valid.<sup class="footnote-reference" id="fr-20-6"><a href="#footnote-20">20</a></sup></p>
+<p>The Ethereum tool's checker treats all three cases differently.<sup class="footnote-reference" id="fr-19-2"><a href="#footnote-19">19</a></sup> Paste the correct address and it confirms that the checksum is valid, shows the checksummed form, and, if you derived the test phrase in section 2, tells you this is address #1 on both the standard path and the Ledger Live path.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-04-checker-address-1-correct.png" alt="Figure 10.5. The Ethereum tool, section 3, Check an address, with address #1 of the public test phrase, 0x9858EfFD232B4033E47d90003D41EC34EcaEda94: the checksum" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 10.5.</strong> <em>The Ethereum tool, section 3, <strong>Check an address</strong>, with address #1 of the public test phrase, <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>: the checksum is valid, the checksummed form is shown, and the address is found as #1 on both paths.</em></p>
+</figcaption>
+</figure>
+<p>Change the last character from <code>4</code> to <code>5</code>, and the tool refuses it:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-05-checker-address-1-one-character-wrong.png" alt="Figure 10.6. The same address with its last character changed, …Eda95: the checksum fails, and the tool warns in red not to send to this address." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 10.6.</strong> <em>The same address with its last character changed, <code>…Eda95</code>: the checksum fails, and the tool warns in red not to send to this address.</em></p>
+</figcaption>
+</figure>
+<p>The pattern of capitals it saw belongs to <code>…Eda94</code>. If <code>…Eda95</code> were a real address, its own correct pattern would be <code>0x9858EfFD232B4033E47d90003d41EC34ecaeDA95</code>, with capitals in different places.<sup class="footnote-reference" id="fr-21-3"><a href="#footnote-21">21</a></sup> Changing one character changed the expected case of five letters along the address, which is why the mismatch is caught.</p>
+<div class="note test">
+<p class="note-title">Test it: the address with no check</p>
+<p>With the <strong>public test phrase only</strong>, derive section 2 in the Ethereum tool, then in section 3:</p>
+<ol>
+<li>Paste <code>0x9858effd232b4033e47d90003d41ec34ecaeda94</code> (address #1, all small letters) and press <strong>Check address</strong>. The tool accepts the format, but warns that an address in a single case carries no checksum, so a typo cannot be caught, and asks you to compare it character by character with the checksummed form it shows. It still finds the address in your wallet.<sup class="footnote-reference" id="fr-19-3"><a href="#footnote-19">19</a></sup></li>
+<li>Now change the last <code>4</code> to <code>5</code> in that small-letter version and check again. This time the checksum cannot fail: an all-small-letter address has no pattern to fail. The tool shows the same single-case warning, and under <strong>Wallet in section 2</strong> says the address is not among the 40 it derived.<sup class="footnote-reference" id="fr-19-4"><a href="#footnote-19">19</a></sup></li>
+</ol>
+<p>Step 2 is the lesson. Without capitals, a typo produces a perfectly valid-looking address that belongs to nobody you know.</p>
+</div>
+<p>A checksum catches mistakes. It does not catch a deliberate swap. If malware or a scammer replaces the whole address with a different, correctly checksummed one, the check passes, because the new address is valid. Chapter 22 comes back to that. The defence there is to compare the address on a screen you trust, such as a hardware wallet's.</p>
+<h2 id="one-address-on-every-network"><a class="header" href="#one-address-on-every-network">One address on every network</a></h2>
+<h3 id="evm-networks"><a class="header" href="#evm-networks">EVM networks</a></h3>
+<p>Ethereum's way of running programs is called the <strong>Ethereum Virtual Machine</strong>, or <strong>EVM</strong>. Many other networks copy it: separate blockchains with their own coins and their own records, that use the same kind of accounts and the same address format. Arbitrum, Base and Polygon are three examples. The same address is valid on Ethereum and on every EVM network.<sup class="footnote-reference" id="fr-17-3"><a href="#footnote-17">17</a></sup></p>
+<p>The reason is in the address formula. An Ethereum address is made by hashing the public key with Keccak-256, keeping the last 20 bytes, and writing 0x in front.<sup class="footnote-reference" id="fr-15-6"><a href="#footnote-15">15</a></sup> Nothing in that recipe names a network. The same words give the same private key, the same public key and so the same address, on every network that uses the formula.</p>
+<p>That has two sides. The useful side: one backup of your words covers your accounts on all of them, and the tool's addresses are your addresses everywhere. The dangerous side: anyone who sees, photographs or copies a private key controls that account on every one of those networks.<sup class="footnote-reference" id="fr-17-4"><a href="#footnote-17">17</a></sup> A leaked key is not one leak. It is one leak on every network at once.</p>
+<h3 id="when-the-same-address-is-not-yours-wintermute-2022"><a class="header" href="#when-the-same-address-is-not-yours-wintermute-2022">When the same address is not yours: Wintermute, 2022</a></h3>
+<p>There is an exception, and it cost a company 20 million tokens.</p>
+<p>In late May 2022, the Optimism Foundation, which supports one of these EVM networks, engaged Wintermute, a trading firm, to provide liquidity for its new OP token (to make it easy to buy and sell), and allocated it 20 million OP: "a 20 million loan in OP", in Wintermute's words; "a temporary grant", in Optimism's.<sup class="footnote-reference" id="fr-23-1"><a href="#footnote-23">23</a></sup><sup>,</sup><sup class="footnote-reference" id="fr-24-1"><a href="#footnote-24">24</a></sup> The tokens were to be sent on Optimism. Wintermute gave an address for them. As Wintermute explained afterwards: "We had a Gnosis safe deployed on mainnet for a while", and "due to an internal mistake, we've communicated the very same wallet as the receiving address."<sup class="footnote-reference" id="fr-23-2"><a href="#footnote-23">23</a></sup></p>
+<p>A Gnosis Safe is a <strong>contract wallet</strong>: not an account made from a key, but a program on the network, controlled by several keys (a multisig, below). Wintermute's Safe existed on Ethereum. On Optimism, nothing existed at that address yet. The tokens were sent there anyway. Wintermute set out to create its Safe on Optimism at the same address. The Optimism team explained what happened next, as The Block quoted it: "Unfortunately, an attacker was able to deploy the multisig to L2 with different initialization parameters before the recovery operation was completed and took control of the 20 million OP tokens."<sup class="footnote-reference" id="fr-24-2"><a href="#footnote-24">24</a></sup> Wintermute's own lesson was blunt: "having control over mainnet Safe doesn't guarantee control on other EVM compatible chains (unlike ordinary wallets)", and "the initial error is 100% Wintermute's fault".<sup class="footnote-reference" id="fr-23-3"><a href="#footnote-23">23</a></sup> Two days later, the attacker returned 17 million of the tokens to Optimism.<sup class="footnote-reference" id="fr-25-1"><a href="#footnote-25">25</a></sup></p>
+<p>Why could this happen, when the previous section said the same address works everywhere? Because a contract's address is made differently. ethereum.org explains that a contract address "comes from the creator's address and the number of transactions sent from that address", or, with a newer method, from "the creator's address, a value the creator picks (the "salt"), and a hash of the contract's creation code."<sup class="footnote-reference" id="fr-15-7"><a href="#footnote-15">15</a></sup> It depends on who creates it, and how, on each network. Whoever does that first on a new network gets the address there.</p>
+<p>The rule to take away:</p>
+<ul>
+<li><strong>An ordinary address made from your words is yours on every EVM network</strong>, because only your public key goes into it.</li>
+<li><strong>A contract wallet's address is not automatically yours on another network.</strong> Before anyone sends to it on a new network, the wallet must already exist there, under your control.</li>
+</ul>
+<h2 id="several-keys-at-once-multisig"><a class="header" href="#several-keys-at-once-multisig">Several keys at once: multisig</a></h2>
+<p>Everything so far has been one key per address. Multisig ("multiple signatures") is one further step on top of that. You take several wallets of the kind this guide has built, each from its own dice-made seed and each on its own signing device. Then you combine their keys into one wallet, written down as a single descriptor, that needs a set number of them to sign every payment. A common arrangement is "2 of 3": three seeds, kept in three places, any two of which can spend. Lose one, or have one stolen, and the coins are still yours. Each key still signs on its own; the payment simply carries two signatures in place of one.<sup class="footnote-reference" id="fr-26-1"><a href="#footnote-26">26</a></sup></p>
+<p>You already know how such a wallet is written down. BIP383 gives the descriptor: "multi(k,KEY_1,KEY_2,...,KEY_n)", where "k is the threshold - the number of keys that must sign".<sup class="footnote-reference" id="fr-26-2"><a href="#footnote-26">26</a></sup> Each <code>KEY</code> is a key expression like the one earlier in this chapter: an origin with a fingerprint and a path, an xpub, and the rest. Three seeds, three fingerprints, three xpubs, one line.</p>
+<p>That line is what makes the backup different. Every multisig address is built from <strong>all</strong> the public keys together. To find the coins again, a wallet needs every cosigner's xpub, with its fingerprint and path, plus the threshold. Your seeds alone are not enough. With two seeds of a 2-of-3 you can sign, but you cannot recreate the third xpub, and without it you cannot even find the coins. So a multisig backup has two parts: the private keys, and the wallet's configuration. If you lose the configuration and have not kept every xpub, with its fingerprint and derivation path, you will not be able to recover the wallet.<sup class="footnote-reference" id="fr-27-1"><a href="#footnote-27">27</a></sup> The simplest way to keep that configuration is the wallet's descriptor. Keep a copy with each seed backup. Like any descriptor, it is private but cannot spend.</p>
+<p>Chapter 19 explains, step by step, how to set up a multisig wallet and how to use the multisig tool.</p>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>Nothing in the structure. Paths, chains, descriptors and the EIP-55 rule are fixed recipes. No AI makes a change address guessable or a checksum weaker.</p>
+<p>What AI changes is the temptation to ask for help with exactly the problems in this chapter. "My restored wallet is empty" is the kind of question people now paste into a chatbot, often with the evidence attached: a descriptor, an xpub, a list of addresses. In our view, that evidence is your financial history, and a descriptor is your whole account's history in one line (chapter 8). Ask in general terms, about paths and gap limits, with no strings from your wallet in the question, and do the checking on your own offline computer with the tools and this chapter. And no explanation, however convincing, is ever a reason to type your words or a private key into anything to "find" missing coins.</p>
+</div>
+<h2 id="bitcoin-and-ethereum-side-by-side"><a class="header" href="#bitcoin-and-ethereum-side-by-side">Bitcoin and Ethereum, side by side</a></h2>
+<p>Chapter 6 started this table with what the two share (Table 6.3). Here is the second half, everything this chapter added.</p>
+<p><strong>Table 10.5.</strong> <em>Bitcoin and Ethereum: what this chapter added</em></p>
+<div class="table-wrapper"><table><thead><tr><th></th><th>Bitcoin</th><th>Ethereum</th></tr></thead><tbody>
+<tr><td><strong>How money is kept</strong></td><td>Separate coins (UTXOs), each spent whole</td><td>One balance per account, plus a counter (nonce)</td></tr>
+<tr><td><strong>Change</strong></td><td>Yes, to a new address of your own, on the change chain (<code>/1/…</code>)</td><td>None</td></tr>
+<tr><td><strong>Addresses per account</strong></td><td>Many: a new one for each payment is recommended</td><td>One: the account is its address</td></tr>
+<tr><td><strong>Path in the Bitcoin and Ethereum tools</strong></td><td><code>m/84'/0'/0'/0/i</code> (receive) and <code>m/84'/0'/0'/1/i</code> (change)</td><td><code>m/44'/60'/0'/0/i</code> (standard) and <code>m/44'/60'/i'/0/0</code> (Ledger Live)</td></tr>
+<tr><td><strong>Purpose / coin type</strong></td><td><code>84'</code> (native SegWit, BIP84) / <code>0'</code></td><td><code>44'</code> (BIP44) / <code>60'</code></td></tr>
+<tr><td><strong>Address types</strong></td><td>Several (script types); the Bitcoin tool does native SegWit, <code>bc1q…</code>, only</td><td>One for key accounts, <code>0x…</code></td></tr>
+<tr><td><strong>How a wallet is described</strong></td><td>A descriptor: script type, origin, xpub, rest, checksum</td><td>The words and the path; no descriptor convention</td></tr>
+<tr><td><strong>What you compare</strong></td><td>Fingerprint, xpub, first addresses</td><td>First two or three addresses</td></tr>
+<tr><td><strong>Check against typing mistakes</strong></td><td>bech32 checksum, built in</td><td>EIP-55 capitals: about 15 check bits, missing if written in one case</td></tr>
+<tr><td><strong>Same address elsewhere</strong></td><td>Bitcoin only</td><td>Every EVM network (contract wallets excepted)</td></tr>
+<tr><td><strong>Usual reason a restore looks empty</strong></td><td>Wrong passphrase, wrong script type, or used addresses beyond the gap limit</td><td>Wrong passphrase, or the other path (#1 matches, #2 does not)</td></tr>
+</tbody></table>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li><strong>Bitcoin keeps coins.</strong> Your balance is a set of <strong>UTXOs</strong>, each spent whole. Paying usually creates <strong>change</strong>, which goes back to you at a new address.</li>
+<li>Below each Bitcoin account, the tree splits into the <strong>receive chain</strong> (<code>/0/…</code>, addresses you hand out) and the <strong>change chain</strong> (<code>/1/…</code>, your wallet's own change). The Bitcoin tool lists twenty of each, with full paths. Receive 0, receive 1 and change 0 of the test phrase are printed in BIP84 itself.</li>
+<li>The <strong>gap limit</strong> is 20: a restoring wallet stops after twenty unused receive addresses in a row. That is why the tool shows twenty. Payments beyond such a gap are not lost; the wallet needs to look further.</li>
+<li>The first two path levels are the <strong>purpose</strong> (which layout and <strong>script type</strong>: <code>84'</code> is native SegWit, <code>bc1q</code>) and the <strong>coin type</strong> (<code>0'</code> Bitcoin, <code>60'</code> Ether). The same words under a different purpose give a different, empty-looking wallet.</li>
+<li>A <strong>descriptor</strong> writes a wallet as one line: script type <code>wpkh(…)</code>, the <strong>origin</strong> <code>[73c5da0a/84h/0h/0h]</code> (fingerprint and hardened path, kept as a note), the <strong>key</strong> (the account xpub), the <strong>rest</strong> <code>/0/*</code>, <code>/1/*</code> or both at once, <code>/&lt;0;1&gt;/*</code>, and a <strong>checksum</strong>. <code>'</code> and <code>h</code> mean the same but give different checksums: <code>#afwvtk2s</code> against <code>#wc3n3van</code>. The tool writes <code>h</code>, like Sparrow and Specter DIY, so its checksums match theirs. If a checksum differs, compare the parts: the fingerprint, the path, the xpub and the first addresses. A descriptor is private information.</li>
+<li><strong>Ethereum keeps accounts</strong>: a <strong>balance</strong> and a <strong>nonce</strong>. One address per account, no change, no descriptor.</li>
+<li>Ethereum wallets number accounts in two ways: the <strong>standard path</strong> <code>m/44'/60'/0'/0/i</code> and the <strong>Ledger Live path</strong> <code>m/44'/60'/i'/0/0</code>. Address #1 is the same on both; from #2 they differ. That is the usual reason a restored Ethereum wallet looks empty. Always compare more than #1.</li>
+<li><strong>EIP-55</strong> turns capital letters into a checksum: about 15 check bits, and a random mistyping passes 0.0247% of the time (0.8125^40). An address in all small letters has <strong>no check</strong>.</li>
+<li>The same key-made address works on <strong>every EVM network</strong>, and a leaked key is exposed on all of them. A <strong>contract wallet</strong> is different: its address is not automatically yours on another network (Wintermute, 2022).</li>
+<li><strong>Multisig</strong> (for example 2 of 3) is one further step: several dice-made wallets combined into one, written down as a single descriptor with every origin, xpub and the threshold. Each key signs on its own. The backup is more than the seeds: keep the descriptor with each seed backup. Chapter 19 shows how to set one up.</li>
+</ul>
+<p>In the tools, this chapter leads to the <strong>Receive and change descriptor</strong>, <strong>Receive descriptor</strong>, <strong>Change descriptor</strong> and the two address lists in the Bitcoin tool's section 2 (chapter 14); to the <strong>Standard path</strong> and <strong>Ledger Live path</strong> lists in the Ethereum tool's section 2 (chapter 16); and to the address checker in its section 3 (chapter 17). This ends Part III. Next, chapter 11 leaves the theory behind and sets up the place where the tools will run: a quiet, offline computer.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Bitcoin Developer Documentation, "Transactions" (Developer Guides), <a href="https://developer.bitcoin.org/devguide/transactions.html">https://developer.bitcoin.org/devguide/transactions.html</a> , section "Introduction": "Each input spends the satoshis paid to a previous output. Each output then waits as an Unspent Transaction Output (UTXO) until a later input spends it. When your Bitcoin wallet tells you that you have a 10,000 satoshi balance, it really means that you have 10,000 satoshis waiting in one or more UTXOs." The page shows no date. <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p>Sparrow, "Features", <a href="https://sparrowwallet.com/features/">https://sparrowwallet.com/features/</a> : "Sparrow not only supports single sig and multisig with all legacy and Segwit script types, but gives you full control in the wallet creation process"; "all common hardware wallets are supported and can be easily imported using USB or their own file formats" (section "All HD Wallet Types Welcome"); "Instead of trying to fit an account model, Sparrow embraces Bitcoin's UTXO model." (section "Detailed Wallet History"); "USB and airgapped hardware wallet signing is supported" (section "All Sign Here"). The page shows no date. <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>The same page (note 1), end of the section "Transaction Fees And Change": "Since each transaction spends Unspent Transaction Outputs (UTXOs) and because a UTXO can only be spent once, the full value of the included UTXOs must be spent or given to a miner as a transaction fee. Few people will have UTXOs that exactly match the amount they want to pay, so most transactions include a change output."; "Change outputs are regular outputs which spend the surplus satoshis from the UTXOs back to the spender. They can reuse the same P2PKH pubkey hash or P2SH script hash as was used in the UTXO, but for the reasons described in the next subsection, it is highly recommended that change outputs be sent to a new P2PKH or P2SH address." The next subsection, "Avoiding Key Reuse", gives the privacy reasons. The amounts in the example are made up. <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a> <a href="#fr-3-3">↩3</a></p>
+</li>
+<li id="footnote-4">
+<p>BIP44, "Multi-Account Hierarchy for Deterministic Wallets", Marek Palatinus and Pavol Rusnak, <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki</a> . Sections "Coin type" ("This level creates a separate subtree for every cryptocoin, avoiding reusing addresses across cryptocoins and improving privacy issues."), "Change" ("Constant 0 is used for external chain and constant 1 for internal chain (also known as change addresses). External chain is used for addresses that are meant to be visible outside of the wallet (e.g. for receiving payments). Internal chain is used for addresses which are not meant to be visible outside of the wallet and is used for return transaction change. Public derivation is used at this level.") and "Address gap limit" ("Address gap limit is currently set to 20. If the software hits 20 unused addresses in a row, it expects there are no used addresses beyond this point and stops searching the address chain. We scan just the external chains, because internal chains receive only coins that come from the associated external chains. Wallet software should warn when the user is trying to exceed the gap limit on an external chain by generating a new address."). <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a> <a href="#fr-4-3">↩3</a> <a href="#fr-4-4">↩4</a> <a href="#fr-4-5">↩5</a> <a href="#fr-4-6">↩6</a> <a href="#fr-4-7">↩7</a></p>
+</li>
+<li id="footnote-5">
+<p><code>offline_seed_tool_btc.html</code>, section 2: the receive-and-change, receive and change descriptor rows (lines 412–414); the receive and change address lists (lines 422, 424). Code: the path is fixed at <code>m/84'/0'/&lt;account&gt;'</code> (lines 1896–1898, 1905); the descriptors are built as <code>wpkh([fingerprint/84h/0h/accounth]xpub/&lt;0;1&gt;/*)</code>, <code>…/0/*</code> and <code>…/1/*</code>, each with a BIP380 checksum (lines 1909–1921); twenty addresses on each chain, each with its full path, <code>…/0/i</code> and <code>…/1/i</code> (lines 1931–1936); the address encoding is P2WPKH only (<code>encodeP2WPKH</code>). Values for the public test phrase: Figures 10.1 and 10.2. <a href="#fr-5-1">↩</a> <a href="#fr-5-2">↩2</a> <a href="#fr-5-3">↩3</a> <a href="#fr-5-4">↩4</a> <a href="#fr-5-5">↩5</a> <a href="#fr-5-6">↩6</a></p>
+</li>
+<li id="footnote-6">
+<p>BIP84, "Derivation scheme for P2WPKH based accounts", Pavol Rusnak, <a href="https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki</a> : "For the purpose-path level it uses 84'. The rest of the levels are used as defined in BIP44 or BIP49."; "this BIP uses the same account-structure as defined in BIP 44 and BIP 49, but only uses a different purpose value to indicate the different transaction serialization method."; "Backwards Compatibility": "This BIP is not backwards compatible by design as described under considerations. An incompatible wallet will not discover accounts at all and the user will notice that something is wrong." "Test vectors", for the mnemonic <code>abandon … about</code>: "Account 0, first receiving address = m/84'/0'/0'/0/0", "address = bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"; "Account 0, second receiving address = m/84'/0'/0'/0/1", "address = bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g"; "Account 0, first change address = m/84'/0'/0'/1/0", "address = bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el". <a href="#fr-6-1">↩</a> <a href="#fr-6-2">↩2</a> <a href="#fr-6-3">↩3</a> <a href="#fr-6-4">↩4</a> <a href="#fr-6-5">↩5</a></p>
+</li>
+<li id="footnote-7">
+<p>Sparrow Wallet, "Frequently Asked Questions", <a href="https://sparrowwallet.com/docs/faq.html">https://sparrowwallet.com/docs/faq.html</a> , question "I’ve restored my wallet but some of my funds are missing": "it is likely you need to increase the wallet gap limit."; "This is a setting which controls how far ahead a wallet looks in your sequential address list for new transactions."; "You can increase it in the Settings tab by clicking Advanced."; "Increase the gap limit value, Close and then Apply."; "The default is 20 for normal wallets, and 40 for Postmix wallets."; "don’t increase it too much as your wallet loading will take longer." <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>BIP43, "Purpose Field for Deterministic Wallets", <a href="https://github.com/bitcoin/bips/blob/master/bip-0043.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0043.mediawiki</a> : on why it exists, "Multiple implementations may claim they are BIP32 compatible, but in fact they can produce wallets with different logical structures making them non-interoperable."; "We propose the first level of BIP32 tree structure to be used as "purpose". This purpose determines the further structure beneath this node." <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p>BIP49, "Derivation scheme for P2WPKH-nested-in-P2SH based accounts", <a href="https://github.com/bitcoin/bips/blob/master/bip-0049.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0049.mediawiki</a> : "For the purpose-path level it uses 49'." BIP86, "Key Derivation for Single Key P2TR Outputs", <a href="https://github.com/bitcoin/bips/blob/master/bip-0086.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0086.mediawiki</a> : "For the purpose-path level it uses 86'."; its test vectors for the same mnemonic list a first receiving address at "m/86'/0'/0'/0/0" beginning <code>bc1p</code> (<code>bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr</code>). P2TR is the output type usually called Taproot. The tools do not compute either. <a href="#fr-9-1">↩</a> <a href="#fr-9-2">↩2</a></p>
+</li>
+<li id="footnote-10">
+<p>SatoshiLabs, "SLIP-0044: Registered coin types for BIP-0044", <a href="https://github.com/satoshilabs/slips/blob/master/slip-0044.md">https://github.com/satoshilabs/slips/blob/master/slip-0044.md</a> : rows "0 | BTC | Bitcoin" and "60 | ETH | Ether". BIP44 (note 4) points to this list: "This BIP is not a central directory for the registered coin types, please visit SatoshiLabs that maintains the full list". <a href="#fr-10-1">↩</a> <a href="#fr-10-2">↩2</a></p>
+</li>
+<li id="footnote-11">
+<p>BIP380, "Output Script Descriptors General Operation", Pieter Wuille and Ava Chow, <a href="https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki</a> . Motivation: "Given just the private keys, it is not possible for restored wallets to know which kinds of output scripts and addresses to produce. This has lead to incompatibilities between wallets when restoring a backup or exporting data for a watch only wallet." Key expressions: "Exactly 8 hex characters for the fingerprint of the key where the derivation starts (see BIP 32 for details)"; "Followed by zero or more /NUM or /NUMh path elements to indicate the unhardened or hardened derivation steps between the fingerprint and the key that follows."; the key may be a "66 hex character string beginning with 02 or 03 representing a compressed public key" or an "xpub encoded extended public key"; "Optionally followed by a single /* or /*h final step to denote all direct unhardened or hardened children."; "the hardened indicator h may be replaced with alternative hardened indicator of '." Normalisation: "The exporter should derive the extended public key at the last hardened derivation step and use that extended public key as the key in the descriptor." Checksum: "The checksum is an error correcting checksum similar to bech32."; "Any 1 symbol error is always detected."; "Random errors have a chance of 1 in 2^40 of being undetected." (written 2<super>40</super> in the source). The Python reference code is in the section "Checksum". BIP389, "Multipath Descriptor Key Expressions", Ava Chow, <a href="https://github.com/bitcoin/bips/blob/master/bip-0389.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0389.mediawiki</a> : "Thus it is useful to have a notation to represent both descriptors as a single descriptor where one of the derivation steps is a pair of values."; "The common use case for this is to represent descriptors for producing receiving and change addresses. When interpreting for this use case, wallets should use the first descriptor for producing receiving addresses, and the second descriptor for producing change addresses."; "For this use case, the element will commonly be the value /&lt;0;1&gt;" (written with &lt;tt&gt; tags in the source). <a href="#fr-11-1">↩</a> <a href="#fr-11-2">↩2</a> <a href="#fr-11-3">↩3</a> <a href="#fr-11-4">↩4</a> <a href="#fr-11-5">↩5</a> <a href="#fr-11-6">↩6</a> <a href="#fr-11-7">↩7</a> <a href="#fr-11-8">↩8</a></p>
+</li>
+<li id="footnote-12">
+<p>BIP382, "Segwit Output Script Descriptors", <a href="https://github.com/bitcoin/bips/blob/master/bip-0382.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0382.mediawiki</a> : "The wpkh(KEY) expression can be used as a top level expression, or inside of a sh() descriptor. It takes a single key expression as an argument and produces a P2WPKH output script." <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p><code>offline_seed_tool_btc.html</code> (note 5), the note on descriptor notation, lines 416–419. Sparrow: its source code (library <code>drongo</code>, <a href="https://github.com/sparrowwallet/drongo">https://github.com/sparrowwallet/drongo</a> , master branch) writes paths with <code>'</code> by default (<code>KeyDerivation.writePath</code>, <code>ChildNumber.toString</code>) and descriptors with <code>h</code> (<code>OutputDescriptor.writeKey</code>, <code>useApostrophes</code> false); the wallet's descriptor under Settings is the combined <code>/&lt;0;1&gt;/*</code> form, and its descriptor export file also lists separate receive and change lines (Sparrow, <code>wallet/SettingsController.java</code> and <code>io/Descriptor.java</code>). Specter DIY shows <code>[73c5da0a/84h/0h/0h]</code> (Figure 15.2); the library it is built on, embit, writes hardened steps as <code>h</code> (<code>bip32.py</code>, <code>path_to_str</code>). <a href="#fr-13-1">↩</a></p>
+</li>
+<li id="footnote-14">
+<p>The checksums come from BIP380's own Python code, in its section "Checksum" (note 11). The <code>h</code> checksums are the ones the Bitcoin tool shows (Figure 14.4). <a href="#fr-14-1">↩</a></p>
+</li>
+<li id="footnote-15">
+<p>ethereum.org, "Ethereum accounts" (developer documentation), <a href="https://ethereum.org/en/developers/docs/accounts/">https://ethereum.org/en/developers/docs/accounts/</a> , "Page last update: November 10, 2026": "An Ethereum account is an entity with an ether (ETH) balance that can send messages on Ethereum."; "nonce – A counter that indicates the number of transactions sent from an externally-owned account…"; "Only one transaction with a given nonce can be executed for each account, protecting against replay attacks where signed transactions are repeatedly broadcast and re-executed."; "balance – The number of wei owned by this address. Wei is a denomination of ETH and there are 1e+18 wei per ETH."; "You get a public address for your account by taking the last 20 bytes of the Keccak-256 hash of the public key and adding 0x to the beginning."; contract addresses: "The address comes from the creator's address and the number of transactions sent from that address (the "nonce")"; with CREATE2, from "the creator's address, a value the creator picks (the "salt"), and a hash of the contract's creation code."; "An account is not a wallet. A wallet is an interface or application that lets you interact with your Ethereum account, either an externally-owned account or a contract account.". ethereum.org, "Transactions", <a href="https://ethereum.org/en/developers/docs/transactions/">https://ethereum.org/en/developers/docs/transactions/</a> : "nonce - a sequentially incrementing counter which indicates the transaction number from the account". <a href="#fr-15-1">↩</a> <a href="#fr-15-2">↩2</a> <a href="#fr-15-3">↩3</a> <a href="#fr-15-4">↩4</a> <a href="#fr-15-5">↩5</a> <a href="#fr-15-6">↩6</a> <a href="#fr-15-7">↩7</a></p>
+</li>
+<li id="footnote-16">
+<p>Ledger, "Understanding Crypto Addresses and Derivation Paths in Ledger Live", Ledger blog, category "Tech", dated 12/28/2022 on the page, <a href="https://www.ledger.com/blog/understanding-crypto-addresses-and-derivation-paths">https://www.ledger.com/blog/understanding-crypto-addresses-and-derivation-paths</a> , section "Account model": "Unlike the UTXO model, the crypto assets using the Account model have only one address for each account."; "There is no "change address" for this kind of crypto assets."; "So, in the BIP44 derivation path, the last two level are usually equal to "0":", followed by <code>m / purpose' / coin_type' / account' / 0 / 0</code>; then "The derivation path of an Ethereum account in Ledger Wallet looks like:", followed by an image (its caption reads "Ethereum – Derivation Path in Ledger Wallet transaction"). The page's text now calls the app "Ledger Wallet"; its title still says "Ledger Live". Its only Ethereum path in text is the code example <code>eth.getAddress("44'/60'/0'/0/0")</code>, the first account. Named because the tool names the Ledger Live path, not as a recommendation. <a href="#fr-16-1">↩</a> <a href="#fr-16-2">↩2</a></p>
+</li>
+<li id="footnote-17">
+<p><code>offline_seed_tool_eth.html</code>, section 2: note on EVM networks, lines 420–422; list headings, line 425 (standard path) and line 428 (Ledger Live path); note under the Ledger Live heading, lines 429–431. Code: standard path <code>m/44'/60'/0'/0/i</code> (line 1577), Ledger Live path <code>m/44'/60'/i'/0/0</code> (line 1582), twenty of each (<code>ADDRESS_COUNT = 20</code>, line 1458). <a href="#fr-17-1">↩</a> <a href="#fr-17-2">↩2</a> <a href="#fr-17-3">↩3</a> <a href="#fr-17-4">↩4</a></p>
+</li>
+<li id="footnote-18">
+<p>Values as the Ethereum tool shows them, section 2: Figure 10.4. <a href="#fr-18-1">↩</a></p>
+</li>
+<li id="footnote-19">
+<p><code>offline_seed_tool_eth.html</code> (note 17), section 3: the checker's messages, lines 1625 (not an address), 1630–1631 (checksum failed), 1636–1637 (single case, no checksum) and 1640 (checksum valid); the Wallet in section 2 line, 1645–1646; the wording for each path, lines 1579, 1587 and 1590. A single-case address is classified before any checksum is tested (lines 1439–1442), so a mistyped all-small address gives the single-case message. Figures 10.5 and 10.6. Steps 1 and 2 of the "address with no check" box follow from that code. <a href="#fr-19-1">↩</a> <a href="#fr-19-2">↩2</a> <a href="#fr-19-3">↩3</a> <a href="#fr-19-4">↩4</a></p>
+</li>
+<li id="footnote-20">
+<p>EIP-55, "Mixed-case checksum address encoding", Vitalik Buterin and Alex Van de Sande, created 14 January 2016, status Final, <a href="https://eips.ethereum.org/EIPS/eip-55">https://eips.ethereum.org/EIPS/eip-55</a> : "print it in uppercase if the 4*i th bit of the hash of the lowercase hexadecimal address is 1 otherwise print it in lowercase"; "On average there will be 15 check bits per address, and the net probability that a randomly generated address if mistyped will accidentally pass a check is 0.0247%. This is a ~50x improvement over ICAP, but not as good as a 4-byte check code."; the JavaScript implementation, which upper-cases a character <code>if (parseInt(hash[i], 16) &gt;= 8)</code>; test cases "All caps", "All Lower" and "Normal". Source file: <a href="https://github.com/ethereum/ercs/blob/master/ERCS/erc-55.md">https://github.com/ethereum/ercs/blob/master/ERCS/erc-55.md</a> (the EIP now lives in the ERCs repository). <a href="#fr-20-1">↩</a> <a href="#fr-20-2">↩2</a> <a href="#fr-20-3">↩3</a> <a href="#fr-20-4">↩4</a> <a href="#fr-20-5">↩5</a> <a href="#fr-20-6">↩6</a></p>
+</li>
+<li id="footnote-21">
+<p>Keccak-256: chapter 6, note 17. The rule for the capitals: EIP-55 (note 20). The checksummed form of address #1 is the one the Ethereum tool shows (Figure 10.5). <a href="#fr-21-1">↩</a> <a href="#fr-21-2">↩2</a> <a href="#fr-21-3">↩3</a></p>
+</li>
+<li id="footnote-22">
+<p>The 0.0247% figure is EIP-55's (note 20), for "a randomly generated address if mistyped". <a href="#fr-22-1">↩</a> <a href="#fr-22-2">↩2</a></p>
+</li>
+<li id="footnote-23">
+<p>Wintermute, "Message to Optimism community from Wintermute", Optimism governance forum, posted by the user "wishful_cynic" ("On behalf of Wintermute"; The Block, note 24, attributes it to Wintermute's founder and CEO Evgeny Gaevoy), dated "Jun 2022" on the page (8 June 2022 according to The Block's report of the same day), <a href="https://gov.optimism.io/t/message-to-optimism-community-from-wintermute/2595">https://gov.optimism.io/t/message-to-optimism-community-from-wintermute/2595</a> : "As part of the agreement Wintermute received a 20 million loan in OP."; "We had a Gnosis safe deployed on mainnet for a while and due to an internal mistake, we've communicated the very same wallet as the receiving address."; "having control over mainnet Safe doesn't guarantee control on other EVM compatible chains (unlike ordinary wallets)."; "the initial error is 100% Wintermute's fault and as such we will proceed to buy OP every time the attacker sells it". The post also says Wintermute notified Optimism "on the 30th of May"; "late May" in the text is from that and from note 24 (OP went live "at the end of May"). <a href="#fr-23-1">↩</a> <a href="#fr-23-2">↩2</a> <a href="#fr-23-3">↩3</a></p>
+</li>
+<li id="footnote-24">
+<p>Michael McSweeney, "Attacker snipes 20 million OP tokens intended for Wintermute loan", The Block, 8 June 2022, <a href="https://www.theblock.co/post/150966/attacker-snipes-20-million-op-tokens-intended-for-wintermute-loan">https://www.theblock.co/post/150966/attacker-snipes-20-million-op-tokens-intended-for-wintermute-loan</a> : "resulting in the loss of some 20 million OP governance tokens"; the OP token "went live at the end of May"; quoting Optimism, "a temporary grant of 20 million OP tokens was allocated to Wintermute from the Foundation's Partner Fund."; "Wintermute mistakenly provided a multi-signature Ethereum address that had not yet been deployed on Optimism."; quoting the Optimism team, "Wintermute began a recovery operation with the goal to deploy the L1 multisig contract to the same address on L2. Unfortunately, an attacker was able to deploy the multisig to L2 with different initialization parameters before the recovery operation was completed and took control of the 20 million OP tokens.". "L1" and "L2" ("layer 1", "layer 2") are the article's terms for Ethereum and for networks such as Optimism. <a href="#fr-24-1">↩</a> <a href="#fr-24-2">↩2</a></p>
+</li>
+<li id="footnote-25">
+<p>Osato Avan-Nomayo, "Hacker returns 17 million OP tokens", The Block, 10 June 2022, updated the same day, <a href="https://www.theblock.co/post/151344/hacker-returns-17-million-op-tokens">https://www.theblock.co/post/151344/hacker-returns-17-million-op-tokens</a> : "The Wintermute exploiter has returned 17 million OP tokens to the Optimism contract address." (section "Quick take"); "The exploiter still has 1 million OP tokens left in the wallet as of the time of publishing.". <a href="#fr-25-1">↩</a></p>
+</li>
+<li id="footnote-26">
+<p>BIP383, "Multisig Output Script Descriptors", Pieter Wuille and Ava Chow, <a href="https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki</a> : "They are written as multi(k,KEY_1,KEY_2,...,KEY_n). k is the threshold - the number of keys that must sign the input for the script to be valid. KEY_1,KEY_2,...,KEY_n are the key expressions for the multisig." Each key signs separately: the Bitcoin developer guide (note 1), section "Multisig": "The signature script must provide signatures in the same order as the corresponding public keys appear in the pubkey script or redeem script." (Combining several keys' signatures into one does exist, in MuSig2, BIP327, <a href="https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki</a> : signers "cooperatively create ordinary Schnorr signatures valid under the aggregate public key", but it "is a n-of-n multi-signature scheme and not a t-of-n threshold-signature scheme"; not covered in the guide.) <a href="#fr-26-1">↩</a> <a href="#fr-26-2">↩2</a></p>
+</li>
+<li id="footnote-27">
+<p>Bitcoin Design Guide, "Wallet backup" (section "Inheritance wallet"), <a href="https://bitcoin.design/guide/inheritance-wallet/backup/">https://bitcoin.design/guide/inheritance-wallet/backup/</a> : "There are two parts to backing up a multi-key wallet: the private keys as well as the wallet configuration."; "If you lose the wallet configuration and have not backed up at least all extended public keys (XPUBs), including their fingerprint and derivation path, you will not be able to recover the wallet in case of need.". The page shows no date. That every multisig address depends on all n public keys follows from BIP383 (note 26): "Both functions take a threshold and one or more public keys and produce a multisig output script." <a href="#fr-27-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch09-one-set-of-words-many-wallets.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch11-a-quiet-place.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch09-one-set-of-words-many-wallets.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch11-a-quiet-place.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

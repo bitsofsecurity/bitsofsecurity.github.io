@@ -1,0 +1,322 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Appendix A. Why the tools are so small - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="appendix-a-why-the-tools-are-so-small"><a class="header" href="#appendix-a-why-the-tools-are-so-small">Appendix A. Why the tools are so small</a></h1>
+<p>The Bitcoin tool is about 94 KB, the Ethereum tool about 98 KB and the multisig tool about 117 KB.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> None of them holds a single address. They hold the steps for working addresses out, and your browser follows those steps from your words and passphrase each time you press a button.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d01-journey.svg" alt="Figure A.1. The same picture as Figure 1.3, in chapter 1. Each step is worked out from the one before, so a file only needs the steps, not the results." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure A.1.</strong> <em>The same picture as Figure 1.3, in chapter 1. Each step is worked out from the one before, so a file only needs the steps, not the results.</em></p>
+</figcaption>
+</figure>
+<p>Storing the results instead would be impossible. Every key has 2^31 normal children, about 2.1 billion.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> A Bitcoin receive address is 42 characters long. Writing down just the receive addresses of one account would take more than 80 gigabytes. Your wallet doesn't store that list either. As chapter 10 explained, it works the addresses out again from the seed whenever it needs them. That is why your words, any passphrase, the path and the address type are the whole backup.</p>
+<h2 id="what-is-inside-94-kb"><a class="header" href="#what-is-inside-94-kb">What is inside 94 KB</a></h2>
+<p>What takes up the space? We look at the Bitcoin tool in detail, as the example, and measured it part by part.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d14-file-contents.svg" alt="Figure A.2. What is inside the Bitcoin tool, measured on 5 December 2026. The word list and the cryptography together are almost half the file." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure A.2.</strong> <em>What is inside the Bitcoin tool, measured on 5 December 2026. The word list and the cryptography together are almost half the file.</em></p>
+</figcaption>
+</figure>
+<p><strong>Table A.1.</strong> <em>What is inside the Bitcoin tool</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Part</th><th>Size</th><th>What it is</th></tr></thead><tbody>
+<tr><td>BIP39 word list</td><td>17 KB</td><td>The 2,048 words from chapter 7</td></tr>
+<tr><td>Cryptography</td><td>28 KB</td><td>The hash functions, the curve and the address formats from chapters 5 to 10</td></tr>
+<tr><td>QR codes</td><td>15 KB</td><td>The QR code maker and the box that shows a code when you click a field</td></tr>
+<tr><td>Page logic</td><td>16 KB</td><td>The buttons, the checks on what you type, the start-up self-test, and the lists of results</td></tr>
+<tr><td>Page text and layout</td><td>11 KB</td><td>Every heading, label and note you read on the page</td></tr>
+<tr><td>Styling</td><td>7 KB</td><td>Colours, fonts and spacing</td></tr>
+</tbody></table>
+</div>
+<p>The word list is the only large block of data in the file. Everything else is instructions. The cryptography does hold a few fixed numbers that the standards set, such as the numbers that define the curve from chapter 6, but they are small.</p>
+<p>Notice what the biggest part is not. It is not the cryptography, which is less than a third of the file. The words take 17 KB. The page you read, its text, layout and styling, takes 18 KB. The mathematics that turns your words into keys fits in 28 KB.</p>
+<div class="note look">
+<p class="note-title">Look closer: the 28 KB of cryptography</p>
+<p>Each block is one step from the earlier chapters, written out in full.</p>
+<p><strong>Table A.2.</strong> <em>The blocks of cryptography in the Bitcoin tool</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Block</th><th>Size</th><th>Chapter</th></tr></thead><tbody>
+<tr><td>SHA-256, the blender for the dice</td><td>3.1 KB</td><td>5</td></tr>
+<tr><td>SHA-512</td><td>5.8 KB</td><td>7</td></tr>
+<tr><td>HMAC and PBKDF2, the 2,048 rounds of stretching</td><td>2.3 KB</td><td>7, 9</td></tr>
+<tr><td>256-bit arithmetic and the root key</td><td>2.0 KB</td><td>8</td></tr>
+<tr><td>RIPEMD-160, the second hash in a Bitcoin address</td><td>3.3 KB</td><td>6</td></tr>
+<tr><td>The elliptic curve</td><td>5.9 KB</td><td>6</td></tr>
+<tr><td>The key tree's steps, Base58 for the xpub, bech32 for <code>bc1q</code> addresses, and the descriptor checksum</td><td>5.8 KB</td><td>8, 10</td></tr>
+</tbody></table>
+</div>
+<p>The Ethereum tool is about 4 KB larger. It adds Keccak-256, the hash Ethereum uses, the rule that turns a public key into a <code>0x</code> address, and the capital-letter checksum from chapter 17: about 4 KB together. It leaves out the bech32 and descriptor code, and its extra section adds more text to the page.<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+</div>
+<h2 id="why-other-tools-are-megabytes"><a class="header" href="#why-other-tools-are-megabytes">Why other tools are megabytes</a></h2>
+<p>Ian Coleman's BIP39 tool, the independent checker this guide has used since chapter 5, makes a useful comparison. Its offline version is also a single file. Release 0.5.6 is 4,555,966 bytes, about 4.3 MB: about 47 times the size of the Bitcoin tool.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<p>The difference isn't careless code. It does far more. Its <strong>Coin</strong> menu lists 209 networks.<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup> It has word lists in ten languages, not one. And most of the file, about 3.4 MB, is a single bundle of general-purpose libraries, ready-made code written by other projects: bitcoinjs-lib for Bitcoin, ethereumjs-util for Ethereum, and libraries for other coins such as Stellar.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> Page frameworks, ready-made code for layout and buttons, add about 335 KB.</p>
+<p>The bitcoiner.guide Seed Tool is larger still. Release 2.4.1 is 11,201,648 bytes, about 10.7 MB. Its README, the project's own description on GitHub, cited here because it explains how the file is built, lists features well beyond this guide's, such as BIP85 child seeds and BIP47 payment codes, and speaks of "the bundled libraries".<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<p>That is the trade. A tool that covers hundreds of coins and many features brings large libraries with it. A tool that does one job for two coins can write out only the code that job needs.</p>
+<h2 id="small-on-purpose"><a class="header" href="#small-on-purpose">Small on purpose</a></h2>
+<p>Being small brings three advantages. First, each tool is a single file that loads nothing from outside: no library, font or picture from the internet. The only web address in each tool is a link to the guide's GitHub page at the bottom, and your browser goes there only if you click it.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> The tools therefore work the same on a computer that has never been online.</p>
+<p>Second, there is only one copy to check. Because everything is in one file, its checksum covers all of it, and there is no second file that could be swapped.</p>
+<p>Third, the code is short enough to read. The 28 KB of cryptography is about 800 lines. That is a lot for a newcomer, but it is short enough for a programmer to read through and compare each part with its standard.</p>
+<p>Being small also has a price. The tools make English words only, for two coins, and they refuse a passphrase with characters outside plain ASCII rather than guess how to encode it.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Sizes measured on the files, line ends included: <code>offline_seed_tool_btc.html</code>, 96,115 bytes; <code>offline_seed_tool_eth.html</code>, 100,399 bytes; <code>offline_seed_tool_btc_multisig.html</code>, 119,486 bytes. The Bitcoin tool's cryptography is 792 lines, 489–900 and 1436–1815, comments and blank lines included. Here 1 KB is 1,024 bytes and 1 MB is 1,024 KB. Counted as 1,000 bytes, the tools are about 96 KB, 100 KB and 119 KB, and Ian Coleman's tool about 4.6 MB. <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p>BIP32, "Hierarchical Deterministic Wallets", Pieter Wuille, <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki</a> , section "Extended keys": "Each extended key has 2<sup>31</sup> normal child keys, and 2<sup>31</sup> hardened child keys." (chapter 8, note 11). <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Ian Coleman, BIP39 tool, release 0.5.6, <code>bip39-standalone.html</code>, <a href="https://github.com/iancoleman/bip39/releases/download/0.5.6/bip39-standalone.html">https://github.com/iancoleman/bip39/releases/download/0.5.6/bip39-standalone.html</a> : 4,555,966 bytes (SHA-256 <code>129b03505824879b8a4429576e3de6951c8599644c1afcaae80840f79237695a</code>). 0.5.6 was the top entry of the repository's <code>changelog.md</code> at the time of writing. In the file: 209 entries in its list of networks, the list behind the menu labelled <strong>Coin</strong>; word lists in ten languages, 234,674 bytes; jQuery and Bootstrap, 343,557 bytes (about 335 KB); its own page code, 131,687 bytes. <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a></p>
+</li>
+<li id="footnote-4">
+<p>Ian Coleman's tool (note 3): the bundle <code>bip39-libs.js</code> is 3,516,747 bytes of the release file (about 3.4 MB). Its contents are listed in the repository's <code>libs/combined/index.js</code>, <a href="https://github.com/iancoleman/bip39/blob/master/libs/combined/index.js">https://github.com/iancoleman/bip39/blob/master/libs/combined/index.js</a> , which includes among others <code>require('bitcoinjs-lib')</code>, <code>require('ethereumjs-util')</code> and <code>require('stellar-base')</code>. The README describes the standalone file: "Download <code>bip39-standalone.html</code> from the releases." and its build script <code>compile.py</code> "removes script and style tags and replaces with the file content", which is why everything ends up in one file. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>bitcoiner.guide Seed Tool, release 2.4.1, <code>index.html</code>, <a href="https://github.com/BitcoinQnA/seedtool/releases/download/2.4.1/index.html">https://github.com/BitcoinQnA/seedtool/releases/download/2.4.1/index.html</a> : 11,201,648 bytes; 2.4.1 was the version in the repository's <code>package.json</code> at the time of writing. README, <a href="https://github.com/BitcoinQnA/seedtool">https://github.com/BitcoinQnA/seedtool</a> : "Generating BIP85 child seeds (or check those generated by a signing device)"; "Generating BIP47 payment codes and their corresponding PayNym avatars"; "The bundled libraries in <code>src/www/js/lib</code> are committed build outputs". <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>None of the three files (note 1) contains code that loads or sends anything over a network, or any picture, font or script from outside. The one web address is the link to the guide's GitHub page, <a href="https://github.com/bitsofsecurity">https://github.com/bitsofsecurity</a> : <code>offline_seed_tool_btc.html</code> line 449, <code>offline_seed_tool_eth.html</code> line 479, <code>offline_seed_tool_btc_multisig.html</code> line 467. <a href="#fr-6-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch23-testing-the-tools.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-b-reading-the-code.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch23-testing-the-tools.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-b-reading-the-code.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

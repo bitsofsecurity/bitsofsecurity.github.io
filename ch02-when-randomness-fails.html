@@ -1,0 +1,431 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 2. When randomness fails: Coldcard 2026 and the earlier cases - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-2-when-randomness-fails-coldcard-2026-and-the-earlier-cases"><a class="header" href="#chapter-2-when-randomness-fails-coldcard-2026-and-the-earlier-cases">Chapter 2. When randomness fails: Coldcard 2026 and the earlier cases</a></h1>
+<h2 id="twenty-five-minutes"><a class="header" href="#twenty-five-minutes">Twenty-five minutes</a></h2>
+<p>On 30 July 2026, someone began moving bitcoin out of wallets that belonged to other people.</p>
+<p>Twenty-five minutes later, roughly 594 BTC, then worth close to $38 million, had left about 500 wallets and been gathered into a single address. That was only the beginning. Over the next four days, three more waves followed.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> By mid-August, Galaxy Research counted more than 1,700 BTC taken, worth over $110 million.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<p>The owners of those wallets had one thing in common. Their seeds had been made on a Coldcard, a hardware wallet built by the company Coinkite. Many of its owners had bought it precisely because they wanted their keys kept offline, away from the dangers of an ordinary computer. They had written their words down and stored them safely. They had done what they were told to do.</p>
+<p>Nobody had stolen their devices. Nobody had stolen their paper backups. Nobody had tricked them into typing their words into a website. The thieves never came near them. They did not need to.</p>
+<p>This chapter explains how that is possible. Then it looks at four earlier cases where the same thing happened, years apart, to different people using different products. By the end you will see that they are really one story, told five times.</p>
+<h2 id="what-went-wrong"><a class="header" href="#what-went-wrong">What went wrong</a></h2>
+<p>The devices had not been hacked, remotely accessed or taken over. The fault was in how they made new seeds.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<p><strong>Firmware</strong> is the software built into a device, the program that runs inside the hardware wallet. Some versions of Coldcard's firmware had a mistake in the part that makes new seeds.</p>
+<p>To understand the mistake, you need one idea: the <strong>random number generator</strong>, often shortened to RNG. It is the part of a device or program whose job is to produce unpredictable numbers. When a wallet makes a new seed, it asks its random number generator for a large random number, and that number becomes the seed. Every wallet has one, and you never see it work. Chapter 4 looks at where random number generators get their randomness, and how each kind can fail.</p>
+<p>A Coldcard is designed to use a dedicated chip for this: a hardware random number generator, which draws on tiny unpredictable physical effects inside the electronics. In the affected firmware, that is not what happened. A mistake made when the firmware was put together caused the intended hardware generator to be replaced by a general-purpose software generator built into MicroPython, called Yasmarang.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> (A PRNG is a <em>pseudo</em>-random number generator: a formula that produces numbers that look random, but are fully decided by whatever it was started with.) Galaxy Research described the same thing as part of seed generation being routed through a "software fallback".<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> The analysis firm TRM Labs called it "a build configuration error".<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+<p>A general-purpose generator like that is fine for shuffling a playlist. It is not built to make secrets. And because it was started from information that is not very secret, such as details about the device and the timing of its start-up, the seeds it produced were far more predictable than they were supposed to be.</p>
+<h3 id="how-much-randomness-was-left"><a class="header" href="#how-much-randomness-was-left">How much randomness was left</a></h3>
+<p>Seeds are supposed to carry 128 bits of randomness. A <strong>bit</strong> is the randomness of one coin toss, and each extra bit doubles the number of possibilities. Chapter 3 explains bits properly. For now, it is enough to know that 128 bits means 2^128 possible seeds, a number with 39 digits.</p>
+<p>The estimates of what was actually left were these:<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup></p>
+<p><strong>Table 2.1.</strong> <em>Estimates of the randomness left in the affected Coldcards</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Coldcard models</th><th>Randomness intended</th><th>Randomness estimated to be left</th></tr></thead><tbody>
+<tr><td>Mk2 and Mk3</td><td>128 bits</td><td>about 40 bits</td></tr>
+<tr><td>Mk4, Mk5 and Q</td><td>128 bits</td><td>about 72 bits</td></tr>
+</tbody></table>
+</div>
+<p>They are preliminary estimates. TRM Labs gives the same picture, saying the strength fell "from a designed 128 bits down to as little as 40 bits on older devices".<sup class="footnote-reference" id="fr-1-3"><a href="#footnote-1">1</a></sup></p>
+<p>Those numbers may not look so different from 128. They are. Losing one bit halves the number of possible seeds. Losing 56 bits, from 128 down to 72, halves it 56 times over. Losing 88 bits, down to 40, halves it 88 times.</p>
+<h3 id="a-lock-with-fewer-keys-than-it-claims"><a class="header" href="#a-lock-with-fewer-keys-than-it-claims">A lock with fewer keys than it claims</a></h3>
+<p>Here is an everyday way to think about it.</p>
+<p>Imagine a combination lock that claims to have 39 dials. To open it by trial and error you would have to try a 39-digit number of combinations. Nobody could ever get through them. That is what 128 bits is like.</p>
+<p>Now imagine that, because of a fault in the factory, most of the dials on some locks are welded in place. The lock still has 39 dials on the outside. It looks exactly the same. But only a few of the dials actually turn. Someone who knows about the fault ignores the stuck dials and tries only the ones that move. A lock that was meant to be impossible to open by guessing becomes one that can be opened by patient work.</p>
+<p>That is what happened to the affected Coldcard seeds. The words looked like any other 12 or 24 words. Underneath, far fewer possibilities had been in play than the words suggested.</p>
+<p>The set of all the seeds a generator can possibly produce is called its <strong>seed space</strong>. A good generator's seed space for 12 words is 2^128 seeds. The affected Coldcards had a seed space that was enormously smaller. And a small seed space can be searched.</p>
+<h3 id="how-the-thieves-found-the-wallets"><a class="header" href="#how-the-thieves-found-the-wallets">How the thieves found the wallets</a></h3>
+<p>Trying every possible answer in turn is called a <strong>brute force</strong> attack. Against 128 bits, brute force is hopeless. Against a seed space that has shrunk far enough, it becomes a project, and then a business.</p>
+<p>That is what the attackers did: they recreated the faulty generator, tried the seeds it could produce one by one, and <strong>swept</strong> (emptied) every funded wallet they found.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d03-search-time.svg" alt="Figure 2.1. How long is the search? The time one ordinary computer would take to try every possible seed, from 1 bit to 128 bits. The 32-bit row is where three " loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 2.1.</strong> <em>How long is the search? The time one ordinary computer would take to try every possible seed, from 1 bit to 128 bits. The 32-bit row is where three of the earlier cases in this chapter sit; the 72-bit row is where the Coldcard Mk4, Mk5 and Q seeds ended up. Chapter 3 explains the scale.</em><sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+</figcaption>
+</figure>
+<h2 id="who-was-affected-and-who-was-not"><a class="header" href="#who-was-affected-and-who-was-not">Who was affected, and who was not</a></h2>
+<p>The affected firmware was:<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup></p>
+<ul>
+<li>Mk2 and Mk3: firmware versions 4.0.1 through 4.1.9.</li>
+<li>Mk4 and Mk5: seeds generated before standard version 5.6.0 (or Edge version 6.6.0X).</li>
+<li>Q: seeds generated before standard version 1.5.0Q (or Edge version 6.6.0QX).</li>
+</ul>
+<p>The affected Mk2 and Mk3 firmware dates from the move to new internal code in March 2021, so some of the weak seeds had been sitting in their owners' drawers for more than five years before anyone took the money.<sup class="footnote-reference" id="fr-4-3"><a href="#footnote-4">4</a></sup></p>
+<h3 id="where-dice-come-in"><a class="header" href="#where-dice-come-in">Where dice come in</a></h3>
+<p>A seed needs 128 bits of randomness (chapter 1, "Why '128 bits'", and chapter 3; Figure 2.1 shows the scale). The affected Coldcard seeds had about 40 or 72. Fifty rolls of a fair die carry about 129 bits on their own (chapter 5). A seed made from 50 private rolls does not depend on any device's generator, so a fault like this one cannot reach it.</p>
+<p>Fifty rolls is not a number chosen for this guide after the event. It is the same number the tools have always asked for:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-02-counter-50-of-50.png" alt="Figure 2.2. The Bitcoin tool's dice box with 50 rolls entered. The counter reads &quot;50 / 50 rolls&quot; and the Generate master seed button is now on. These are the de" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 2.2.</strong> <em>The Bitcoin tool's dice box with 50 rolls entered. The counter reads "50 / 50 rolls" and the <strong>Generate master seed</strong> button is now on. These are the demonstration rolls (<code>123456</code> repeated), which are not random and must never be used for a real seed.</em></p>
+</figcaption>
+</figure>
+<p>In the Bitcoin and Ethereum tools, the first choice on the page reads "12 words (128 bits) — 50 dice rolls". The tool will not make a 12-word seed from fewer. Chapter 5 shows why 50 rolls of a six-sided die give a little more than 128 bits, and walks through a full example.</p>
+<p>Two conditions matter, for you as much as for any Coldcard owner. The rolls must be <strong>independent</strong>: each roll a fresh throw, not a pattern you chose. And they must be <strong>private</strong>: if someone saw them, photographed them, or you stored them somewhere, the randomness is no longer yours alone. Chapter 5 returns to both.</p>
+<h3 id="owners-who-had-used-a-passphrase"><a class="header" href="#owners-who-had-used-a-passphrase">Owners who had used a passphrase</a></h3>
+<p>Some owners had protected their wallets with a <strong>passphrase</strong>: an extra word or sentence, chosen by the owner, that is combined with the seed words to open the wallet. The same words with a different passphrase open a completely different wallet. Chapter 9 explains how.</p>
+<p>For them, a weak seed made the passphrase the only lock that still worked. A passphrase that a person chose is only as strong as that person's choice, and people choose predictably. Chapter 9 shows how to choose one that isn't.</p>
+<h2 id="not-a-story-about-one-brand"><a class="header" href="#not-a-story-about-one-brand">Not a story about one brand</a></h2>
+<p>The lesson goes beyond one maker: <strong>any random number generator can fail, and you cannot see the failure from outside.</strong> An offline device was not enough. The owners had no way to know. Their words looked normal. Their wallets worked normally for years. Nothing warned them.</p>
+<p>The next four cases show that this is not a one-off.</p>
+<h2 id="the-earlier-cases"><a class="header" href="#the-earlier-cases">The earlier cases</a></h2>
+<p>Each of these is shorter, and each adds one lesson. Notice how much they have in common.</p>
+<h3 id="trust-wallet-browser-extension-202223-four-billion-wallets"><a class="header" href="#trust-wallet-browser-extension-202223-four-billion-wallets">Trust Wallet browser extension, 2022–23: four billion wallets</a></h3>
+<p>In November 2022, Ledger's security team, Donjon, found a flaw in the browser extension of Trust Wallet, a popular software wallet app. On 17 November they reported it through Binance's bug bounty programme.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></p>
+<p>The extension made new seed phrases using a Mersenne Twister, a well-known general-purpose generator that Ledger notes "should not be used for cryptographic purposes". Worse, it was started from a single 32-bit number. In Ledger's words, the "total entropy was only 32 bits".<sup class="footnote-reference" id="fr-7-2"><a href="#footnote-7">7</a></sup> (<strong>Entropy</strong> is the amount of randomness something contains, counted in bits; chapter 3 is all about it.) The official vulnerability record spells out what that means: "only four billion possible mnemonics" (mnemonic is another name for a seed phrase).<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></p>
+<p>Four billion sounds like a lot. For a computer it is not. Ledger wrote that "All these mnemonics can be generated in a couple of hours in a single computer."<sup class="footnote-reference" id="fr-7-3"><a href="#footnote-7">7</a></sup> The record says the flaw affected Trust Wallet's extension versions 0.0.172 to 0.0.182 and was exploited in December 2022 and March 2023.<sup class="footnote-reference" id="fr-8-2"><a href="#footnote-8">8</a></sup> The confirmed size of the damage was an estimated $170,000 at the time of the attack.<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup> However, around $30 million was at risk at some point.<sup class="footnote-reference" id="fr-7-4"><a href="#footnote-7">7</a></sup></p>
+<p><strong>The lesson:</strong> a seed phrase made from 32 bits looks exactly like one made from 128 bits. Same number of words, same kind of words. The difference is invisible, and it is everything.</p>
+<h3 id="profanity-and-wintermute-september-2022-the-cost-of-a-pretty-address"><a class="header" href="#profanity-and-wintermute-september-2022-the-cost-of-a-pretty-address">Profanity and Wintermute, September 2022: the cost of a pretty address</a></h3>
+<p>An Ethereum address is a long string of letters and numbers, such as <code>0x9858EfFD…</code>. Some people like addresses that start or end with something memorable, for example a run of zeros or a short word. These are called <strong>vanity addresses</strong>, and they are made by generating key after key until one happens to produce an address of the desired shape.</p>
+<p>Profanity was one of the most popular tools for this. On 15 September 2022, the team behind 1inch, a decentralised trading service, published a warning: Profanity "used a random 32-bit vector to seed 256-bit private keys". A 256-bit key built from 32 bits of starting randomness has only 32 bits of real strength. 1inch's researchers said they could recover a key from a Profanity address in about the time it had taken to create it, and told users: "Transfer all of your assets to a different wallet ASAP!"<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup></p>
+<p>Five days later, on 20 September 2022, the trading firm Wintermute lost about $160 million from its Ethereum vault. Wintermute had used a vanity address. Security analysts, including the firm SlowMist, pointed to Profanity as the probable cause. The Block's headline was "Experts blame a 'vanity address' bug for Wintermute's $160 million hack".<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup> Wintermute itself never confirmed the cause, so the honest word is <em>likely</em>, not <em>certain</em>.</p>
+<p><strong>The lesson:</strong> a warning does not reach everyone in time.</p>
+<h3 id="milk-sad-2023-the-clock-as-a-source-of-randomness"><a class="header" href="#milk-sad-2023-the-clock-as-a-source-of-randomness">Milk Sad, 2023: the clock as a source of randomness</a></h3>
+<p>Libbitcoin Explorer, known by its command name <code>bx</code>, is a command-line tool for Bitcoin developers and advanced users. One of its commands, <code>bx seed</code>, produced a random value that could be turned into a seed phrase.</p>
+<p>In mid-2023, wallets made this way were emptied, and a group of researchers, the Milk Sad research team, set out to find out why. They published their findings on 8 August 2023. The output of <code>bx seed</code>, they wrote, was "32 bits of high-precision clock time that was put through a blender": the time on the computer's clock, fed through a Mersenne Twister.<sup class="footnote-reference" id="fr-9-2"><a href="#footnote-9">9</a></sup> They named the case after the first two words of the seed phrase that <code>bx</code> produces from time zero: "milk sad".</p>
+<p>The official vulnerability record, CVE-2023-39910, says the flaw affected Libbitcoin Explorer 3.0.0 through 3.6.0, that the generator "restricts the internal entropy to 32 bits regardless of settings", and that it "was exploited in the wild in June and July 2023".<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup> The researchers estimated one theft on 12 July 2023 at around 29.65 BTC, worth more than $850,000 at the time. Searching every possible seed, they wrote, "takes a few days of computation on the average gaming PC, at most."<sup class="footnote-reference" id="fr-9-3"><a href="#footnote-9">9</a></sup></p>
+<p>In fairness to the developers: the same record notes that "the vendor's position is that there was sufficient documentation advising against 'bx seed' but others disagree."<sup class="footnote-reference" id="fr-12-2"><a href="#footnote-12">12</a></sup></p>
+<p><strong>The lesson:</strong> a clock is not a source of randomness. Neither is anything else that an attacker can narrow down: the time, the date, a device's serial number.</p>
+<h3 id="ill-bloom-2026-the-flaw-inside-the-library"><a class="header" href="#ill-bloom-2026-the-flaw-inside-the-library">Ill Bloom, 2026: the flaw inside the library</a></h3>
+<p>Most wallet apps are not written entirely from scratch. They are assembled from building blocks called <strong>libraries</strong>: ready-made pieces of code, written by other people, that do common jobs such as hashing or turning numbers into words. An app's makers often trust a library the way you trust the wiring in a new house: it came with the building, and it seems to work.</p>
+<p>On 27 May 2026, someone emptied 431 accounts in one coordinated sweep, taking about $3.1 million across Bitcoin, Ethereum and three other networks.<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup> Security researchers at Coinspect traced the losses back to the seed phrases themselves, and named the flaw Ill Bloom. It is now tracked as CVE-2026-71851.<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup></p>
+<p>The cause sat in CryptoJS, a widely used JavaScript library. In June 2014, its function for producing random bytes was changed to a custom generator, and in Coinspect's words "this implementation introduced a weaker generator." Phrases made with it had about 2^39 possibilities for 12 words and about 2^47 for 24, where there should have been 2^128 and 2^256. The library's secure behaviour was restored in version 4.0.0 in February 2020, but wallets built on older copies of the code kept using the weak one.<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup> Coinspect confirmed five affected apps, all little-known mobile wallets: RRWallet, Bexo, NanChat, Bitcoin Libre and Milo.<sup class="footnote-reference" id="fr-14-2"><a href="#footnote-14">14</a></sup> By early July, Cointelegraph reported that "at least $5 million has been drained from exposed wallets since May 27."<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<p>These were ordinary 12- and 24-word phrases, of exactly the kind the tools make. Coinspect's advice to owners will sound familiar by now: "Updating an app or importing the same recovery phrase into another app does not make your funds safe." The only fix is a new phrase, and moving the funds.<sup class="footnote-reference" id="fr-14-3"><a href="#footnote-14">14</a></sup></p>
+<p><strong>The lesson:</strong> the weak generator may not be in the wallet you chose at all. It can sit in a library deep inside it, where even the app's makers did not see it. Coinspect said that "users that generated their seed with a hardware wallet are not affected"<sup class="footnote-reference" id="fr-16-2"><a href="#footnote-16">16</a></sup>; a few weeks later, the Coldcard story showed that a hardware wallet is no guarantee either. Dice do not depend on anyone's library.</p>
+<h2 id="one-story-told-five-times"><a class="header" href="#one-story-told-five-times">One story, told five times</a></h2>
+<p>Put the five cases side by side.</p>
+<p><strong>Table 2.2.</strong> <em>Five cases of failed randomness, side by side</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Case</th><th>Year</th><th>What made the keys</th><th>Randomness actually present</th></tr></thead><tbody>
+<tr><td>Trust Wallet extension</td><td>2022–23</td><td>A general-purpose generator in a wallet</td><td>32 bits</td></tr>
+<tr><td>Profanity</td><td>2022</td><td>A vanity-address tool</td><td>32 bits</td></tr>
+<tr><td>Milk Sad (<code>bx</code>)</td><td>2023</td><td>A command-line tool, from the clock</td><td>32 bits</td></tr>
+<tr><td>Ill Bloom</td><td>2026</td><td>A code library inside mobile wallet apps</td><td>about 39 bits (12 words) or 47 bits (24 words)</td></tr>
+<tr><td>Coldcard</td><td>2026</td><td>A hardware wallet's firmware</td><td>about 40 or 72 bits</td></tr>
+</tbody></table>
+</div>
+<p>Different years, different products, different coins, different kinds of software and hardware. Yet the same pattern runs through all of them:</p>
+<ol>
+<li><strong>The seed looked normal.</strong> Twelve or twenty-four ordinary words, or an ordinary-looking key. Nothing on the surface showed the weakness.</li>
+<li><strong>Nothing warned the owner.</strong> The wallet worked. Payments went in and out. There was no error message, because from the software's point of view nothing was wrong.</li>
+<li><strong>The flaw sat there for a long time.</strong> In the Coldcard case, more than five years. The weak generator behind Ill Bloom entered its library in 2014.</li>
+<li><strong>The victims did nothing wrong.</strong> They used popular products as intended. Their mistake, if it was one, was to trust a generator they could not see.</li>
+<li><strong>The only fix was a new seed.</strong> In every case the advice was the same: move the funds to keys made by a working generator. No update could repair the old ones.</li>
+</ol>
+<p>And one more thing they share. In every case, the weakness was in how the randomness was <em>made</em>. Not one of these thefts needed the owner's device, password, backup or attention. Once the generator was weak, the attacker could do everything from somewhere else.</p>
+<p>This is why the guide asks you to make the randomness yourself. Dice cannot have a build error. They cannot be started from a clock. You watch every roll. A seed made from 50 private dice rolls does not depend on the device at all: the part of the seed you make yourself cannot fail in the way the device did.</p>
+<p>If you ever learn that your seed was made by a faulty generator, make a new one with dice, test it with chapter 21's routine, and only then move the funds.</p>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>Searching four billion possible seeds is easy for an ordinary computer. Even searching a 72-bit space is a matter of time and money. The hard part, for an attacker, has always been <em>finding</em> the flaw in the first place. Could AI make that part easier?</p>
+<p>After the Coldcard thefts, Charles Guillemet, Ledger's chief technology officer, told Decrypt: "This flaw sat in public code for more than five years until, reportedly, an adversary used AI to find it."<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup></p>
+<p>Notice the word <em>reportedly</em>. As ForkLog wrote a day later, "there is no public evidence that attackers actually used artificial intelligence."<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup></p>
+<p>So what can honestly be said is this. Nobody has shown that AI was used to find any of the flaws in this chapter. Ledger thinks it is a real possibility, and is preparing for it. If AI does make it cheaper to read old code and find weak generators, then more of these flaws will be found, and found faster. That is one more reason to make sure your seed does not depend on a generator you cannot check.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>A <strong>random number generator</strong> is the part of a device or program that makes unpredictable numbers. Every wallet uses one to make its seed, and you never see it work.</li>
+<li>In July 2026, a firmware fault made some Coldcard hardware wallets produce seeds with <strong>about 40 or 72 bits</strong> of randomness instead of 128. Attackers searched that smaller <strong>seed space</strong> by <strong>brute force</strong>, found funded wallets, and <strong>swept</strong> more than 1,700 BTC, without touching a single device.</li>
+<li>A seed made from <strong>at least 50 private dice rolls</strong> carries about 129 bits however the device fails (chapters 3 and 5).</li>
+<li>A <strong>firmware</strong> update fixed the device but not the seeds it had already made. The only fix for a weak seed is a new seed, tested, and then the funds moved.</li>
+<li>The same thing happened before: the Trust Wallet extension and Profanity in 2022, <code>bx</code> ("Milk Sad") in 2023, and the wallets hit by Ill Bloom in May 2026. Each time the seed or key looked normal, nothing warned the owner, and the victims did nothing wrong.</li>
+<li><strong>You cannot see a weak generator from outside.</strong> You can avoid depending on one, by making the randomness yourself.</li>
+</ul>
+<p>In the tools, this chapter leads to the dice box in section 1 and its counter, which will not let you generate a 12-word seed until it reads <strong>50 / 50 rolls</strong>. Chapter 3 explains what the "bits" in this chapter really measure. Chapter 5 shows the dice method step by step.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>TRM Labs, "The Largest Hardware Wallet Exploit of 2026: Inside the USD 116 Million Coldcard Hack", 5 August 2026. <a href="https://www.trmlabs.com/resources/blog/the-largest-hardware-wallet-exploit-of-2026-inside-the-usd-116-million-coldcard-hack">https://www.trmlabs.com/resources/blog/the-largest-hardware-wallet-exploit-of-2026-inside-the-usd-116-million-coldcard-hack</a> <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a> <a href="#fr-1-3">↩3</a></p>
+</li>
+<li id="footnote-2">
+<p>Jose Antonio Lanz, "Coldcard Bitcoin Thefts Slow, But Losses Could Top $150 Million: Galaxy", Decrypt, 14 August 2026, reporting Galaxy Research's figure of "more than 1,778 BTC", "roughly $112 million". <a href="https://decrypt.co/375656">https://decrypt.co/375656</a> . Other reports give totals from about 1,366 to 1,816 BTC, depending on date and method; the figure here is Galaxy's as of mid-August. <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Coinkite, "Coldcard Security Advisory", published 30 July 2026, updated 1 August 2026, with current guidance dated 14 August 2026. <a href="https://blog.coinkite.com/coldcard-mk3-seed-generation-warning/">https://blog.coinkite.com/coldcard-mk3-seed-generation-warning/</a> <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a></p>
+</li>
+<li id="footnote-4">
+<p>Coinkite, "Technical Deep Dive into the Entropy Issue", published 30 July 2026. <a href="https://blog.coinkite.com/entropy-technical-backgrounder/">https://blog.coinkite.com/entropy-technical-backgrounder/</a> . The 40-bit and 72-bit figures are Coinkite's preliminary estimates of the "effective search space". On the timeline, Coinkite notes that the faulty fallback code dates from 2018 upstream, but entered Coldcard seed generation with the March 2021 firmware. <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a> <a href="#fr-4-3">↩3</a></p>
+</li>
+<li id="footnote-5">
+<p>Galaxy Research, "Your Keys, Not Your Coins: Coldcard Wallets Hacked for $130M and Counting", 7 August 2026. <a href="https://www.galaxy.com/insights/research/your-keys-not-your-coins-coldcard-wallets-hacked-for-130m-and-counting">https://www.galaxy.com/insights/research/your-keys-not-your-coins-coldcard-wallets-hacked-for-130m-and-counting</a> <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>Figure 2.1 starts from Ledger Donjon's figure that all 2^32 seeds of the Trust Wallet extension "can be generated in a couple of hours in a single computer" (note 7). Each extra bit doubles the number of possible seeds, and so the time to try them all. The age of the universe, 13.8 billion years, is from ESA, "Planck science highlights". <a href="https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_science_highlights">https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_science_highlights</a> <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Ledger Donjon, "Funds of every wallet created with the Trust Wallet browser extension could have been stolen", 25 April 2023. <a href="https://www.ledger.com/blog/funds-of-every-wallet-created-with-the-trust-wallet-browser-extension-could-have-been-stolen">https://www.ledger.com/blog/funds-of-every-wallet-created-with-the-trust-wallet-browser-extension-could-have-been-stolen</a> <a href="#fr-7-1">↩</a> <a href="#fr-7-2">↩2</a> <a href="#fr-7-3">↩3</a> <a href="#fr-7-4">↩4</a></p>
+</li>
+<li id="footnote-8">
+<p>CVE-2023-31290, published 27 April 2023. <a href="https://osv.dev/vulnerability/CVE-2023-31290">https://osv.dev/vulnerability/CVE-2023-31290</a> <a href="#fr-8-1">↩</a> <a href="#fr-8-2">↩2</a></p>
+</li>
+<li id="footnote-9">
+<p>Milk Sad research team, "Milk Sad disclosure", 8 August 2023. <a href="https://git.distrust.co/milksad/website-public/src/branch/main-public/disclosure.md">https://git.distrust.co/milksad/website-public/src/branch/main-public/disclosure.md</a> . The 29.65 BTC figure is the researchers' estimate. The Trust Wallet loss figure is Trust Wallet's, as quoted in this disclosure. <a href="#fr-9-1">↩</a> <a href="#fr-9-2">↩2</a> <a href="#fr-9-3">↩3</a></p>
+</li>
+<li id="footnote-10">
+<p>Vladimir Kozlov, "A vulnerability disclosed in Profanity, an Ethereum vanity address tool", 1inch blog, 15 September 2022. <a href="https://1inch.com/blog/post/a-vulnerability-disclosed-in-profanity-an-ethereum-vanity-address-tool">https://1inch.com/blog/post/a-vulnerability-disclosed-in-profanity-an-ethereum-vanity-address-tool</a> . The vulnerability is recorded as CVE-2022-40769. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p>The Block, "Experts blame a 'vanity address' bug for Wintermute's $160 million hack", 20 September 2022. <a href="https://www.theblock.co/post/171192">https://www.theblock.co/post/171192</a> <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p>CVE-2023-39910, published 9 August 2023. <a href="https://osv.dev/vulnerability/CVE-2023-39910">https://osv.dev/vulnerability/CVE-2023-39910</a> <a href="#fr-12-1">↩</a> <a href="#fr-12-2">↩2</a></p>
+</li>
+<li id="footnote-13">
+<p>Coinspect, "Wallet Drain of May 2026 Analysis", illbloom.org, data as of 30 June 2026. <a href="https://illbloom.org/articles/chain-analysis/">https://illbloom.org/articles/chain-analysis/</a> . Coinspect counts 431 drained accounts out of 2,114 addresses analysed, about $3,140,968 in total, and calls the count a lower bound. <a href="#fr-13-1">↩</a></p>
+</li>
+<li id="footnote-14">
+<p>Coinspect, "Ill Bloom", illbloom.org, updated 21 August 2026. <a href="https://illbloom.org/">https://illbloom.org/</a> . The vulnerability is recorded as CVE-2026-71851. <a href="#fr-14-1">↩</a> <a href="#fr-14-2">↩2</a> <a href="#fr-14-3">↩3</a></p>
+</li>
+<li id="footnote-15">
+<p>Coinspect, "Technical Disclosure: The CryptoJS Randomness Vulnerability", illbloom.org, 2026. <a href="https://illbloom.org/articles/cryptojs-vulnerability/">https://illbloom.org/articles/cryptojs-vulnerability/</a> <a href="#fr-15-1">↩</a></p>
+</li>
+<li id="footnote-16">
+<p>Felix Ng, "Thousands of crypto wallets at risk from 'Ill Bloom' vulnerability: Coinspect", Cointelegraph, 6 July 2026. <a href="https://cointelegraph.com/news/thousands-of-crypto-wallets-at-risk-from-ill-bloom-vulnerability-coinspect">https://cointelegraph.com/news/thousands-of-crypto-wallets-at-risk-from-ill-bloom-vulnerability-coinspect</a> <a href="#fr-16-1">↩</a> <a href="#fr-16-2">↩2</a></p>
+</li>
+<li id="footnote-17">
+<p>Jason Nelson, "Ledger Says Coldcard Exploit Shows Bitcoin Wallet Security Must Adapt to AI", Decrypt, 4 August 2026. <a href="https://decrypt.co/374914/ledger-coldcard-exploit-bitcoin-wallet-security-ai">https://decrypt.co/374914/ledger-coldcard-exploit-bitcoin-wallet-security-ai</a> <a href="#fr-17-1">↩</a></p>
+</li>
+<li id="footnote-18">
+<p>ForkLog, "Ledger Warns of AI Risks Following Coldcard Exploit", 5 August 2026. <a href="https://forklog.com/en/ledger-warns-of-ai-risks-following-coldcard-exploit/">https://forklog.com/en/ledger-warns-of-ai-risks-following-coldcard-exploit/</a> <a href="#fr-18-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch01-the-one-thing-you-cant-fix-later.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch03-what-entropy-is.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch01-the-one-thing-you-cant-fix-later.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch03-what-entropy-is.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

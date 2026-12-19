@@ -1,0 +1,493 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 19. Multisignature wallets - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-19-multisignature-wallets"><a class="header" href="#chapter-19-multisignature-wallets">Chapter 19. Multisignature wallets</a></h1>
+<h2 id="a-short-history"><a class="header" href="#a-short-history">A short history</a></h2>
+<p>The script instruction that checks several signatures, <code>OP_CHECKMULTISIG</code>, was part of Bitcoin before anyone wrote a standard for it. In October 2011, Gavin Andresen's BIP11, "M-of-N Standard Transactions", proposed making it a standard kind of transaction, noting that the instruction was "already supported by old clients and miners as a non-standard transaction type". Its stated motivation: "Enable secured wallets, escrow transactions, and other use cases where redeeming funds requires more than a single signature."<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> Bitcoin-Qt 0.6.0, the Bitcoin software of the day, released on 30 March 2012, put it into practice: "multisignature transactions are considered standard".<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<p>Two further steps made multisig practical. BIP16, "Pay to Script Hash", in force from 1 April 2012, let a whole multisig arrangement hide behind one short address, the kind that starts with <code>3</code>.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup> SegWit, active from block 481,824 in August 2017, brought the native SegWit version, P2WSH ("pay to witness script hash"), whose addresses start with <code>bc1q</code> and are 62 characters long.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> The standards this chapter leans on came later still: BIP67 (sorted keys) in 2015, BIP48 (the multisig path) in 2020, and the descriptor standards BIP380 to BIP383 in 2021 and BIP389 in 2022.<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<p>Why it matters can be said in one line: with multisig, no single key, and so no single loss, theft or threat, can move the funds.</p>
+<h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
+<p>Chapter 10 introduced the idea: several wallets, each from its own dice-made seed, combined into one wallet that needs a set number of them to sign. The number is written <strong>M-of-N</strong>: N keys in total, M of them needed to spend. In a 2-of-3, any two of the three keys can sign, and any one of them alone can do nothing.</p>
+<p>Three points carry the rest of this chapter.</p>
+<ul>
+<li><strong>The wallet is built from the keys' xpubs, not their seeds.</strong> Each signer contributes one extended public key (chapter 8). Every multisig address is made from all N public keys together, so a wallet that knows every xpub can find every address, and none of the seeds needs to leave its signer.</li>
+<li><strong>Each key still signs on its own.</strong> A payment from a 2-of-3 simply carries two signatures in place of one (chapter 10).</li>
+<li><strong>The descriptor is the wallet's recipe.</strong> One line names the script type, the threshold and every key with its origin. With that line, any wallet can rebuild the address list. Without it, or without every xpub, nobody can.</li>
+</ul>
+<h2 id="reading-the-multisig-descriptor"><a class="header" href="#reading-the-multisig-descriptor">Reading the multisig descriptor</a></h2>
+<p>You have read single-signature descriptors in chapters 10 and 14. A multisig descriptor has the same parts, repeated once per key. Here is the example wallet used in this chapter, exactly as the multisig tool writes it:</p>
+<pre><code>wsh(sortedmulti(2,[85480bc5/48h/0h/0h/2h]xpub6FK6PQqgDdYAeDfe7HeZSsyQQXWPEcVJrngT3F4g3DUoSv17jupM1GdYddZtAHeJwqRLbzbhGapeMnxWEukFzk97f6nVZ3nc2sTymrPPpic/&lt;0;1&gt;/*,[9e487e76/48h/0h/0h/2h]xpub6EC3o9PDRSSrC559px6wKY5hvq5amiwJ85voka3HJqMMFtNWzDN2hWhaSEzCZ2oUqZLBXhpuZVGkC4bNCj6Pozwys1tb38U5JmXbQN2jfq9/&lt;0;1&gt;/*,[73c5da0a/48h/0h/0h/2h]xpub6DkFAXWQ2dHxq2vatrt9qyA3bXYU4ToWQwCHbf5XB2mSTexcHZCeKS1VZYcPoBd5X8yVcbXFHJR9R8UCVpt82VX1VhR28mCyxUFL4r6KFrf/&lt;0;1&gt;/*))#r2jecc9h
+</code></pre>
+<p>It is one long line. Figure 19.1 splits it one key per line, and colours the parts.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/multisig/m01-multisig-descriptor.svg" alt="Figure 19.1. Reading a multisig descriptor. Top: the example 2-of-3 descriptor, one key per line, with its five parts. Middle: the test phrase's key on the sing" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.1.</strong> <em>Reading a multisig descriptor. Top: the example 2-of-3 descriptor, one key per line, with its five parts. Middle: the test phrase's key on the single-signature path <code>m/84'/0'/0'</code> and on the multisig path <code>m/48'/0'/0'/2'</code>: the same fingerprint, a different xpub. Bottom: three spellings of the same wallet, three checksums, one first address.</em></p>
+</figcaption>
+</figure>
+<p>From the outside in:</p>
+<ul>
+<li><strong><code>wsh(sortedmulti(2, … ))</code></strong> is the wrapper. <code>wsh</code> means native SegWit script hash, so the addresses start with <code>bc1q</code>. <code>sortedmulti</code> means a multisig script whose keys are sorted before use, and <code>2</code> is the threshold: two signatures needed. BIP383, the standard for these two words, says the keys "are sorted lexicographically prior to the creation of the output script", and that with extended keys "the derived keys use the same child index".<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> In plain words: for address number 5, each of the three xpubs gives its own key number 5, and those three keys are put in a fixed order before the address is made.</li>
+<li><strong><code>[85480bc5/48h/0h/0h/2h]</code></strong> is one key's origin: its master fingerprint and the path from that master key to the xpub, as in chapter 10. There is one origin for each key.</li>
+<li><strong><code>xpub6FK6PQqg…</code></strong> is that key's extended public key.</li>
+<li><strong><code>/&lt;0;1&gt;/*</code></strong> is the rest of the path. BIP389 defines it: the first number is for receiving and the second for change.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> So <code>/0/*</code> gives the receive addresses and <code>/1/*</code> the change addresses, just as in a single-signature wallet.</li>
+<li><strong><code>#r2jecc9h</code></strong> is the checksum over the whole line (BIP380, chapter 10).</li>
+</ul>
+<h3 id="the-multisig-path"><a class="header" href="#the-multisig-path">The multisig path</a></h3>
+<p>A multisig key does not use the single-signature path. BIP48 sets out the multisig one as <code>m / purpose' / coin_type' / account' / script_type' / change / address_index</code>. For native SegWit multisig, the recommended default is <code>m/48'/0'/0'/2'</code>: purpose 48 for multisig, coin 0 for Bitcoin, account 0, and script type 2 for native SegWit (P2WSH).<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup> BIP48 itself says it records an "existing industry wide practice": wallets used this path before it was written down.</p>
+<p>Because the path is different, the key is different. The public test phrase, with fingerprint <code>73c5da0a</code>, gives:</p>
+<div class="table-wrapper"><table><thead><tr><th>Path</th><th>Used for</th><th>xpub</th></tr></thead><tbody>
+<tr><td><code>m/84'/0'/0'</code></td><td>single signature (chapters 8 and 14)</td><td><code>xpub6CatWdiZ…PC7PW6V</code></td></tr>
+<tr><td><code>m/48'/0'/0'/2'</code></td><td>multisig (this chapter)</td><td><code>xpub6DkFAXWQ…4r6KFrf</code></td></tr>
+</tbody></table>
+</div><div class="table-caption">
+<p><strong>Table 19.1.</strong> <em>One seed, two paths, two different xpubs. The fingerprint <code>73c5da0a</code> is the same on both, because it belongs to the seed, not to the path.</em></p>
+</div>
+<p>This matters in practice. If you give a multisig wallet the xpub your signer shows for single-signature use, you get a valid-looking wallet that nobody can sign for. Always export the multisig key, on the multisig path.</p>
+<h3 id="why-the-checksum-can-differ-for-the-same-wallet"><a class="header" href="#why-the-checksum-can-differ-for-the-same-wallet">Why the checksum can differ for the same wallet</a></h3>
+<p>In chapter 14 you saw that <code>h</code> and <code>'</code> give the same wallet but different checksums. A multisig descriptor has two more ways to be written differently:</p>
+<ul>
+<li><strong>The order of the keys.</strong> <code>sortedmulti</code> sorts the keys itself when it makes each address, so the order in which they are written does not change the wallet. It does change the text, and so the checksum. The multisig tool always lists the keys in one fixed order, sorted by each key's first receive public key, so its text is the same whichever order you entered them. For the example, that order is key 2, key 3, key 1. Another program may list them in the order you added them.<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></li>
+<li><strong>One line or two.</strong> A combined descriptor with <code>/&lt;0;1&gt;/*</code> and the separate receive (<code>/0/*</code>) and change (<code>/1/*</code>) descriptors describe the same wallet, each with its own checksum.</li>
+</ul>
+<p>For the example wallet, the tool's line ends <code>#r2jecc9h</code>. The same keys in the order 1, 2, 3 end <code>#0xwlhku3</code>. The tool's line with <code>'</code> in place of <code>h</code> ends <code>#d43vh2rt</code>. The separate receive and change descriptors end <code>#vuay5z58</code> and <code>#ffk72yy0</code>. All of them give the same first receive address, <code>bc1qalml98025keynerwjwa2pmtg862knksmlu05srmhvq2dr4tkvysqaf2l5s</code>.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup></p>
+<p>So the rule from chapter 14 holds, with more reason: <strong>compare the addresses, the xpubs and the fingerprints, not the checksum.</strong></p>
+<h2 id="choosing-a-setup"><a class="header" href="#choosing-a-setup">Choosing a setup</a></h2>
+<p><strong>2-of-3 is the usual starting point</strong>, and it is what this chapter uses. It survives one lost key, since the other two can still spend, and it survives one stolen key, since the thief cannot spend alone. Larger setups such as 3-of-5 survive more losses at once, at the cost of more seeds, more signers and more backups to look after.</p>
+<p>Two setups defeat the purpose, and the multisig tool warns about both. With <strong>1 signature needed</strong>, any single key can spend everything. With <strong>all N needed</strong>, losing any one key loses the funds. The tool also warns if two keys have the same fingerprint, because then they come from the same seed, and one lost or stolen seed counts twice.<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup></p>
+<p>The guide's own advice on where the keys live:</p>
+<ul>
+<li><strong>One seed per key, each from its own dice</strong> (chapter 13), each written down and backed up on its own.</li>
+<li><strong>Signers from different makers</strong>, so that a fault in one maker's device or firmware cannot touch more than one key.</li>
+<li><strong>Different places</strong>, so that one fire, one burglary or one lost bag cannot reach M keys at once.</li>
+</ul>
+<p>The standard allows up to 20 keys in a native SegWit multisig.<sup class="footnote-reference" id="fr-6-2"><a href="#footnote-6">6</a></sup> The multisig tool stops at 5. With 5 keys the descriptor is about 745 characters long and its QR code is already very dense; Specter DIY's camera read the 5-key QR code from the screen when the tool was tested.<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup></p>
+<h2 id="walkthrough-a-2-of-3-in-the-multisig-tool"><a class="header" href="#walkthrough-a-2-of-3-in-the-multisig-tool">Walkthrough: a 2-of-3 in the multisig tool</a></h2>
+<p>The multisig tool is a third file, built in the same way as the Bitcoin tool and checked in the same way. Download it and check it with the other two (chapter 12), and use it only on the offline computer. It opens with a self-test: it recomputes known answers, including a 2-of-3 address made from the test phrase, and refuses to work if any of them fails.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-01-top-title-self-test-passed.png" alt="Figure 19.2. The top of the multisig tool, with the self-test passed." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.2.</strong> <em>The top of the multisig tool, with the self-test passed.</em></p>
+</figcaption>
+</figure>
+<p><strong>Section 1, Choose the multisig setup.</strong> Pick how many signatures are needed out of how many keys, here 2 of 3, and the <strong>Account index</strong>, 0 unless you know you need another. Every key made in the tool uses the multisig path <code>m/48'/0'/0'/2'</code> for account 0.<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-02-setup-2-of-3.png" alt="Figure 19.3. Section 1: 2 of 3 keys, account 0, native SegWit multisig on the BIP48 path." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.3.</strong> <em>Section 1: 2 of 3 keys, account 0, native SegWit multisig on the BIP48 path.</em></p>
+</figcaption>
+</figure>
+<p><strong>Section 2, The keys.</strong> Each key has a <strong>Where this key comes from</strong> choice with three options: <strong>New seed from dice rolls</strong>, <strong>A recovery phrase I already have</strong>, and <strong>An xpub from a hardware wallet</strong>. The example uses all three.</p>
+<p>Key 1 is the public test phrase, typed in as a recovery phrase with no passphrase. <strong>Derive key 1</strong> shows its fingerprint <code>73c5da0a</code>, its path, its xpub, and the same key as a <code>Zpub</code>, the multisig counterpart of the <code>zpub</code> you met in chapter 8.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-03-key1-test-phrase.png" alt="Figure 19.4. Key 1 from the public test phrase: fingerprint 73c5da0a, path m/48'/0'/0'/2', xpub and Zpub." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.4.</strong> <em>Key 1 from the public test phrase: fingerprint <code>73c5da0a</code>, path <code>m/48'/0'/0'/2'</code>, xpub and Zpub.</em></p>
+</figcaption>
+</figure>
+<p>Key 2 is made from dice, exactly as in chapter 13: 12 words, 50 rolls. The example uses the demonstration sequence, <code>123456</code> eight times and then <code>12</code>, which is not random and must never hold funds. <strong>Generate seed</strong> shows the words, and <strong>Derive key 2</strong> gives fingerprint <code>85480bc5</code>.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-04-key2-from-dice-demo.png" alt="Figure 19.5. Key 2 from the demonstration dice: 50 of 50 rolls, the 12 words, the entropy, fingerprint 85480bc5, path, xpub and Zpub." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.5.</strong> <em>Key 2 from the demonstration dice: 50 of 50 rolls, the 12 words, the entropy, fingerprint <code>85480bc5</code>, path, xpub and Zpub.</em></p>
+</figcaption>
+</figure>
+<p>Key 3 shows the route a real setup should take for at least some of its keys. It is entered as <strong>An xpub from a hardware wallet</strong>: only the public key, its fingerprint and its path. You can paste the whole <code>[fingerprint/path]xpub</code> line from a descriptor, and the tool splits it into the three fields. <strong>Check key 3</strong> accepts it. The tool cannot work out the fingerprint from an xpub, so it reminds you to copy that part exactly. Here the line is the test phrase with the guide's example passphrase, fingerprint <code>9e487e76</code>, the same fingerprint as in chapter 9.<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-05-key3-pasted-xpub.png" alt="Figure 19.6. Key 3 entered as an xpub with its fingerprint 9e487e76 and path. Pasting the key gives the same wallet as typing the phrase and passphrase." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.6.</strong> <em>Key 3 entered as an xpub with its fingerprint <code>9e487e76</code> and path. Pasting the key gives the same wallet as typing the phrase and passphrase.</em></p>
+</figcaption>
+</figure>
+<p>The tool refuses what doesn't belong: a private key, a testnet key, a single-signature <code>zpub</code>, a key with a mistyped character (the checksum fails), a path that doesn't fit the key, and the same key twice.<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup></p>
+<p><strong>An honest note on one screen.</strong> If you roll every key in this tool in one sitting, one computer has held every seed of the wallet at least once, and that is exactly the single point multisig exists to remove. The offline computer of chapter 11 makes this much less of a risk, but not none. A stronger routine is to make each seed on its own, from its own dice, load it onto its own signer, and then give the multisig tool only the xpubs, as with key 3.</p>
+<p><strong>Section 3, Create the multisig wallet.</strong> Press <strong>Create multisig wallet</strong>. The first receive address appears in large letters, followed by the keys in descriptor order.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-06-result-first-address-key-order.png" alt="Figure 19.7. The example 2-of-3: first receive address bc1qalml98025keynerwjwa2pmtg862knksmlu05srmhvq2dr4tkvysqaf2l5s, and the keys in descriptor order: key 2 (" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.7.</strong> <em>The example 2-of-3: first receive address <code>bc1qalml98025keynerwjwa2pmtg862knksmlu05srmhvq2dr4tkvysqaf2l5s</code>, and the keys in descriptor order: key 2 (<code>85480bc5</code>), key 3 (<code>9e487e76</code>), key 1 (<code>73c5da0a</code>).</em></p>
+</figcaption>
+</figure>
+<p>Below come the three descriptors from Figure 19.1, a note on key order and checksums, a reminder to back up the descriptor, and the first 20 receive and 20 change addresses.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-07-descriptors-both-receive-change.png" alt="Figure 19.8. The combined receive and change descriptor (#r2jecc9h), and the separate receive (#vuay5z58) and change (#ffk72yy0) descriptors." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.8.</strong> <em>The combined receive and change descriptor (<code>#r2jecc9h</code>), and the separate receive (<code>#vuay5z58</code>) and change (<code>#ffk72yy0</code>) descriptors.</em></p>
+</figcaption>
+</figure>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-09-receive-change-addresses.png" alt="Figure 19.9. The first 20 receive and 20 change addresses of the example wallet. Never send anything to these: every key in it is public." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.9.</strong> <em>The first 20 receive and 20 change addresses of the example wallet. Never send anything to these: every key in it is public.</em></p>
+</figcaption>
+</figure>
+<p>As with section 2 of the Bitcoin tool, this section is for checking, never for receiving. Receive addresses come from the wallet you control.</p>
+<h2 id="checking-against-sparrow"><a class="header" href="#checking-against-sparrow">Checking against Sparrow</a></h2>
+<p>Sparrow builds the same wallet from the same keys, and it is the wallet you will use day to day, so it is the main check. In Sparrow, a new wallet with the policy type set to multi signature, the script type native SegWit and the threshold 2 of 3 gets one keystore per key. Give it the same three keys, from your signers or as xpubs, and compare, in this order:</p>
+<ol>
+<li><strong>Each keystore:</strong> the master fingerprint, the derivation <code>m/48'/0'/0'/2'</code> and the xpub. Sparrow may show the key as a <code>Zpub</code>; the tool shows both forms.</li>
+<li><strong>The addresses:</strong> at least the first three receive addresses and the first change address in Sparrow's <strong>Addresses</strong> tab. For the example, receive 0 is <code>bc1qalml98025keynerwjwa2pmtg862knksmlu05srmhvq2dr4tkvysqaf2l5s</code>, receive 1 is <code>bc1qtv0fd5j7a3d2td92pfnemjpkqd6lmkkt7hmk4fdzeu6pjn2jjfks6df94j</code>, and change 0 is <code>bc1qh8mq5z84vvqyy5a5rru30s4nt09p5rt3yvjk9l950252g60wynaqtt57mw</code>.</li>
+<li><strong>The descriptor:</strong> if Sparrow's line differs from the tool's, look at the key order and the hardened mark before anything else (Figure 19.1). The addresses decide.</li>
+</ol>
+<p>The multisig tool was checked this way before this chapter was written: 2-of-3 and 3-of-5 wallets made from practice keys, built in the tool and in Sparrow, from words and from pasted xpubs, gave the same fingerprints, xpubs and addresses.<sup class="footnote-reference" id="fr-12-2"><a href="#footnote-12">12</a></sup></p>
+<div class="note test">
+<p class="note-title">Test it: the example wallet</p>
+<p>Use only the practice keys. Every one of them is public; the wallet must never hold funds.</p>
+<ol>
+<li>In the multisig tool, set 2 of 3 and account 0.</li>
+<li>Key 1: the test phrase, <code>abandon</code> eleven times and then <code>about</code>, no passphrase. Fingerprint <code>73c5da0a</code>.</li>
+<li>Key 2: dice, 12 words, <code>123456</code> eight times and then <code>12</code>. Fingerprint <code>85480bc5</code>.</li>
+<li>Key 3: the test phrase with the passphrase <code>APracticalGuidetoRandomnessSeedsandWallets</code>. Fingerprint <code>9e487e76</code>.</li>
+<li>Press <strong>Create multisig wallet</strong>. Receive 0 must be <code>bc1qalml98025keynerwjwa2pmtg862knksmlu05srmhvq2dr4tkvysqaf2l5s</code>, change 0 <code>bc1qh8mq5z84vvqyy5a5rru30s4nt09p5rt3yvjk9l950252g60wynaqtt57mw</code>, and the combined descriptor must end <code>#r2jecc9h</code>.</li>
+<li>Start again with the keys in a different order. The addresses and the descriptor stay the same.</li>
+</ol>
+</div>
+<h2 id="registering-the-wallet-on-each-signer"><a class="header" href="#registering-the-wallet-on-each-signer">Registering the wallet on each signer</a></h2>
+<p>A single-signature hardware wallet knows its whole wallet from its seed alone. A multisig signer does not: its seed gives it one key out of three, and nothing on the device says what the other two are. The Specter DIY documentation, in its page on how the device talks to the computer, puts the consequence plainly: "In order to sign transaction or verify an address Specter needs to know about corresponding wallet."<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup> Telling the signer about the wallet is called <strong>registering</strong> it, and you do it once on every signer.</p>
+<p>Registering does two jobs.</p>
+<p><strong>It lets the signer check change.</strong> When you spend, the computer builds the transaction and tells the signer which output is your change. A signer that doesn't know the wallet has to take the computer's word for it. A computer that has been taken over could then mark an attacker's address as "change" and the signer would not notice. Specter DIY's code counts an output as change only if it can rebuild that very output from the registered wallet. If the computer claims change that doesn't match, the device warns: "Invalid change metadata! Host claimed this output as wallet change, but it does not match your wallet. Verify the destination." If the coins being spent come from a wallet it doesn't know, it says it "can't verify change address".<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup> This is the same idea as chapter 15's computer in the middle: the signer checks for itself.</p>
+<p><strong>It is another, independent check.</strong> When the wallet is registered, the signer reads the descriptor itself and shows you the keys it has understood. After registering, Specter DIY lists the wallet under its name, and its detailed information shows each key with its fingerprint and path.<sup class="footnote-reference" id="fr-17-2"><a href="#footnote-17">17</a></sup> If those match what Sparrow and the tool show, a third program has read the same wallet from the same line.</p>
+<p><strong>Why Specter DIY.</strong> This chapter uses Specter DIY for presentation only. It is one of the guide's reference signers, and the multisig tool writes the line it reads. The logic is general. Any hardware wallet that supports multisig faces the same problem, whether it is Krux, SeedSigner, Jade or another: its seed gives it only one of the keys, so it has to learn the rest of the wallet before it can check change or show you the keys it holds. How each device learns the wallet, and what it shows, differs from maker to maker.<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup></p>
+<p><strong>The chosen example: Specter DIY.</strong> Specter DIY takes the wallet as one line in its own format, <code>addwallet &lt;wallet_name&gt;&amp;&lt;wallet_descriptor&gt;</code>.<sup class="footnote-reference" id="fr-16-2"><a href="#footnote-16">16</a></sup> The multisig tool writes this line for you, with the name from the <strong>Wallet name</strong> box:</p>
+<pre><code>addwallet Multisig&amp;wsh(sortedmulti(2,[85480bc5/48h/0h/0h/2h]xpub6FK6PQqgDdYAeDfe7HeZSsyQQXWPEcVJrngT3F4g3DUoSv17jupM1GdYddZtAHeJwqRLbzbhGapeMnxWEukFzk97f6nVZ3nc2sTymrPPpic,[9e487e76/48h/0h/0h/2h]xpub6EC3o9PDRSSrC559px6wKY5hvq5amiwJ85voka3HJqMMFtNWzDN2hWhaSEzCZ2oUqZLBXhpuZVGkC4bNCj6Pozwys1tb38U5JmXbQN2jfq9,[73c5da0a/48h/0h/0h/2h]xpub6DkFAXWQ2dHxq2vatrt9qyA3bXYU4ToWQwCHbf5XB2mSTexcHZCeKS1VZYcPoBd5X8yVcbXFHJR9R8UCVpt82VX1VhR28mCyxUFL4r6KFrf))
+</code></pre>
+<p>The keys carry no <code>/&lt;0;1&gt;/*</code> ending here: Specter DIY adds the receive and change branches itself.<sup class="footnote-reference" id="fr-19-1"><a href="#footnote-19">19</a></sup> Click the line in the tool to show it as a QR code. On the device, with one of the wallet's seeds loaded, choose <strong>Wallets</strong>, then <strong>Add wallet</strong>, and scan it from the screen.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/multisig/ms-10-specter-add-wallet-qr.png" alt="Figure 19.10. The Specter DIY add-wallet line for the example wallet, as a QR code. Decoded back from this screenshot, it gives exactly the line above." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 19.10.</strong> <em>The Specter DIY add-wallet line for the example wallet, as a QR code. Decoded back from this screenshot, it gives exactly the line above.</em></p>
+</figcaption>
+</figure>
+<p><strong>Other signers.</strong> Every hardware wallet maker does this in its own way, and the details change with firmware. Check your own hardware wallet maker's documentation for how to register a multisig wallet, or use Sparrow's export for your device, which writes the wallet in the form that device expects.</p>
+<h2 id="backups"><a class="header" href="#backups">Backups</a></h2>
+<p>This is the part of multisig that people get wrong, and it is the part that loses funds.</p>
+<p>A single-signature wallet is its words and passphrase (chapter 20). A multisig wallet is not its seeds. Every address is made from all N public keys, so to find your coins again you need every key's xpub, with its fingerprint and path, plus the threshold and the script type. In other words, you need the descriptor. With two seeds of a 2-of-3 you can sign, but you cannot rebuild the third xpub from them. Without the descriptor, two of the three seeds are not enough to recover the wallet.</p>
+<p>So a complete multisig backup is:</p>
+<ul>
+<li><strong>Every seed</strong>, each written down by hand and kept in its own place, with its own passphrase written down and kept apart (chapters 9 and 20).</li>
+<li><strong>The descriptor</strong>, printed with its QR code and kept with <strong>each</strong> seed backup, so that any M of your N places hold everything needed to rebuild and spend.</li>
+</ul>
+<p>The descriptor cannot spend, but it shows every address, and so your balance and your whole history. Store it with the same care as an xpub: private, but not as secret as the seeds. Keep it as a printout of the full line plus its QR code, one with each seed backup. Print from a computer that already knows the wallet, such as the everyday computer running Sparrow; never connect a printer to the offline computer. Then check every printout as described below.</p>
+<p>Then prove it. On the offline computer, rebuild the wallet in the multisig tool from the descriptor's keys alone, as pasted xpub lines, and check that the first addresses match Sparrow's. Then, for each seed, confirm in the tool that it gives the fingerprint and xpub written in the descriptor. A seed that gives a different fingerprint is not a backup of this wallet.</p>
+<h2 id="ethereum"><a class="header" href="#ethereum">Ethereum</a></h2>
+<p>On Ethereum, multisig works in a completely different way. A Bitcoin multisig is a script that the network itself checks. On Ethereum, it is a program, a smart contract, placed on the network at its own address. The best-known is Safe. Safe's own documentation explains that its account, "being a contract account, does not have a private key to sign transactions". Instead, "a contract account has to do the authentication and authorization in its code". The owners are stored in the contract "in the form of Ethereum addresses", and the threshold is "the minimum number of owners required to confirm a transaction before it gets executed".<sup class="footnote-reference" id="fr-20-1"><a href="#footnote-20">20</a></sup> Each owner is an ordinary Ethereum account, made from words exactly as in chapter 16.</p>
+<p>This changes where the risk lies. The keys can be perfect and the threshold met, and the transaction can still be the wrong one. Chapter 18 told the story of Bybit in February 2025: about $1.5 billion lost from a Safe whose signers used hardware wallets. The multisig point is in CertiK's technical analysis, cited there: the attacker "managed to obtain three valid signatures to authorize a transaction that replaced the Safe's multi-sig wallet implementation contract with a malicious contract".<sup class="footnote-reference" id="fr-21-1"><a href="#footnote-21">21</a></sup> Multisig protects against a single bad key. It does not protect against several good keys signing something nobody read. Read what you sign on the device screen.</p>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li><strong>M-of-N:</strong> N keys, M needed to sign. No single key can spend, and no single lost key loses the funds.</li>
+<li>The wallet is built from the keys' <strong>xpubs</strong>, on the multisig path <strong><code>m/48'/0'/0'/2'</code></strong>, which gives a different xpub from the single-signature <code>m/84'/0'/0'</code>.</li>
+<li>The <strong>descriptor</strong> is the wallet: wrapper and threshold, each key's origin and xpub, <code>/&lt;0;1&gt;/*</code>, and a checksum. The same wallet can have several checksums: <strong>compare addresses, xpubs and fingerprints</strong>.</li>
+<li><strong>Register</strong> the wallet on every signer, so it can check change and show you the keys it has read.</li>
+<li><strong>Back up every seed and the descriptor</strong>, with a printout of the descriptor and its QR code beside each seed.</li>
+<li>On <strong>Ethereum</strong>, multisig is a contract with owners and a threshold; read what you sign.</li>
+</ul>
+<p>Next, chapter 20 turns to a general discussion of keeping backups secure over the long term.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 4 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>BIP11, "M-of-N Standard Transactions", Gavin Andresen, assigned 18 October 2011, <a href="https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki</a> : Motivation, "Enable secured wallets, escrow transactions, and other use cases where redeeming funds requires more than a single signature."; Specification, "OP_CHECKMULTISIG is already supported by old clients and miners as a non-standard transaction type." <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>"Bitcoin-Qt version 0.6.0 released", bitcoin.org, dated 30 March 2012, <a href="https://bitcoin.org/en/release/v0.6.0">https://bitcoin.org/en/release/v0.6.0</a> , section "Preliminary support for multisignature transactions": "with this release multisignature transactions are considered standard and will start to be relayed and accepted into blocks." Creating multisig addresses was then still limited to the test network. The same text is in Bitcoin Core's own release notes, <a href="https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.6.0.md">https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.6.0.md</a> . <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>BIP16, "Pay to Script Hash", assigned 3 January 2012, <a href="https://github.com/bitcoin/bips/blob/master/bip-0016.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0016.mediawiki</a> : the rules apply to "transactions in blocks with timestamps &gt;= 1333238400 (Apr 1 2012)". The address format is BIP13, assigned 18 October 2011, <a href="https://github.com/bitcoin/bips/blob/master/bip-0013.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0013.mediawiki</a> . <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>SegWit, BIP141, <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki</a> . Activation height from Bitcoin Core's own code, <code>src/kernel/chainparams.cpp</code>: <code>consensus.SegwitHeight = 481824;</code>. The date from Aaron van Wirdum, "Segregated Witness Activates on Bitcoin: This is What to Expect", Bitcoin Magazine, 24 August 2017, <a href="https://bitcoinmagazine.com/technical/segregated-witness-activates-bitcoin-what-expect">https://bitcoinmagazine.com/technical/segregated-witness-activates-bitcoin-what-expect</a> , which reports that SegWit's rules took effect from block 481,824, found at 1:57 UTC that day. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>Assigned dates from each standard's header, <a href="https://github.com/bitcoin/bips">https://github.com/bitcoin/bips</a> : BIP67, "Deterministic Pay-to-script-hash multi-signature addresses through public key sorting", 8 February 2015; BIP48, "Multi-Script Hierarchy for Multi-Sig Wallets", 16 December 2020; BIP380, BIP382 and BIP383, 27 June 2021; BIP389, 26 July 2022. BIP67, Motivation: with sorted keys, "compliant wallets will always produce the same P2SH address for the same given set of keys and required signature count". <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>BIP383, "Multisig Output Script Descriptors", Pieter Wuille and Ava Chow, <a href="https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki</a> : "The only change for sortedmulti() is that the keys are sorted lexicographically prior to the creation of the output script."; "When one or more the key expressions in a multi() or sortedmulti() expression are extended keys, the derived keys use the same child index."; for native SegWit, "the maximum number of keys is 20". Also chapter 10, note 26. <a href="#fr-6-1">↩</a> <a href="#fr-6-2">↩2</a></p>
+</li>
+<li id="footnote-7">
+<p>BIP389, "Multipath Descriptor Key Expressions", <a href="https://github.com/bitcoin/bips/blob/master/bip-0389.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0389.mediawiki</a> : "wallets should use the first descriptor for producing receiving addresses, and the second descriptor for producing change addresses." <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>BIP48, "Multi-Script Hierarchy for Multi-Sig Wallets", <a href="https://github.com/bitcoin/bips/blob/master/bip-0048.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0048.mediawiki</a> : the path <code>m / purpose' / coin_type' / account' / script_type' / change / address_index</code>; "2': Native Segwit (p2wsh) m/48'/0'/0'/2'"; "The recommended default for wallets is pay to witness script hash m/48'/0'/0'/2'."; Motivation, "the existing industry wide practice of utilizing m/48'". BIP48 gives no test values. <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p><code>offline_seed_tool_btc_multisig.html</code>: keys listed in descriptor order, sorted by each key's first receive public key, lines 2280–2283; the note on key order and checksums, lines 427–430. The hardened mark: BIP380, "Output Script Descriptors General Operation", <a href="https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki</a> : "the hardened indicator h may be replaced with alternative hardened indicator of '". Chapter 14 shows the same for a single-signature wallet. <a href="#fr-9-1">↩</a></p>
+</li>
+<li id="footnote-10">
+<p>All five checksums and the shared first address were made by the multisig tool and checked with embit, the library Specter DIY uses. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p><code>offline_seed_tool_btc_multisig.html</code>: warnings for the same fingerprint twice, a non-standard path, 1-of-N and N-of-N, lines 2255–2272. <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p>Tests of the multisig tool, 3 and 4 December 2026: a 2-of-3 and a 3-of-5 wallet from practice keys, built from words and from pasted xpubs, in Sparrow and on Specter DIY, gave the same fingerprints, xpubs and addresses as the tool; Specter DIY's camera read the 5-key add-wallet QR code (QR version 19) from the screen. Before that, 20 wallets from 1-of-2 to 5-of-5 were compared with two independent libraries, embit (530 checks) and bitcoinjs-lib (948 checks), with no mismatches. <a href="#fr-12-1">↩</a> <a href="#fr-12-2">↩2</a></p>
+</li>
+<li id="footnote-13">
+<p><code>offline_seed_tool_btc_multisig.html</code>: section 1, lines 345–366; self-test, line 337 and lines 2463–2512. <a href="#fr-13-1">↩</a></p>
+</li>
+<li id="footnote-14">
+<p><code>offline_seed_tool_btc_multisig.html</code>: section 2, lines 369–372; key panel (source choice, dice, recovery phrase and passphrase, pasted xpub with fingerprint and path, result), lines 1937–1991. Fingerprint <code>9e487e76</code> for the example passphrase: chapter 9, Figure 9.3. <a href="#fr-14-1">↩</a></p>
+</li>
+<li id="footnote-15">
+<p><code>offline_seed_tool_btc_multisig.html</code>: checks on a pasted key, lines 1859–1884 and 2148–2185; the same key twice, lines 2257–2260. <a href="#fr-15-1">↩</a></p>
+</li>
+<li id="footnote-16">
+<p>Specter DIY documentation, "Communication with the host", <a href="https://docs.specter.solutions/diy/communication">https://docs.specter.solutions/diy/communication</a> : the format <code>addwallet &lt;wallet_name&gt;&amp;&lt;wallet_descriptor&gt;</code>, and "In order to sign transaction or verify an address Specter needs to know about corresponding wallet." <a href="#fr-16-1">↩</a> <a href="#fr-16-2">↩2</a></p>
+</li>
+<li id="footnote-17">
+<p>Specter DIY source code, release v1.10.5 (the latest release, and the version used for this guide), <a href="https://github.com/cryptoadvance/specter-diy">https://github.com/cryptoadvance/specter-diy</a> : <code>src/apps/wallets/manager.py</code>, the warning text, lines 46–49; the unknown-wallet message, lines 391–392 ("The source wallet for some inputs is unknown! This means we can't verify change address."); <code>get_output_status</code>, lines 506–583, which counts an output as change only when <code>desc.script_pubkey() == out.script_pubkey</code>. <code>src/apps/wallets/wallet.py</code>, the "Show detailed information" menu item, line 49, which opens a screen listing every key with its fingerprint and path, line 62 (<code>WalletInfoScreen</code> in <code>screens.py</code>). The wallet's name and the key details on the device: checked on a device running v1.10.5, 4 December 2026. <a href="#fr-17-1">↩</a> <a href="#fr-17-2">↩2</a></p>
+</li>
+<li id="footnote-18">
+<p>Examples of other signing devices used in multisig wallets: Krux documentation, "Using a multisig wallet", <a href="https://selfcustody.github.io/krux/getting-started/usage/using-a-multisig-wallet/">https://selfcustody.github.io/krux/getting-started/usage/using-a-multisig-wallet/</a> (loading the wallet's descriptor lets the device check "that the transaction it is signing has the correct list of cosigners"); Blockstream Help Center, "How do I register an M of N multisig with Jade", <a href="https://help.blockstream.com/hc/en-us/articles/10893386053785-How-do-I-register-an-M-of-N-multisig-with-Jade">https://help.blockstream.com/hc/en-us/articles/10893386053785-How-do-I-register-an-M-of-N-multisig-with-Jade</a> ("Blockstream Jade has the ability to register your multisig descriptor information"); SeedSigner as one key of a multisig wallet built in Sparrow: the community SeedSigner guide, "Multisig", <a href="https://seedsigner.econoalchemist.com/07_Multisig.html">https://seedsigner.econoalchemist.com/07_Multisig.html</a> . Named as examples only; the guide makes no claim about their screens or formats. <a href="#fr-18-1">↩</a></p>
+</li>
+<li id="footnote-19">
+<p><code>offline_seed_tool_btc_multisig.html</code>: the Specter DIY line, line 2300, with the note on other hardware wallets, line 419; Wallet name, line 386. The line follows the format in Specter DIY's documentation (note 16), with no <code>/0/*</code> ending on the keys; on the device, the registered wallet showed the same first receive address as the tool. <a href="#fr-19-1">↩</a></p>
+</li>
+<li id="footnote-20">
+<p>Safe documentation, "Safe Smart Account concepts", <a href="https://docs.safe.global/advanced/smart-account-concepts">https://docs.safe.global/advanced/smart-account-concepts</a> : "Safe Smart Account, being a contract account, does not have a private key to sign transactions"; "a contract account has to do the authentication and authorization in its code"; owners kept "in the storage in the form of Ethereum addresses"; the threshold is "the minimum number of owners required to confirm a transaction before it gets executed", and it "can be set between one and the total number of owners". <a href="#fr-20-1">↩</a></p>
+</li>
+<li id="footnote-21">
+<p>CertiK, "Bybit Incident Technical Analysis", <a href="https://www.certik.com/blog/bybit-incident-technical-analysis">https://www.certik.com/blog/bybit-incident-technical-analysis</a> (chapter 18, note 10): "The attacker managed to obtain three valid signatures to authorize a transaction that replaced the Safe's multi-sig wallet implementation contract with a malicious contract". The amount follows chapter 18, which uses the FBI's figure; CertiK gives "approximately $1.46 billion". <a href="#fr-21-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch18-ethereum-on-a-hardware-wallet.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch20-backups.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch18-ethereum-on-a-hardware-wallet.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch20-backups.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

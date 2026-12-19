@@ -1,0 +1,168 @@
+/* Quiet paper: the guide's working design (planning.md 3b, agreed 21 Nov 2026).
+   Warm paper, dark ink, serif reading text, sans-serif for captions and boxes.
+   Numbered screenshot markers (.pin) borrowed from the Field manual mockup.
+   No outside fonts, scripts or trackers. */
+
+.quiet-paper {
+    --bg: #f7f3ea;
+    --fg: #2b2622;
+    --sidebar-bg: #efe9dc;
+    --sidebar-fg: #2b2622;
+    --sidebar-non-existant: #a89f93;
+    --sidebar-active: #6a22b8;
+    --sidebar-spacer: #e2dacb;
+    --scrollbar: #b5aa9a;
+    --icons: #8b8177;
+    --icons-hover: #2b2622;
+    --links: #6a22b8;
+    --inline-code-color: #4a3f36;
+    --theme-popup-bg: #fffdf8;
+    --theme-popup-border: #e2dacb;
+    --theme-hover: #ece5d6;
+    --quote-bg: #fffdf8;
+    --quote-border: #e2dacb;
+    --warning-border: #8a5a00;
+    --table-border-color: #e2dacb;
+    --table-header-bg: #ece5d6;
+    --table-alternate-bg: #f2ede2;
+    --searchbar-border-color: #cfc5b4;
+    --searchbar-bg: #fffdf8;
+    --searchbar-fg: #2b2622;
+    --searchbar-shadow-color: #cfc5b4;
+    --searchresults-header-fg: #6f665c;
+    --searchresults-border-color: #cfc5b4;
+    --searchresults-li-bg: #efe6fa;
+    --search-mark-bg: #e4d3f7;
+    --color-scheme: light;
+    --copy-button-filter: invert(45%);
+    --copy-button-filter-hover: invert(14%);
+    --footnote-highlight: #6a22b8;
+    --overlay-bg: rgba(60, 40, 20, 0.25);
+
+    /* guide-specific */
+    --soft: #6f665c;
+    --rule: #e2dacb;
+    --card: #fffdf8;
+    --ai: #8a5a00;   --ai-l: #fbf1dc;
+    --test: #1d6b8f; --test-l: #e3f0f6;
+    --off: #a3243b;  --off-l: #f9e5e8;
+    --look: #6f665c; --look-l: #f0ebe0;
+    --shadow: 0 1px 0 #e2dacb, 0 12px 30px -18px rgba(60, 40, 20, .5);
+    --pin: #6a22b8;
+}
+
+/* Box colours for mdBook's own themes */
+.ayu {
+    --soft: #a9a29a;
+    --rule: rgba(255,255,255,.12);
+    --card: rgba(255,255,255,.04);
+    --ai: #e0b04f;   --ai-l: rgba(224,176,79,.10);
+    --test: #6cb6d9; --test-l: rgba(108,182,217,.10);
+    --off: #ee7d8f;  --off-l: rgba(238,125,143,.10);
+    --look: #a9a29a; --look-l: rgba(255,255,255,.05);
+    --shadow: 0 10px 30px -18px rgba(0,0,0,.9);
+    --pin: #ffd23f;
+}
+
+/* Reading text in Quiet paper: serif, generous size */
+.quiet-paper .content main {
+    font-family: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 1.9rem;
+    line-height: 1.65;
+}
+.quiet-paper .content main h1,
+.quiet-paper .content main h2,
+.quiet-paper .content main h3 { font-weight: 400; }
+.quiet-paper .content main h1 { font-size: 2.6em; line-height: 1.15; margin: .4em 0 .8em; }
+.quiet-paper .content main h2 { font-size: 1.45em; margin-top: 2em; }
+.quiet-paper .sidebar, .quiet-paper .menu-bar { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.quiet-paper .menu-title { font-family: Charter, Georgia, serif; font-weight: 400; }
+.quiet-paper .content main code { background: #ece5d6; border-radius: 3px; padding: .05em .3em; }
+.quiet-paper .content main pre > code { background: #fffdf8; }
+.quiet-paper hr { border-color: var(--rule); }
+
+/* Figures: screenshots and diagrams */
+.content main figure { margin: 1.8em 0 2em; }
+.content main figure .shot {
+    position: relative; border-radius: 6px; overflow: hidden;
+    box-shadow: var(--shadow); background: #fff;
+}
+.content main figure.diagram .shot { box-shadow: none; background: #fff; border: 1px solid var(--rule); }
+.content main figure img { display: block; width: 100%; height: auto; }
+.content main figure.pair .pair-row { display: flex; gap: 0.8em; align-items: flex-start; }
+.content main figure.pair .pair-row .shot { flex: 1 1 0; min-width: 0; }
+/* QR figures: at most half a page with the caption (author, 15 Dec 2026: "the qr image figures should only ever cover half a page").
+   Template QR figures 7.3, 13.4 and 16.4, and Figure 19.10 (Specter DIY's wallet QR, author, 16 Dec 2026). The other Specter DIY screenshots stay full size (author, 15 Dec 2026). Add any new QR screenshot here. */
+.content main figure:has(img[src$="btc-10-qr-popup-demo-phrase-caution.png"]) .shot,
+.content main figure:has(img[src$="eth-11-qr-popup-first-address.png"]) .shot,
+.content main figure:has(img[src$="ms-10-specter-add-wallet-qr.png"]) .shot { width: fit-content; max-width: 100%; margin: 0 auto; }
+.content main figure:has(img[src$="btc-10-qr-popup-demo-phrase-caution.png"]) img,
+.content main figure:has(img[src$="eth-11-qr-popup-first-address.png"]) img,
+.content main figure:has(img[src$="ms-10-specter-add-wallet-qr.png"]) img { width: auto; max-width: 100%; max-height: 10cm; }
+.content main figcaption {
+    font: 0.78em/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--soft); margin-top: .7em;
+}
+.content main figcaption p { margin: 0; }
+.content main .table-caption {
+    font: 0.78em/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--soft); margin: -.4em 0 1.6em;
+}
+
+/* Numbered screenshot markers (from the Field manual mockup) */
+.pin {
+    position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+    background: var(--pin); color: #fff; font: 800 13px/28px system-ui, sans-serif; text-align: center;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.35);
+}
+
+/* Boxes: What AI changes here, Test it, Offline only, Look closer */
+.content main .note {
+    border-left: 3px solid var(--look); background: var(--look-l);
+    padding: 12px 18px; margin: 1.6em 0; border-radius: 0 6px 6px 0;
+    font: 0.86em/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.content main .note > p:last-child, .content main .note > ol:last-child, .content main .note > ul:last-child { margin-bottom: 0; }
+.content main .note .note-title {
+    margin: 0 0 6px; font-weight: 600; font-size: .82em; letter-spacing: .08em; text-transform: uppercase; color: var(--look);
+}
+.content main .note.ai   { border-color: var(--ai);   background: var(--ai-l); }   .content main .note.ai .note-title   { color: var(--ai); }
+.content main .note.test { border-color: var(--test); background: var(--test-l); } .content main .note.test .note-title { color: var(--test); }
+.content main .note.off  { border-color: var(--off);  background: var(--off-l); }  .content main .note.off .note-title  { color: var(--off); }
+.content main .note table { font-size: .95em; }
+
+/* Notes (footnotes) at the end of a chapter */
+.content main .footnote-definition { font-size: .8em; line-height: 1.5; }
+.content main .footnote-definition p { display: inline; }
+.content main .footnote-definition a { overflow-wrap: anywhere; }
+
+/* Preface sign-off */
+.content main .preface-signoff { text-align: right; margin-top: 2em; }
+
+/* Title page */
+.content main .titlepage { text-align: left; margin: 2em 0 3em; }
+.content main .titlepage .sub { font-size: 1.15em; color: var(--soft); margin-top: -.6em; }
+.content main .titlepage .by { margin-top: 2em; font: 0.85em system-ui, sans-serif; color: var(--soft); letter-spacing: .02em; }
+.content main .preview-note {
+    margin-top: 3em; padding: 14px 18px; border: 1px dashed var(--rule); border-radius: 6px;
+    font: 0.78em/1.5 system-ui, sans-serif; color: var(--soft);
+}
+
+@media (max-width: 700px) {
+    .quiet-paper .content main { font-size: 1.75rem; }
+    .quiet-paper .content main h1 { font-size: 2.1em; }
+}
+
+/* Downloads page placeholders (until the GitHub Release exists) */
+.content main .placeholder {
+    display: inline-block; margin-left: .4em; padding: 0 .5em; border: 1px dashed var(--soft);
+    border-radius: 3px; font: 0.72em/1.7 system-ui, sans-serif; color: var(--soft); vertical-align: .1em;
+}
+.content main .placeholder-note {
+    padding: 10px 14px; border: 1px dashed var(--soft); border-radius: 6px;
+    font: 0.8em/1.5 system-ui, sans-serif; color: var(--soft);
+}
+
+/* Theme switch: one button, no menu (author, 18 Dec 2026) */
+#theme-list { display: none !important; }
+.ayu .fa-paint-brush::before { content: "\25D1"; }

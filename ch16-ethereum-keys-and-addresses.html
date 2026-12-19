@@ -1,0 +1,357 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 16. Ethereum keys and addresses - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-16-ethereum-keys-and-addresses"><a class="header" href="#chapter-16-ethereum-keys-and-addresses">Chapter 16. Ethereum keys and addresses</a></h1>
+<h2 id="no-name-on-the-door"><a class="header" href="#no-name-on-the-door">No name on the door</a></h2>
+<p>Some houses have a name plate by the door. Bitcoin wallets are like that: the <strong>master fingerprint</strong> is a short name that tells you at a glance which wallet you are looking at. Ethereum wallets have no name plate. To be sure you are at the right house, you read the address itself.</p>
+<p>That is what section 2 of the Ethereum tool is for. You give it your words and your passphrase, and it shows you the addresses they open, so you can compare them with your wallet's before you send it anything.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-08-section2-empty-private-key-box.png" alt="Figure 16.1. Section 2 of the Ethereum tool before anything is entered: the short introduction, the red Verification only box, the Recovery phrase and BIP39 pas" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 16.1.</strong> <em>Section 2 of the Ethereum tool before anything is entered: the short introduction, the red <strong>Verification only</strong> box, the <strong>Recovery phrase</strong> and <strong>BIP39 passphrase</strong> boxes, and <strong>Derive wallet details</strong>.</em></p>
+</figcaption>
+</figure>
+<h2 id="in-and-out"><a class="header" href="#in-and-out">In, and out</a></h2>
+<p>The inputs work as in the Bitcoin tool: the words, checked for length, spelling and checksum, and an optional passphrase, typed exactly. There is no account box. Press <strong>Derive wallet details</strong>.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></p>
+<p>The first thing in the result, in large letters, is the <strong>FIRST ADDRESS — ACCOUNT #1</strong>. That is the value to compare.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-09-derived-first-address-keys.png" alt="Figure 16.2. The public test phrase, no passphrase: first address 0x9858EfFD232B4033E47d90003D41EC34EcaEda94, then the BIP39 seed (hex), the BIP32 root key (xpr" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 16.2.</strong> <em>The public test phrase, no passphrase: first address <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>, then the BIP39 seed (hex), the BIP32 root key (xprv), the master fingerprint <code>73c5da0a</code>, and the extended private and public keys at <code>m/44'/60'/0'/0</code>. 🔑 This screenshot shows private keys (the seed, the root key and the extended private key). They belong to the public test phrase only, which must never hold funds.</em></p>
+</figcaption>
+</figure>
+<p>Compare it with account #1 in your wallet, character by character. If it matches, the words and passphrase you typed are the ones that wallet was made from. If it differs, a word or the passphrase differs; stop and find out which before you fund anything. Ian Coleman's tool, discussed in chapter 1, gives the same address for the same words and passphrase, so it makes a good second opinion.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<h2 id="what-is-secret"><a class="header" href="#what-is-secret">What is secret</a></h2>
+<p>Below the first address are the values chapters 7 and 8 explained. Here is what each one means if someone else sees it:</p>
+<p><strong>Table 16.1.</strong> <em>What each field gives away if someone else sees it</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>If someone sees it</th></tr></thead><tbody>
+<tr><td><strong>BIP39 seed (hex)</strong>, <strong>BIP32 root key (xprv)</strong></td><td>They have every wallet these words open, Bitcoin and Ethereum alike. As secret as the words.</td></tr>
+<tr><td><strong>Extended private key</strong></td><td>They can spend from every address in the standard list.</td></tr>
+<tr><td>Each address's <strong>private key</strong></td><td>They can spend from that address, on every EVM network.</td></tr>
+<tr><td><strong>Extended public key</strong></td><td>They can list every standard-path address and watch its balance, but not spend (chapter 8).</td></tr>
+<tr><td><strong>Master fingerprint</strong></td><td>Nothing useful. It equals the Bitcoin tool's fingerprint for the same words and passphrase (chapter 6).</td></tr>
+<tr><td>Addresses and public keys</td><td>They can follow the address's balance and history, but not spend.</td></tr>
+</tbody></table>
+</div>
+<p>None of the Ethereum checks in this guide needs any of the secret rows. For Ethereum you compare addresses only.</p>
+<h2 id="two-lists-which-one-is-yours"><a class="header" href="#two-lists-which-one-is-yours">Two lists: which one is yours?</a></h2>
+<p>Under the keys come two lists of 20 addresses each: the <strong>standard path</strong> and the <strong>Ledger Live path</strong>. Chapter 10 showed why they exist: both lists start at the same place, so address #1 is the same in both, and from #2 on they go different ways.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d12-ethereum-paths.svg" alt="Figure 16.3. Two ways to count Ethereum addresses, with the public test phrase. #1 is shared; #2 and #3 differ." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 16.3.</strong> <em>Two ways to count Ethereum addresses, with the public test phrase. #1 is shared; #2 and #3 differ.</em></p>
+</figcaption>
+</figure>
+<p>Chapter 10 left one question for here: when a restored wallet looks empty, how do you tell which list you need?</p>
+<p>If your words came from your own dice and have only ever been used on the standard path, the second list doesn't concern you. Many wallet apps count Ethereum accounts on the standard path, <code>m/44'/60'/0'/0/i</code>, so your account #1, #2 and #3 there are #1, #2 and #3 in the standard list. Trezor Suite and MetaMask, with a phrase you import, are two examples: their own code and help pages say so.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup><sup>,</sup><sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> For any other wallet, check which path it uses, in its settings or help pages, or compare its account #2 with both lists in the tool. Chapter 18 does that comparison step by step.</p>
+<p>As discussed in chapter 10, Ledger, the popular hardware wallet, uses its own Ethereum path in its app, Ledger Live (now called Ledger Wallet). Some of your funds may sit on that Ledger-specific path. A wallet that counts the standard way will show #1 with its balance and #2 onwards as empty. The money is not lost. It is at a path that wallet doesn't look at.</p>
+<p>What to do, on the offline computer:</p>
+<ol>
+<li>Take the addresses your old wallet showed you, from your records or from the old wallet itself, and find each one in the tool's two lists. The list it appears in tells you which path holds it.</li>
+<li>Choose a wallet that can show that path. Not every wallet can. MetaMask's help page on derivation paths, which is MetaMask's own statement of what it supports, says it offers the Ledger Live path only when you connect a Ledger device; with a phrase you import, and with a Trezor, it uses only the standard path.<sup class="footnote-reference" id="fr-5-2"><a href="#footnote-5">5</a></sup> Trezor Suite's code contains the Ledger Live path too, but only as an option hidden from ordinary users.<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup></li>
+<li>The simplest lasting fix: from the old wallet, after a small test payment, move the funds to an address in your new wallet, on the standard path.</li>
+</ol>
+<p>A third, older way of counting, <code>m/44'/60'/0'/i</code>, also exists; Trezor Suite's code lists it as a Ledger "legacy" path, and MetaMask names it after MyEtherWallet and MyCrypto.<sup class="footnote-reference" id="fr-4-3"><a href="#footnote-4">4</a></sup><sup>,</sup><sup class="footnote-reference" id="fr-5-3"><a href="#footnote-5">5</a></sup> The tool does not show it. If an address is in neither list, that is the next place to look, in a tool that offers it.</p>
+<p>Whichever path you use, the address is the same on every EVM network, as chapter 10 explained.<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+<h2 id="qr-codes"><a class="header" href="#qr-codes">QR codes</a></h2>
+<p>Click the first address, any address in either list, or the extended public key, and the tool shows it as a QR code in a small box in the corner.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-11-qr-popup-first-address.png" alt="Figure 16.4. The QR box for the first address of the public test phrase, 0x9858EfFD232B4033E47d90003D41EC34EcaEda94. Never send anything to it: the phrase is pu" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 16.4.</strong> <em>The QR box for the first address of the public test phrase, <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>. Never send anything to it: the phrase is public.</em></p>
+</figcaption>
+</figure>
+<h2 id="what-the-tool-doesnt-cover-staking-keys"><a class="header" href="#what-the-tool-doesnt-cover-staking-keys">What the tool doesn't cover: staking keys</a></h2>
+<p>If you run an Ethereum validator (staking), its keys can also come from a recovery phrase, but not from this tree. They use a different curve, BLS12-381, and their own paths, <code>m/12381/3600/…</code>, set out in EIP-2333 and EIP-2334, the standards that define how those keys are made.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<div class="note test">
+<p class="note-title">Test it: three addresses</p>
+<p>With the public test phrase, <code>abandon</code> eleven times and then <code>about</code>. It must never hold funds.</p>
+<ol>
+<li>Leave the passphrase empty and press <strong>Derive wallet details</strong>. The first address must be <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>.</li>
+<li>Look at #2 in both lists: <code>0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0</code> on the standard path, <code>0x78839F6054d7ed13918bAe0473BA31b1Ca9D7265</code> on the Ledger Live path.</li>
+<li>Enter the example passphrase <code>APracticalGuidetoRandomnessSeedsandWallets</code> and derive again. The first address is now <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>: the same words, another wallet (chapter 9).<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></li>
+</ol>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-10-passphrase-first-address-0x02D5.png" alt="Figure 16.5. The public test phrase with the guide's example passphrase: first address 0x02D584B1B716DE64Fa0D557e3248055F79d51f0b." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 16.5.</strong> <em>The public test phrase with the guide's example passphrase: first address <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>.</em></p>
+</figcaption>
+</figure>
+<p>For your real wallet, do the same on the offline computer and compare the first two or three addresses with your wallet's accounts (chapter 18). Address #1 alone can't tell the two paths apart. Your wallet's own list is the main record; the tool double-checks it.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>Ethereum wallets show no fingerprint. <strong>The first address is the check</strong>; compare the first two or three.</li>
+<li>Section 2 shows <strong>private keys in full</strong>. The seed, root key, extended private key and each private key can spend; the extended public key can watch.</li>
+<li>The <strong>standard path</strong> is the one most wallets use, Trezor Suite included. The <strong>Ledger Live path</strong> matters only if your words were used in Ledger Live.</li>
+<li>A restored wallet that looks empty usually has its funds <strong>on the other path</strong>. Find the addresses in the two lists, then use a wallet that can show that path, or move the funds.</li>
+<li><strong>Staking keys</strong> come from a different tree and are not in this tool.</li>
+</ul>
+<p>Next, chapter 17 turns to section 3: checking an address before you send to it.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Everything in this chapter can be checked in <code>offline_seed_tool_eth.html</code>: section 2, lines 367–434, and the deriving code, lines 1523–1609. <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p>Ian Coleman, "BIP39 – Mnemonic Code" tool, version 0.5.6 (chapter 5, note 4). <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Chapter 10, section "Two ways to number your accounts", Figure 10.4 and its Test it box; chapter 8, section "The same tree in Ethereum", on why no single extended public key can list the Ledger Live addresses. <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>Trezor Suite source code, <a href="https://github.com/trezor/trezor-suite">https://github.com/trezor/trezor-suite</a> , branch <code>develop</code>, commit 0ff74b8 (27 November 2026). <code>networks/ethereum/network-ethereum-suite-common/src/networkConfig.ts</code>, lines 43–81: Ethereum's path <code>bip43Path: "m/44'/60'/0'/0/i"</code>; two other account types, <code>ledger</code> with the comment "ledger (live), #1 acc is same as Trezor, so it is skipped" and path <code>m/44'/60'/i'/0/0</code>, and <code>legacy</code> with the comment "ledger (legacy)" and path <code>m/44'/60'/0'/i</code>, both marked <code>isDebugOnlyAccountType: true</code>. <code>suite-common/wallet-utils/src/accountUtils.ts</code>, line 1422: account types marked debug-only are shown only when Suite's debug mode is on. Cited because it is the most direct evidence of which path Trezor's app uses. <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a> <a href="#fr-4-3">↩3</a></p>
+</li>
+<li id="footnote-5">
+<p>MetaMask Help Center, "How to import a seed phrase from another wallet", <a href="https://support.metamask.io/configure/wallet/importing-a-seed-phrase-from-another-wallet-software-derivation-path">https://support.metamask.io/configure/wallet/importing-a-seed-phrase-from-another-wallet-software-derivation-path</a> (redirects to support.metamask.com). No date on the page. "MetaMask only supports the default BIP-44 derivation path (m/44'/60'/0'/0)." "Currently, you can only use Ledger's derivation paths when connecting a Ledger hardware wallet (you get options for Legacy derivation MEW/MyCrypto, Ledger Live, or BIP44)." "At this time, Trezor hardware wallet integration only supports the BIP44 derivation path." <a href="#fr-5-1">↩</a> <a href="#fr-5-2">↩2</a> <a href="#fr-5-3">↩3</a></p>
+</li>
+<li id="footnote-6">
+<p>EIP-2333, "BLS12-381 Key Generation", and EIP-2334, "BLS12-381 Deterministic Account Hierarchy", both by Carl Beekhuizen, created 30 September 2019, now kept in the ERC repository as ERC-2333 and ERC-2334, <a href="https://github.com/ethereum/ercs/blob/master/ERCS/erc-2333.md">https://github.com/ethereum/ercs/blob/master/ERCS/erc-2333.md</a> and <a href="https://github.com/ethereum/ercs/blob/master/ERCS/erc-2334.md">https://github.com/ethereum/ercs/blob/master/ERCS/erc-2334.md</a>. ERC-2333, "Backwards Compatibility": "There are no major backwards compatibility issues brought upon by this EIP as it is not designed for use with secp256k1 keys." ERC-2334: purpose <code>12381</code>, coin type <code>3600</code>; withdrawal key <code>m/12381/3600/i/0</code>, signing key <code>m/12381/3600/i/0/0</code>. <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Values with the guide's example passphrase, as the Ethereum tool shows them: Figures 9.4 and 16.5. See chapter 9, note 3. <a href="#fr-7-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch15-sparrow-and-a-hardware-signer.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch17-checking-an-address.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch15-sparrow-and-a-hardware-signer.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch17-checking-an-address.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

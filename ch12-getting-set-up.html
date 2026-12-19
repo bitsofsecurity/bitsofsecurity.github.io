@@ -1,0 +1,458 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 12. Getting set up with the tools - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-12-getting-set-up-with-the-tools"><a class="header" href="#chapter-12-getting-set-up-with-the-tools">Chapter 12. Getting set up with the tools</a></h1>
+<h2 id="a-saturday-in-february"><a class="header" href="#a-saturday-in-february">A Saturday in February</a></h2>
+<p>On Sunday 21 February 2016, the team behind Linux Mint, one of the most popular Linux systems, published a short, alarming post on its own blog. Its title was "Beware of hacked ISOs if you downloaded Linux Mint on February 20th!" An ISO is the file you download to install a system. The project's leader, who signs his posts Clem, explained what had happened: "Hackers made a modified Linux Mint ISO, with a backdoor in it, and managed to hack our website to point to it."<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></p>
+<p>Think about what that means. People went to the real website, clicked the real download button, and received a file that looked exactly like the real one. Nothing on the screen was wrong. The only difference was inside the file.</p>
+<p>The way to tell, the post said, was a short calculation on the file itself: "If you still have the ISO file, check its MD5 signature with the command "md5sum yourfile.iso"", and compare the result with the correct values, which the post listed. Anyone affected was told to delete the file and, if they had already installed it, to "Put the computer offline."<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+<p>The tools in this guide are files you download, just like that ISO. This chapter takes them from the download to the offline computer, checked at every step, so that the file you type your dice into is the file that was published, and nothing else.</p>
+<h2 id="the-whole-journey"><a class="header" href="#the-whole-journey">The whole journey</a></h2>
+<p>Here is the route, in six steps. The rest of the chapter takes them one at a time.</p>
+<ol>
+<li><strong>Download</strong> the three tools on your everyday computer, from the guide's GitHub page.</li>
+<li><strong>Check</strong> that each file is the published one: its checksum, and the author's signature.</li>
+<li><strong>Carry</strong> the files to the offline computer on the stick you keep for that job (chapter 11).</li>
+<li><strong>Check again</strong> on the offline computer, the same way.</li>
+<li><strong>Open</strong> each file in a browser that supports BigInt.</li>
+<li><strong>Test</strong> each tool with the public test phrase, and compare with the values printed here.</li>
+</ol>
+<p>Notice which computer does what. The everyday computer, which is online, only ever handles the tool files. They contain no secret: no words, no keys, nothing that can spend. That is why it is fine to download them there. Everything that involves your own dice and words happens later, and only on the offline computer.</p>
+<h2 id="step-1-getting-the-files"><a class="header" href="#step-1-getting-the-files">Step 1: getting the files</a></h2>
+<p>The tools are published on the guide's GitHub page, <a href="https://github.com/bitsofsecurity">https://github.com/bitsofsecurity</a> . At the time of writing, the current release is version 1.0.0, and its release page, <a href="https://github.com/bitsofsecurity/tools/releases/tag/v1.0.0">https://github.com/bitsofsecurity/tools/releases/tag/v1.0.0</a> , has a direct download link for each tool. Each link gives you one file:</p>
+<ul>
+<li><a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/offline_seed_tool_btc.html"><code>offline_seed_tool_btc.html</code></a>, the Bitcoin tool;</li>
+<li><a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/offline_seed_tool_eth.html"><code>offline_seed_tool_eth.html</code></a>, the Ethereum tool;</li>
+<li><a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/offline_seed_tool_btc_multisig.html"><code>offline_seed_tool_btc_multisig.html</code></a>, the multisig tool (chapter 19).</li>
+</ul>
+<p>Use those links. Do not open a tool in your browser and use the browser's "Save As" instead. "Save As" saves the page as the browser holds it, which is not guaranteed to be the same, byte for byte, as the published file, and the check in the next step compares bytes. A file saved that way may be perfectly harmless and still fail the check, which tells you nothing useful.</p>
+<p>Download the tools from the guide's own page only, not from a copy someone sent you, a link in a forum, or a search advertisement. As the Linux Mint story shows, even the real page can be tampered with. That is what the next step is for.</p>
+<h2 id="step-2-checking-it-is-the-right-file"><a class="header" href="#step-2-checking-it-is-the-right-file">Step 2: checking it is the right file</a></h2>
+<h3 id="a-fingerprint-for-a-whole-file"><a class="header" href="#a-fingerprint-for-a-whole-file">A fingerprint for a whole file</a></h3>
+<p>You have met a <strong>checksum</strong> before. In chapter 7, BIP39 added a few checksum bits to your words so that a mistyped word is usually caught. A <strong>file checksum</strong> does the same job for a whole file, on a much bigger scale.</p>
+<p>It is made with <strong>SHA-256</strong>, the blender of chapter 5. You put the entire file in, every letter of it, and out comes a fixed-length result: 256 bits, written as 64 hexadecimal characters (chapter 3). The same file always gives the same 64 characters. Change anything at all, one letter, one space, and the result changes completely, in a way nobody can steer. So if the 64 characters of your file match the 64 characters the author published, you have the same file, down to the last byte. Microsoft's reference for its own checking command, which we use below, states the purpose plainly: "The purpose of hash values is to provide a cryptographically-secure way to verify that the contents of a file have not been changed."<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<p>Chapter 1 called this "a fingerprint of the file". That is a good way to picture it: short enough to compare, impossible to fake for a different file.</p>
+<p>The published checksums for version 1.0.0 of the tools are:</p>
+<ul>
+<li><code>offline_seed_tool_btc.html</code>: <code>e162b6fc0cbb35cb917b961716653f1efaffbbb2e5cc3cc00a5f0a9ab1d1f9cd</code></li>
+<li><code>offline_seed_tool_eth.html</code>: <code>b57f2caaa1730ebee55e16c920d261ce7890d573c4252f4704c10a5fc329040d</code></li>
+<li><code>offline_seed_tool_btc_multisig.html</code>: <code>8113a08f0fc9ad2ce5962802302b7fea6147241059e609192e6ced98d456a475</code></li>
+</ul>
+<p>They are also in a signed file on the release page, which the next section explains.</p>
+<h3 id="working-it-out-on-your-computer"><a class="header" href="#working-it-out-on-your-computer">Working it out on your computer</a></h3>
+<p>Every common system has the command already built in. You do not need to install anything. In each case, go to the folder the file is in (usually Downloads), then type one line.</p>
+<p><strong>On Windows</strong>, open PowerShell and type:</p>
+<p><code>Get-FileHash offline_seed_tool_btc.html</code></p>
+<p><code>Get-FileHash</code> is Microsoft's own command for this. Microsoft Learn, the company's reference for PowerShell commands, says it "Computes the hash value for a file by using a specified hash algorithm", and that "By default, the Get-FileHash cmdlet uses the SHA256 algorithm".<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup> So you do not need to name SHA-256. The answer comes back in three parts: <code>Algorithm</code> (it says <code>SHA256</code>), <code>Hash</code> (the 64 characters) and <code>Path</code> (the file).</p>
+<p>It looks like this:</p>
+<pre><code>Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          E162B6FC0CBB35CB917B961716653F1EFAFFBBB2E5CC3CC00A5F0A9AB1D1F9CD       C:\Users\you\Downloads\offline_seed_tool_btc.html
+</code></pre>
+<p>The <code>Hash</code> column is the file's checksum. Windows shows it in capital letters; the GitHub page may show it in small letters. For a checksum, that makes no difference.</p>
+<p>Comparing 64 characters by eye is tiring, and it is easy to check the start and the end and skip the middle. PowerShell can compare them for you. Type the command in brackets, then <code>-eq</code> (for "equals") and the published checksum in quotation marks:</p>
+<p><code>(Get-FileHash offline_seed_tool_btc.html).Hash -eq "‹published checksum›"</code></p>
+<p>The answer is one word: <code>True</code> if they match, <code>False</code> if they don't. Microsoft Learn's page on comparison operators explains both halves of this: <code>-eq</code> "returns True if the right-hand side is equivalent, otherwise, -eq returns False", and "String comparisons are case-insensitive", so capital and small letters count as the same.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<p><strong>On Linux</strong>, open a terminal and type:</p>
+<p><code>sha256sum offline_seed_tool_btc.html</code></p>
+<p>The answer is the 64 characters, then the file name. The command's manual page, part of the GNU core utilities that come with Linux, describes it in its first line: "compute and check SHA256 message digest".<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<p><strong>On a Mac</strong>, open Terminal and type:</p>
+<p><code>shasum -a 256 offline_seed_tool_btc.html</code></p>
+<p><code>-a 256</code> asks for SHA-256. This is the command Bitcoin Core's own download page uses for its macOS instructions.<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<p>Do the same for <code>offline_seed_tool_eth.html</code> and <code>offline_seed_tool_btc_multisig.html</code>. If all three match, you have the published files. If any one does not match, do not use it. Delete it and download it again from the guide's page. If it still does not match, stop: something is wrong, and no tool is worth that risk.</p>
+<h3 id="a-signature-only-the-author-can-make"><a class="header" href="#a-signature-only-the-author-can-make">A signature only the author can make</a></h3>
+<p>There is a weakness in what you have just done, and it is worth seeing clearly.</p>
+<p>You compared your file with a checksum printed on the same page you downloaded it from. That proves the file arrived undamaged. It does not prove that the page itself is genuine. Go back to Linux Mint: the attackers who could change where the download button pointed were in control of the website. Anyone in that position can change the file <strong>and</strong> the checksum beside it, and then the two agree perfectly.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<p>A <strong>digital signature</strong> closes that gap. Think of a wax seal pressed with a ring that only one person owns. Anyone can look at the seal and recognise the ring, but nobody else can make the impression. In the same way, the author has a <strong>private key</strong>, kept to themselves, and a matching <strong>public key</strong>, published for everyone. With the private key, the author signs the list of checksums. With the public key, anyone can check that signature. Change one character of the list, and the signature no longer fits.</p>
+<p>This is the same idea as signing a Bitcoin payment (chapter 6), applied to a file. The common tool for it is called <strong>GnuPG</strong> (its command is <code>gpg</code>), which uses a standard called OpenPGP; people usually just say "PGP".</p>
+<p>For the tools, the release page offers two more files: <a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/SHA256SUMS"><code>SHA256SUMS</code></a> and <a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/SHA256SUMS.asc"><code>SHA256SUMS.asc</code></a>. The first is a short text file listing the checksum of each tool. The second is the author's signature of that list. The author's public key has this <strong>fingerprint</strong>, a short summary of the key used to recognise it:</p>
+<p><code>E302 DC80 CFE8 08DE 9389  F067 38CE AF7F 7DF6 ED3F</code></p>
+<p>The key's name is <strong>Bits of Security</strong>. The public key itself is a small file, <a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/bits-of-security.asc"><code>bits-of-security.asc</code></a>, on the release page. The fingerprint is printed in this guide and on the GitHub page. Compare the two. An attacker who took over one place would also have to take over the other.</p>
+<p>A copy of the public key is also kept on the public key server keys.openpgp.org, where a search for the fingerprint finds it. That copy carries no name, only the key: the server shares a key's name only with its owner's consent, given through a confirmed email address, and this key has no email address.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> Use it as a third place to compare the fingerprint, and import the key from the file on the release page, which carries the name.</p>
+<div class="note test">
+<p class="note-title">Test it: check the author's signature</p>
+<p>On your everyday computer, with the three tools and the two extra files in the same folder. On Linux and on a Mac, <code>gpg</code> is often already installed, or available from the system's software store; on Windows, install GnuPG first. Sparrow's download page, which we use as a worked example below, says the same of its own files: "you'll need to have gpg or gpg2 installed on your system."<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></p>
+<ol>
+<li><strong>Import the author's public key:</strong> download <a href="https://github.com/bitsofsecurity/tools/releases/download/v1.0.0/bits-of-security.asc"><code>bits-of-security.asc</code></a> from the release page into the same folder, then run <code>gpg --import bits-of-security.asc</code>. GnuPG reports that it has imported the key "Bits of Security".</li>
+<li><strong>Check the signature:</strong> <code>gpg --verify SHA256SUMS.asc SHA256SUMS</code>. Look for the words <strong>Good signature from "Bits of Security"</strong>, and check that the fingerprint shown matches the one printed above, every character. A line saying the key "is not certified with a trusted signature" is normal: it means only that you have not told your own copy of GnuPG to trust this key. The fingerprint check is what counts.</li>
+<li><strong>Check the files against the signed list:</strong> on Linux, <code>sha256sum --check --ignore-missing SHA256SUMS</code>; on a Mac, <code>shasum -a 256 --check --ignore-missing SHA256SUMS</code>. Each tool should be listed with <strong>OK</strong> after its name. <code>--check</code> tells the command to "read checksums from the FILEs and check them", and <code>--ignore-missing</code> to "don't fail or report status for missing files", which matters if you downloaded only one of the tools.<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup> On Windows, compare each <code>Get-FileHash</code> result with the line for that file in <code>SHA256SUMS</code>, using <code>-eq</code> as above.</li>
+</ol>
+<p>If you see "BAD signature", or a different fingerprint, or anything other than OK: stop, delete the files, and do not carry them anywhere.</p>
+</div>
+<h3 id="the-same-habit-for-every-download"><a class="header" href="#the-same-habit-for-every-download">The same habit for every download</a></h3>
+<p>Checking a checksum and a signature is not something special to these tools. Serious wallet software publishes both, and you should check them every time. It takes a couple of minutes, and it is the only protection against a download that looks right and isn't.</p>
+<p><strong>A worked example: Sparrow.</strong> Sparrow, the Bitcoin wallet this guide uses, explains the reason on its download page: "For all Bitcoin software, it's a particularly important security step to verify the release." It "is done to ensure the installation file you download has not been compromised."<sup class="footnote-reference" id="fr-8-2"><a href="#footnote-8">8</a></sup> Its steps follow the same pattern you have just used. At the time of writing the version is 2.5.7; the numbers in the file names change with each release.</p>
+<ol>
+<li>Download the installer for your system, plus two files listed beside it: the checksum list <code>sparrow-2.5.7-manifest.txt</code> and its signature <code>sparrow-2.5.7-manifest.txt.asc</code>.</li>
+<li>Import the key of Sparrow's developer, Craig Raw. The page gives the command: <code>curl https://keybase.io/craigraw/pgp_keys.asc | gpg --import</code>.</li>
+<li>Check the signature: <code>gpg --verify sparrow-2.5.7-manifest.txt.asc sparrow-2.5.7-manifest.txt</code>. The page shows the result to expect, including "Good signature from "Craig Raw <a href="mailto:craig@sparrowwallet.com">craig@sparrowwallet.com</a>"" and the key <code>D4D0D3202FC06849A257B38DE94618334C674B40</code>. About the "not certified" warning, it says: "This simply means that you have not explicitly marked the public key as trusted in your own instance of GPG", and adds that "it is good practice to check the key against other sources, for example <a href="https://keybase.io/craigraw">https://keybase.io/craigraw</a>".</li>
+<li>Check the installer against the list: <code>sha256sum --check sparrow-2.5.7-manifest.txt --ignore-missing</code> on Linux, <code>shasum --check sparrow-2.5.7-manifest.txt --ignore-missing</code> on a Mac. On Windows, the page uses another built-in command, <code>CertUtil -hashfile</code>, and tells you to "Compare result to the appropriate value" in the manifest.<sup class="footnote-reference" id="fr-8-3"><a href="#footnote-8">8</a></sup></li>
+</ol>
+<p>If you already have Sparrow 1.8.3 or later, the page offers a shortcut: drag the three files onto Sparrow, which opens a "Verify Download" window and does the checks for you.<sup class="footnote-reference" id="fr-8-4"><a href="#footnote-8">8</a></sup></p>
+<p><strong>Bitcoin Core</strong> goes one step further. Its download page says that "Bitcoin releases are signed by a number of individuals, each with a unique public key", and that the checks confirm that "several contributors you trust all signed the same checksums".<sup class="footnote-reference" id="fr-5-2"><a href="#footnote-5">5</a></sup> So you are not trusting one person, but several who worked independently. The checksum file is <code>SHA256SUMS</code> and its signatures are in <code>SHA256SUMS.asc</code>; the commands are the same as above.</p>
+<h2 id="steps-3-and-4-carrying-them-across"><a class="header" href="#steps-3-and-4-carrying-them-across">Steps 3 and 4: carrying them across</a></h2>
+<p>Copy the three checked files onto the stick you keep for the offline computer (chapter 11, "The one way in"). Nothing else goes on the stick: no other downloads, no notes, nothing you picked up along the way.</p>
+<p>On the offline computer, copy the files off the stick, and <strong>check the checksums again</strong>, with <code>Get-FileHash</code> on Windows or <code>sha256sum</code> on Linux, against the checksums printed in this guide. Both commands are built in, and neither needs a connection. This second check takes a minute and catches anything that went wrong on the way: a damaged copy, the wrong file, or a stick that held something other than what you thought.</p>
+<h2 id="step-5-opening-the-tools"><a class="header" href="#step-5-opening-the-tools">Step 5: opening the tools</a></h2>
+<h3 id="what-the-browser-needs"><a class="header" href="#what-the-browser-needs">What the browser needs</a></h3>
+<p>Each tool is one file that runs in a web browser. Nothing is installed and nothing else is downloaded: the code and the list of 2,048 words are inside the file.</p>
+<p>The tools need one feature from the browser: <strong>BigInt</strong>, the browser's built-in way of calculating with whole numbers of any size. Keys and addresses are made from numbers up to 78 digits long (chapter 6), far more than an ordinary browser number can hold. Appendix B, "Where the big numbers come in", shows the code that uses it.</p>
+<p>This guide uses Chrome for its examples and screenshots, and the tools were tested in Chrome and Firefox. They need nothing from the browser except BigInt, so any up-to-date browser that supports it will work. At the time of writing, these are the browsers that support BigInt: Chrome 67, Firefox 68, Edge 79 and Safari 14, or newer.<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></p>
+<h3 id="what-the-tools-tell-you-about-the-browser"><a class="header" href="#what-the-tools-tell-you-about-the-browser">What the tools tell you about the browser</a></h3>
+<p>A tool that calculates wrongly gives no warning. That is why each tool runs a <strong>self-test</strong> as soon as it opens.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup> It works like checking a new calculator on a few sums whose answers you already know. The tool repeats, in your browser, some calculations whose correct results are public and stored in the file:</p>
+<ul>
+<li>It turns the guide's demonstration dice rolls (1 to 6, over and over) into words, and checks that it gets the expected 12 words.</li>
+<li>It turns the public test phrase (<code>abandon</code> eleven times, then <code>about</code>) into its seed and its fingerprint, and checks both.</li>
+<li>It works out that phrase's first address: the first Bitcoin address in the Bitcoin and multisig tools, and the first Ethereum address in the Ethereum tool.</li>
+<li>The Ethereum tool also checks the pattern of capital and small letters in one known Ethereum address. That pattern acts as a built-in typing check for Ethereum addresses.</li>
+<li>The multisig tool also works out the first receive address and the first change address of a sample wallet that needs two of three keys, all three taken from the test phrase.</li>
+</ul>
+<p>If every result matches, a green line says so. If any one differs, a red box appears and the tool refuses to calculate anything: something is wrong with that copy of the file, or with that browser. In a browser without BigInt, only the dice check runs.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-16-top-title-and-browser-note.png" alt="Figure 12.1. The top of the Bitcoin tool: the browser note under the title, and the self-test result below it." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 12.1.</strong> <em>The top of the Bitcoin tool: the browser note under the title, and the self-test result below it.</em></p>
+</figcaption>
+</figure>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-06-top-title-and-browser-note.png" alt="Figure 12.2. The top of the Ethereum tool. It has one more section that calculates, so its note names sections 2 and 3, and its self-test checks one more thing." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 12.2.</strong> <em>The top of the Ethereum tool. It has one more section that calculates, so its note names sections 2 and 3, and its self-test checks one more thing.</em></p>
+</figcaption>
+</figure>
+<p>In a browser without BigInt, the sections that need it do not fail silently. They show a red message: no internet connection is needed, the browsers listed in the note will work, and this is the browser that was detected.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-17-old-browser-message-simulated.png" alt="Figure 12.3. The Bitcoin tool's section 2 in a browser without BigInt (simulated for this picture: BigInt switched off and the browser reporting itself as Inter" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 12.3.</strong> <em>The Bitcoin tool's section 2 in a browser without BigInt (simulated for this picture: BigInt switched off and the browser reporting itself as Internet Explorer 11). The last line shows which browser the tool detected.</em></p>
+</figcaption>
+</figure>
+<p>A tool that "does nothing" on an offline computer is usually in a browser that is too old. It is not missing a network connection.</p>
+<h2 id="step-6-testing-the-tools-on-your-offline-computer"><a class="header" href="#step-6-testing-the-tools-on-your-offline-computer">Step 6: testing the tools on your offline computer</a></h2>
+<p>The last step checks that the tools, on your offline computer, in this browser, calculate what they should. You use the public test phrase from chapter 1, which is known to everyone and must never hold funds. Because it is public, typing it in puts nothing at risk.</p>
+<div class="note test">
+<p class="note-title">Test it: the public test phrase</p>
+<p>On the offline computer, in your browser.</p>
+<p><strong>The Bitcoin tool.</strong> Scroll down to section 2, "Verify a wallet — fingerprint &amp; addresses". In the box "Recovery phrase (12/15/18/21/24 words)", type:</p>
+<p><code>abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about</code></p>
+<p>Leave "BIP39 passphrase" empty, and leave "Account index (Sparrow default is 0)" at 0. Press <strong>Derive wallet details</strong>. After about a second, the results appear. Check two values:</p>
+<ul>
+<li>MASTER FINGERPRINT: <code>73c5da0a</code></li>
+<li>the first line of "First 20 receive addresses": <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code></li>
+</ul>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-08-fingerprint-test-phrase-73c5da0a.png" alt="Figure 12.4. The Bitcoin tool, section 2, public test phrase, no passphrase: MASTER FINGERPRINT 73c5da0a." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 12.4.</strong> <em>The Bitcoin tool, section 2, public test phrase, no passphrase: MASTER FINGERPRINT <code>73c5da0a</code>.</em></p>
+</figcaption>
+</figure>
+<p><strong>The Ethereum tool.</strong> In section 2, "Derive the Ethereum wallet — keys &amp; addresses", type the same phrase into "Recovery phrase", leave the passphrase empty, and press <strong>Derive wallet details</strong>. Check:</p>
+<ul>
+<li>FIRST ADDRESS — ACCOUNT #1: <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code></li>
+<li>Master fingerprint, further down: <code>73c5da0a</code>, the same as in the Bitcoin tool, because it is the same phrase.</li>
+</ul>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-09-derived-first-address-keys.png" alt="Figure 12.5. The Ethereum tool, section 2, public test phrase, no passphrase: FIRST ADDRESS — ACCOUNT #1 0x9858EfFD232B4033E47d90003D41EC34EcaEda94, and master " loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 12.5.</strong> <em>The Ethereum tool, section 2, public test phrase, no passphrase: FIRST ADDRESS — ACCOUNT #1 <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>, and master fingerprint <code>73c5da0a</code>. 🔑 This picture shows a private key (the root key, xprv). It belongs to the public test phrase only.</em></p>
+</figcaption>
+</figure>
+<p><strong>Section 1, if you like.</strong> Choose 12 words and type the demonstration dice from chapter 5, <code>123456</code> repeated, 50 rolls in all. Press <strong>Generate master seed</strong>. The first words should be <code>unveil nice picture region</code>, as in chapter 1. Chapter 13 goes through this section field by field.</p>
+<p><strong>The multisig tool.</strong> Check that its self-test line at the top is green. Chapter 19 has its own test, with an example wallet.</p>
+<p>If every value matches, the tools compute correctly on this computer, in this browser. If anything differs, check the phrase letter by letter first. If it still differs, do not use that copy of the tool.</p>
+</div>
+<p>Although the tools' results have been tested against published test values and independent libraries, always confirm your own words and addresses in your wallet and in a second, independent tool before any real money depends on them.</p>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>Chapter 11 told the story of a fake ChatGPT download page that delivered malware hunting for wallet folders. Fake download pages are cheap to make, and AI makes them cheaper and more convincing. The checks in this chapter do not care how convincing a page looks. A file with the wrong checksum, or a list with no valid signature from the right key, fails, however polished the page it came from.</p>
+<p>AI can also help you with the commands here, and that is fine within the rules from chapter 11: understand a command before you run it, test it on something harmless first, and never give an AI your words, passphrase or a key. None of the commands in this chapter needs any of those. One more rule for this chapter: take the published checksum and the key fingerprint from the guide and the GitHub page, never from an AI's answer or a message. A checksum is only as good as the place you got it from.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>The route is six steps: <strong>download</strong>, <strong>check</strong>, <strong>carry</strong>, <strong>check again</strong>, <strong>open in a browser</strong>, <strong>test</strong>.</li>
+<li>Download from the guide's GitHub page with the direct link, not with "Save As". The online computer handles only the tool files, which hold no secret.</li>
+<li>A <strong>file checksum</strong> is the file's SHA-256: 64 characters that change completely if one byte changes. Commands: <code>Get-FileHash</code> on Windows (SHA-256 by default; <code>-eq</code> compares for you), <code>sha256sum</code> on Linux, <code>shasum -a 256</code> on a Mac.</li>
+<li>A checksum on the same page proves the download was not damaged, not that the page is genuine (Linux Mint, 2016). A <strong>PGP signature</strong> of the checksum list can only be made with the author's private key; check it with <code>gpg --verify</code>, and check the key's <strong>fingerprint</strong> in more than one place.</li>
+<li><strong>The same habit for every download:</strong> Sparrow publishes a signed manifest; Bitcoin Core has several developers sign the same checksums. Chapter 22 puts it on the checklist.</li>
+<li>Check the checksums <strong>again</strong> on the offline computer.</li>
+<li>The tools need a browser with <strong>BigInt</strong>: at the time of writing, Chrome 67, Firefox 68, Edge 79, Safari 14 or newer. Section 1 works in any browser. A tool that "does nothing" offline usually means an old browser, not a missing connection, and the tools tell you so.</li>
+<li>The <strong>public test phrase</strong> gives fingerprint <code>73c5da0a</code>, Bitcoin receive address <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code> and Ethereum first address <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>. If yours match, the tools compute correctly on this computer.</li>
+</ul>
+<p>In the tools, this chapter leads to the browser note under the title and to the red "No warranty" box. Next, chapter 13 opens section 1 and turns dice into words, field by field.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Clem, "Beware of hacked ISOs if you downloaded Linux Mint on February 20th!", The Linux Mint Blog, 21 February 2016, <a href="https://blog.linuxmint.com/?p=2994">https://blog.linuxmint.com/?p=2994</a> : "Hackers made a modified Linux Mint ISO, with a backdoor in it, and managed to hack our website to point to it."; "the only compromised edition was Linux Mint 17.3 Cinnamon edition."; "If you still have the ISO file, check its MD5 signature with the command "md5sum yourfile.iso"" (followed by the valid MD5 values); "Put the computer offline."; "We took the server down while we're fixing the issue." The post also says that downloads "via torrents or via a direct HTTP link" were not affected, and that only people who downloaded that edition on 20 February were. The heading "A Saturday in February" refers to 20 February 2016, a Saturday. MD5 is an older hash function than SHA-256 and is no longer considered safe against deliberate forgery; the post is quoted for what happened, not for its choice of hash. <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p>Microsoft Learn, <code>Get-FileHash</code>, <a href="https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash">https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash</a> : synopsis "Computes the hash value for a file by using a specified hash algorithm."; "By default, the Get-FileHash cmdlet uses the SHA256 algorithm, although any hash algorithm that is supported by the target operating system can be used."; "The purpose of hash values is to provide a cryptographically-secure way to verify that the contents of a file have not been changed." Example 1 shows the output fields <code>Algorithm : SHA256</code>, <code>Hash :</code> (in capital letters) and <code>Path :</code>. Also cited in chapter 11, note 22. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a></p>
+</li>
+<li id="footnote-3">
+<p>Microsoft Learn, "about_Comparison_Operators", <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators</a> : "String comparisons are case-insensitive unless you use the explicit case-sensitive operator."; "When the left-hand side is scalar, -eq returns True if the right-hand side is equivalent, otherwise, -eq returns False." <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>GNU coreutils, <code>sha256sum(1)</code> manual page, version 9.11 (April 2026), as published by the Linux man-pages project, <a href="https://man7.org/linux/man-pages/man1/sha256sum.1.html">https://man7.org/linux/man-pages/man1/sha256sum.1.html</a> : NAME "sha256sum - compute and check SHA256 message digest"; "-c, --check: read checksums from the FILEs and check them"; "--ignore-missing: don't fail or report status for missing files"; under <code>--quiet</code>, "don't print OK for each successfully verified file", which is how the page shows that OK is printed by default. <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a></p>
+</li>
+<li id="footnote-5">
+<p>Bitcoin Core, "Download", <a href="https://bitcoincore.org/en/download">https://bitcoincore.org/en/download</a> (latest version 32.1 at the time of writing): macOS <code>shasum -a 256 --ignore-missing --check SHA256SUMS</code>; Linux <code>sha256sum --ignore-missing --check SHA256SUMS</code>; signature check <code>gpg --verify SHA256SUMS.asc SHA256SUMS</code>, expecting a line starting "gpg: Good signature"; "Bitcoin releases are signed by a number of individuals, each with a unique public key."; the checks confirm that "several contributors you trust all signed the same checksums distributed in the release checksums file." Builder keys are in the <code>bitcoin-core/guix.sigs</code> repository. <a href="#fr-5-1">↩</a> <a href="#fr-5-2">↩2</a></p>
+</li>
+<li id="footnote-6">
+<p>The Linux Mint post (note 1) does not say whether the attackers changed any checksum; it is used here only to show that an official website can be taken over. <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>keys.openpgp.org, "Frequently Asked Questions", <a href="https://keys.openpgp.org/about/faq">https://keys.openpgp.org/about/faq</a> : "We require explicit consent to distribute identity information." and "Non-identity information will still be distributed for all keys." It adds that "GnuPG considers keys that contain no identity information to be invalid, and refuses to import them", which is why the guide imports the key from its own file. A search for the fingerprint on keys.openpgp.org on 5 December 2026 returned "We found an entry for E302DC80CFE808DE9389F06738CEAF7F7DF6ED3F", with no name or email address. <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>Sparrow, "Download", <a href="https://sparrowwallet.com/download/">https://sparrowwallet.com/download/</a> , section "Verifying the Release" (latest release 2.5.7 at the time of writing): "For all Bitcoin software, it's a particularly important security step to verify the release."; it "is done to ensure the installation file you download has not been compromised."; "Just download the following 3 files to the same folder (for example, your Downloads folder)" (for Sparrow 1.8.3 or later, with the "Verify Download" dialog); "For fresh installs, or with earlier versions of Sparrow, you'll need to have gpg or gpg2 installed on your system."; "First, import the keys that have signed this release (if you haven't done so already, or if a previously imported key has expired):" <code>curl https://keybase.io/craigraw/pgp_keys.asc | gpg --import</code>; <code>gpg --verify sparrow-2.5.7-manifest.txt.asc sparrow-2.5.7-manifest.txt</code>, with sample output "using RSA key D4D0D3202FC06849A257B38DE94618334C674B40" and "Good signature from "Craig Raw <a href="mailto:craig@sparrowwallet.com">craig@sparrowwallet.com</a>" [unknown]"; "This simply means that you have not explicitly marked the public key as trusted in your own instance of GPG."; "In this case it is good practice to check the key against other sources, for example <a href="https://keybase.io/craigraw">https://keybase.io/craigraw</a>"; macOS <code>shasum --check sparrow-2.5.7-manifest.txt --ignore-missing</code>; Linux <code>sha256sum --check sparrow-2.5.7-manifest.txt --ignore-missing</code>; Windows <code>CertUtil -hashfile Sparrow-2.5.7.msi SHA256 | findstr /v "hash"</code>, "Compare result to the appropriate value in sparrow-2.5.7-manifest.txt!" <a href="#fr-8-1">↩</a> <a href="#fr-8-2">↩2</a> <a href="#fr-8-3">↩3</a> <a href="#fr-8-4">↩4</a></p>
+</li>
+<li id="footnote-9">
+<p>Mathias Bynens, "BigInt: arbitrary-precision integers in JavaScript", V8, 1 May 2018, <a href="https://v8.dev/features/bigint">https://v8.dev/features/bigint</a> : "BigInts are a new numeric primitive in JavaScript that can represent integers with arbitrary precision."; support table "Chrome: supported since version 67". MDN Web Docs, "BigInt", <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/BigInt">https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/BigInt</a> , whose compatibility table comes from MDN's open dataset, <a href="https://github.com/mdn/browser-compat-data">https://github.com/mdn/browser-compat-data</a> , file <code>javascript/builtins/BigInt.json</code> (read 4 Dec 2026): firefox "68"; safari "14"; edge "mirror", which <code>browsers/edge.json</code> resolves to Edge 79, released 15 January 2020 (Appendix B, note 7). Release dates from the same dataset: <code>browsers/chrome.json</code>, Chrome 67, 29 May 2018; <code>browsers/firefox.json</code>, Firefox 68, 9 July 2019; <code>browsers/safari.json</code>, Safari 14, 16 September 2020. "Up to 78 digits": chapter 6, note 5. <a href="#fr-9-1">↩</a></p>
+</li>
+<li id="footnote-10">
+<p>Each tool is a single file you can read. To see its code with line numbers, open the file in your browser and press Ctrl+U (View Page Source), or open it in any text editor that numbers lines. The self-test sits at these code lines: <code>offline_seed_tool_btc.html</code>, the result line under the title, code lines 307–308, and the test, code lines 1965–2030; <code>offline_seed_tool_eth.html</code>, code lines 316–317 and 2029–2096; <code>offline_seed_tool_btc_multisig.html</code>, code lines 337–338, the stored answers, code lines 1763–1773, and the test, code lines 2455–2520. <a href="#fr-10-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch11-a-quiet-place.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch13-from-dice-to-seed.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch11-a-quiet-place.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch13-from-dice-to-seed.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 17. Checking an Ethereum address - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-17-checking-an-ethereum-address"><a class="header" href="#chapter-17-checking-an-ethereum-address">Chapter 17. Checking an Ethereum address</a></h1>
+<h2 id="spelling-not-meaning"><a class="header" href="#spelling-not-meaning">Spelling, not meaning</a></h2>
+<p>A spell-checker catches "recieve". It does not catch "receive" when you meant "deceive". Both are real words, spelt correctly.</p>
+<p>Section 3 of the Ethereum tool, <strong>Check an address</strong>, works the same way. Chapter 10 showed how an Ethereum address carries a check in its capital letters (EIP-55), and how small the chance is that a typing slip gets through: 0.0247%.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> The checker reads that pattern and tells you whether the address is spelt right. It cannot tell you whether it is the right address. This chapter is about using the first and guarding against the second.</p>
+<h2 id="what-each-result-means-for-you"><a class="header" href="#what-each-result-means-for-you">What each result means for you</a></h2>
+<p>Type or paste an address into the <strong>Address (0x…)</strong> box and press <strong>Check address</strong>. Chapter 10 walked through the four kinds of result with the test phrase's address #1.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> Here is what to do with each:</p>
+<p><strong>Table 17.1.</strong> <em>What to do with each result of the address checker</em></p>
+<div class="table-wrapper"><table><thead><tr><th>The checker says</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td>The checksum is valid</td><td>No typing slip in the capitals and letters</td><td>Go on to the next checks below. Valid is not the same as right.</td></tr>
+<tr><td>Written in one case, so there is no checksum</td><td>It may be fine; nothing can tell</td><td>Get the address again in its mixed-case form, or compare every character with the <strong>Checksummed form</strong> the tool shows.</td></tr>
+<tr><td>The checksum failed</td><td>At least one character, or one capital, is wrong</td><td>Don't send. Don't try to "fix" it. Get the address again from where it came from.</td></tr>
+<tr><td>Not an Ethereum address</td><td>Wrong length or a character that isn't hex</td><td>Something was lost or added on the way. Get it again.</td></tr>
+</tbody></table>
+</div>
+<p>Whenever the checksum passes, or the address is in one case, the tool also shows the <strong>Checksummed form</strong>, the way the address should be written. When it fails, it shows nothing more: there is nothing safe to show.<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup></p>
+<h2 id="moving-an-address-to-the-offline-computer"><a class="header" href="#moving-an-address-to-the-offline-computer">Moving an address to the offline computer</a></h2>
+<p>Why move an address at all? Because the offline computer is the one you trust. Your online computer may carry a clipboard hijacker that swaps what you copy, so an address you are about to hand out or pay to is best checked where nothing can interfere. There are three ways to get it there:</p>
+<ul>
+<li><strong>Type it.</strong> Read it from one screen and type it into the other. It is slow, and forty characters is plenty of room for a slip.</li>
+<li><strong>Carry it in a text file.</strong> Paste the address into a plain text file on the online computer, save it to the USB stick or SD card you keep for this job, and paste it into the checker on the offline computer. It is the same routine as carrying a PSBT (chapters 11 and 15), and it rules out typing slips.</li>
+<li><strong>Scan it as a QR code,</strong> if your offline computer has a camera and a program that reads QR codes. The tools only show QR codes; they don't read them.</li>
+</ul>
+<p>None of these checks the address for you. A file or a QR code carries exactly what was on the online computer: if a clipboard hijacker swapped the address there, the swapped one arrives too, with a valid checksum. So every route ends the same way. On the offline computer, compare the address character by character with its source: the person you are paying, or your own wallet's receive screen.</p>
+<p>If you type it, this is where the capital letters earn their place. Type the address exactly as it is written, capitals and all, and a slip in your own typing will usually show up as a failed checksum. The checker then checks you as well as the address. If you type it all in small letters to save effort, the tool accepts it, but you have thrown the check away.<sup class="footnote-reference" id="fr-2-3"><a href="#footnote-2">2</a></sup></p>
+<h2 id="is-this-mine"><a class="header" href="#is-this-mine">Is this mine?</a></h2>
+<p>If you have derived your wallet in section 2, the checker adds one more line, <strong>Wallet in section 2</strong>. It looks the address up in the 40 addresses section 2 has just worked out, 20 on each path, and says which one it is.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-12-checker-ledger-live-2.png" alt="Figure 17.1. The checker with the public test phrase derived in section 2: 0x78839F6054d7ed13918bAe0473BA31b1Ca9D7265 has a valid checksum and is address #2 on " loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 17.1.</strong> <em>The checker with the public test phrase derived in section 2: <code>0x78839F6054d7ed13918bAe0473BA31b1Ca9D7265</code> has a valid checksum and is address #2 on the Ledger Live path, <code>m/44'/60'/1'/0/0</code>.</em></p>
+</figcaption>
+</figure>
+<p>That answers a question the checksum can't: does this address belong to my words? Use it before you give anyone a receive address, and before you move funds into a new wallet. Take the receive address your wallet shows you, type it into the checker on the offline computer, and see whether the tool finds it. If it does, the address was made from your words and passphrase, and the line tells you which path and number.</p>
+<p>If it says the address is <strong>not among the 40</strong>, that does not prove the address isn't yours. It means it isn't one of those 40. Three common reasons:</p>
+<ul>
+<li>It is further down a list than #20.</li>
+<li>It belongs to the same words with a <strong>different passphrase</strong>, or with none (chapter 9).</li>
+<li>It sits on a path the tool doesn't show, such as the older one chapter 16 described.</li>
+</ul>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-13-checker-passphrase-address-not-among-40.png" alt="Figure 17.2. The first address of the public test phrase with the guide's example passphrase, 0x02D584B1B716DE64Fa0D557e3248055F79d51f0b, checked while section " loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 17.2.</strong> <em>The first address of the public test phrase with the guide's example passphrase, <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>, checked while section 2 holds the same phrase with no passphrase: the checksum is valid, but the address is not among the 40. Same words, another wallet.</em></p>
+</figcaption>
+</figure>
+<p>So "not among the 40" is a reason to stop and find out why, not a verdict. Whenever you derive section 2 again, the old check is cleared; press <strong>Check address</strong> again for an answer about the new wallet.<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup></p>
+<h2 id="lookalike-addresses"><a class="header" href="#lookalike-addresses">Lookalike addresses</a></h2>
+<p>Chapter 10 showed that a checksum can't catch a deliberate swap: a different address, spelt perfectly, passes. Here is one way such a swap reaches you. It is called <strong>address poisoning</strong>. MetaMask, the makers of an Ethereum wallet, describe it in their Help Center article "Address poisoning scams", cited here because it explains plainly how the trick works and where to look. A scammer uses a "vanity" address generator to make an address that closely matches one you use, then sends you a transfer of negligible value, often zero tokens, from it. The lookalike now sits in your transaction history, and the next time you copy an address from there, you may take theirs. Wallets often show only the first and last few characters, so the two look the same at a glance. MetaMask's advice is to "pay particular attention to the middle characters, not just the start and end."<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<p>The checker would call the scammer's address valid. Two habits protect you:</p>
+<ul>
+<li><strong>Never take an address from your transaction history.</strong> Get it from its source each time: the person you are paying, or your own wallet's receive screen.</li>
+<li><strong>Compare the whole address,</strong> middle included, not just the ends.</li>
+</ul>
+<p>The rest you know already: send a small amount first (chapters 15 and 21), and make the last check on the hardware wallet's own screen (chapter 15; for Ethereum, chapter 18).</p>
+<div class="note test">
+<p class="note-title">Test it: find an address in your wallet</p>
+<p>With the public test phrase, <code>abandon</code> eleven times and then <code>about</code>. It must never hold funds.</p>
+<ol>
+<li>In section 2, leave the passphrase empty and press <strong>Derive wallet details</strong>.</li>
+<li>In section 3, check <code>0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0</code>. The tool should find it as address #2 on the standard path. Then check <code>0x78839F6054d7ed13918bAe0473BA31b1Ca9D7265</code>: #2 on the Ledger Live path.</li>
+<li>Check <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>. The checksum is valid, but it is not among the 40.</li>
+<li>Enter the example passphrase <code>APracticalGuidetoRandomnessSeedsandWallets</code> in section 2 and derive again. Check the same address: now it is #1 on both paths.<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></li>
+</ol>
+<p>For your real wallet, do the same on the offline computer: type one of your own receive addresses from your wallet, capitals and all, and see the tool name its number and path.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>The checker tells you whether an address is <strong>spelt right</strong>, not whether it is the <strong>right address</strong>.</li>
+<li>A failed checksum means <strong>don't send</strong>; get the address again. An address in one case has <strong>no check</strong>.</li>
+<li>Type addresses <strong>with their capitals</strong>, and the checker catches your own slips too.</li>
+<li>With section 2 derived, <strong>Wallet in section 2</strong> tells you whether an address comes from your words, and where. "Not among the 40" means "look further", not "not yours".</li>
+<li><strong>Address poisoning</strong> plants valid lookalike addresses in your history. Never copy from it, and compare the middle.</li>
+</ul>
+<p>Next, chapter 18 puts the words onto a hardware wallet and makes that final check on its screen.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Chapter 10, section "The Ethereum address checksum", and chapter 10, notes 20 to 22: EIP-55, "Mixed-case checksum address encoding", Vitalik Buterin and Alex Van de Sande, created 14 January 2016, <a href="https://eips.ethereum.org/EIPS/eip-55">https://eips.ethereum.org/EIPS/eip-55</a> . <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>Everything in this chapter can be checked in <code>offline_seed_tool_eth.html</code>: section 3, lines 436–453, and the checker code, lines 1432–1446 and 1611–1649. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a> <a href="#fr-2-3">↩3</a></p>
+</li>
+<li id="footnote-3">
+<p>The same file: the Wallet in section 2 line, lines 1643–1647, which looks the address up in the 40 addresses of the last derivation (20 per list, line 1458); the lookup table and its wording for each path, lines 1575–1592; a new derivation clears both the lookup table and any earlier check result, line 1530. Figures 17.1 and 17.2. <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a></p>
+</li>
+<li id="footnote-4">
+<p>MetaMask Help Center, "Address poisoning scams", <a href="https://support.metamask.io/stay-safe/protect-yourself/wallet-and-hardware/address-poisoning-scams">https://support.metamask.io/stay-safe/protect-yourself/wallet-and-hardware/address-poisoning-scams</a> (redirects to support.metamask.com). No date on the page. The scammer uses "a 'vanity' address generator" to "create an address that closely matches yours"; "The scammer sends you a transaction of negligible value from the dummy account they created"; "Usually these are transfers of zero tokens."; "you might inadvertently copy their address from your transaction history and paste it elsewhere"; wallets may show "the initial 5-10 or so and the final 5-10 or so, skipping the middle"; "pay particular attention to the middle characters, not just the start and end." <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>Values as the Ethereum tool shows them: the public test phrase (Figures 10.4 and 17.1) and the guide's example passphrase (Figures 9.4 and 17.2). <a href="#fr-5-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch16-ethereum-keys-and-addresses.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch18-ethereum-on-a-hardware-wallet.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch16-ethereum-keys-and-addresses.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch18-ethereum-on-a-hardware-wallet.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

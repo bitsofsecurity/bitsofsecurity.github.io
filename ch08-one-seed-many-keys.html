@@ -1,0 +1,552 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 8. One seed, many keys: BIP32, derivation paths, fingerprints, extended keys - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-8-one-seed-many-keys-bip32-derivation-paths-fingerprints-extended-keys"><a class="header" href="#chapter-8-one-seed-many-keys-bip32-derivation-paths-fingerprints-extended-keys">Chapter 8. One seed, many keys: BIP32, derivation paths, fingerprints, extended keys</a></h1>
+<h2 id="folders-inside-folders"><a class="header" href="#folders-inside-folders">Folders inside folders</a></h2>
+<p>Open the Bitcoin tool, put the public test phrase into section 2, and press <strong>Derive wallet details</strong>. The tool shows you forty addresses: twenty under <strong>First 20 receive addresses</strong> and twenty more under <strong>First 20 change addresses</strong>. The Ethereum tool shows forty as well, twenty on each of two paths. Every one of them has its own private key. Yet you wrote down only twelve words.</p>
+<p>How do twelve words become forty keys, or four thousand, or four billion? And how does every wallet in the world, given the same words, come up with exactly the same keys in exactly the same order?</p>
+<p>Think of the folders on a computer. At the top there is one drive. Inside it are folders, inside those are more folders, and at the very bottom are the files. Every file has an address that tells you how to reach it from the top: <code>C:\Users\you\Documents\letter.txt</code>, or on a Mac <code>/Users/you/Documents/letter.txt</code>. Two people who follow the same address on the same drive reach the same file.</p>
+<p>A wallet works the same way. At the top is the seed you met in chapter 7, the 64 bytes made from your words and passphrase. From the seed grows one <strong>root key</strong>. Below the root key are child keys, below those are grandchildren, and so on down. Every key in the tree has an address that says how to reach it from the top. That address is called its <strong>path</strong>, and it looks like this:</p>
+<p><code>m/84'/0'/0'/0/0</code></p>
+<p>By the end of this chapter you will be able to read that line as easily as a folder address. You will also know what the eight characters <code>73c5da0a</code> are, why some steps in a path carry a small <code>'</code> mark, and why one long string the tools show you, the <strong>xpub</strong>, is private even though it cannot spend anything.</p>
+<h2 id="why-a-tree"><a class="header" href="#why-a-tree">Why a tree?</a></h2>
+<p>The tree solves a real problem, and the problem explains the design.</p>
+<p>In 2012 the main Bitcoin wallet program, the "reference client", made each key separately, from fresh randomness. Every new key was a new secret, so every new key needed a new backup. The standard that introduced the tree describes the old workaround: "In order to avoid the necessity for a backup after every transaction, (by default) 100 keys are cached in a pool of reserve keys."<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> In other words, the wallet made a hundred keys in advance, so that a backup would stay useful for a while. Use the hundred-and-first, and an old backup no longer held everything.</p>
+<p>The fix is to make every key from one secret by a fixed recipe. Then a single backup, taken once, covers every key the wallet will ever use, because the wallet can always make them again. A wallet like this is called <strong>deterministic</strong>: the same input always gives the same output. Your twelve words are that single backup. Nothing else needs to be saved, because nothing else is random.</p>
+<h2 id="the-standard-bip32"><a class="header" href="#the-standard-bip32">The standard: BIP32</a></h2>
+<p>The recipe for the tree is <strong>BIP32</strong>, "Hierarchical Deterministic Wallets", written by Pieter Wuille and assigned its number in February 2012.<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup> "Hierarchical" means arranged in levels, like the folders; "deterministic" you have just met. Wallets that follow it are often called <strong>HD wallets</strong>.</p>
+<p>BIP32 describes itself as a standard for "wallets which can be shared partially or entirely with different systems, each with or without the ability to spend coins."<sup class="footnote-reference" id="fr-1-3"><a href="#footnote-1">1</a></sup> Keep that sentence in mind. "Partially", and "with or without the ability to spend", are the two ideas behind everything else in this chapter: you can hand out a branch instead of the whole tree, and you can hand out the public side of a branch without the private side.</p>
+<p>Both Bitcoin and Ethereum wallets use BIP32 (chapter 6). The tree is the same; they simply use different branches of it.</p>
+<h2 id="the-top-of-the-tree-the-root-key"><a class="header" href="#the-top-of-the-tree-the-root-key">The top of the tree: the root key</a></h2>
+<p>Chapter 7 ended with the seed: 64 bytes, shown in the tools as <strong>BIP39 seed (hex)</strong>. For the public test phrase with no passphrase, it is:</p>
+<p><code>5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4</code></p>
+<p>BIP32 turns the seed into the root of the tree in one step:<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<ol>
+<li>Put the seed through <strong>HMAC-SHA512</strong>, a keyed hash, with the fixed text <code>Bitcoin seed</code> as the key. (Chapter 7 met HMAC-SHA512 inside the 2,048 rounds of stretching; here it runs just once.)</li>
+<li>Out come 64 bytes. Cut them in half.</li>
+<li>The <strong>left half</strong> (32 bytes) is the <strong>root private key</strong>.</li>
+<li>The <strong>right half</strong> (32 bytes) is the <strong>chain code</strong>, an extra secret that travels with the key. More on it shortly.</li>
+</ol>
+<p>That is all. No randomness enters at this step. The root key is fixed by the seed, and the seed is fixed by your words and passphrase.</p>
+<div class="note test">
+<p class="note-title">Test it: make the root key yourself</p>
+<p>On any computer with Python (this is the public test phrase's seed, so any computer will do; never do this with a real seed), run:</p>
+<p><code>python3 -c "import hmac, hashlib; print(hmac.new(b'Bitcoin seed', bytes.fromhex('5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4'), hashlib.sha512).hexdigest())"</code></p>
+<p>It prints 128 hex characters. The first 64 are the root private key:</p>
+<p><code>1837c1be8e2995ec11cda2b066151be2cfb48adf9e47b151d46adab3a21cdf67</code></p>
+<p>The last 64 are the chain code:</p>
+<p><code>7923408dadd3c7b56eed15567707ae5e5dca089de972e07f3b860450e2a3b70e</code></p>
+<p>Keep both in view. Later in this chapter you will find them both inside the tool's <strong>BIP32 root key (xprv)</strong>.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+</div>
+<p>The tools don't show the root key as two hex strings. They pack the key, the chain code and a few labels into one standard text form, which begins <code>xprv</code>. You will take it apart later in the chapter. In the Bitcoin tool it appears under <strong>BIP32 root key (xprv)</strong>, between the seed and the account xpub:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-11-fingerprint-path-seed-rootkey-xpub.png" alt="Figure 8.1. The Bitcoin tool, section 2, with the public test phrase and no passphrase. From the top: MASTER FINGERPRINT 73c5da0a, with a note to compare it wit" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 8.1.</strong> <em>The Bitcoin tool, section 2, with the public test phrase and no passphrase. From the top: MASTER FINGERPRINT <code>73c5da0a</code>, with a note to compare it with Sparrow; Derivation path <code>m/84'/0'/0'</code>; BIP39 seed (hex); BIP32 root key (xprv); Account xpub. <strong>The root key is a private key: it can spend from every address in the wallet.</strong> This one belongs to the public test phrase only, which anyone can type in.</em></p>
+</figcaption>
+</figure>
+<p>The Ethereum tool shows the same <strong>BIP32 root key (xprv)</strong> for the same phrase, because the root is shared (chapter 6).<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<div class="note look">
+<p class="note-title">Look closer: what the chain code is for</p>
+<p>Why does each key carry a chain code at all? Why not make children from the key alone?</p>
+<p>BIP32 answers in one sentence: "In order to prevent these from depending solely on the key itself, we extend both private and public keys first with an extra 256 bits of entropy. This extension, called the chain code, is identical for corresponding private and public keys, and consists of 32 bytes."<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup></p>
+<p>Here is why that matters. As you will see, the public side of a key can be used to work out the public side of its children. If children depended on the public key alone, then anyone who ever saw one of your public keys could work out all its children. The chain code is the second ingredient. Without it, a public key leads nowhere. With it, the public key opens a whole branch. So a key plus its chain code is something more than a key: BIP32 calls it an <strong>extended key</strong>.</p>
+<p>One more detail. "256 bits of entropy" here means 256 bits that look random. Like everything else in the tree, the chain code is calculated from the seed; it holds no randomness the seed did not already have (chapter 3).</p>
+</div>
+<h2 id="the-master-fingerprint-a-name-tag-for-the-wallet"><a class="header" href="#the-master-fingerprint-a-name-tag-for-the-wallet">The master fingerprint: a name tag for the wallet</a></h2>
+<p>You have seen <code>73c5da0a</code> in every chapter since chapter 6. The fingerprint is calculated from the root key, at the very top of the tree, before it splits into a Bitcoin branch and an Ethereum branch. That is why both tools show the same <code>73c5da0a</code> for the same words. Ethereum wallets rarely display it, because they are built around the <code>0x…</code> address rather than the key tree (chapter 6). Here is how it is made.</p>
+<p>BIP32 defines it in two sentences. First, an extended key "can be identified by the Hash160 (RIPEMD160 after SHA256) of the serialized ECDSA public key K, ignoring the chain code." Then: "The first 32 bits of the identifier are called the key fingerprint."<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<p>In plain words, for the root key:</p>
+<ol>
+<li>Take the root <strong>private</strong> key and work out its <strong>public</strong> key, by the one-way curve multiplication of chapter 6.</li>
+<li>Hash that public key with SHA-256, then RIPEMD-160. This is <strong>HASH160</strong>, the same pair of hashes Bitcoin uses for addresses (chapter 6). The result is 20 bytes.</li>
+<li>Keep the first 4 bytes, that is 32 bits, or 8 hex characters. That is the <strong>master fingerprint</strong>.</li>
+</ol>
+<p>For the public test phrase, the root public key is <code>03d902f35f560e0470c63313c7369168d9d7df2d49bf295fd9fb7cb109ccee0494</code>. Its HASH160 is <code>73c5da0a03d2d0803b731f04242bb40ced2f8bbc</code>. The first eight characters: <code>73c5da0a</code>.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<p>"Master" means it belongs to the root, the master key at the top of the tree. Every key in the tree has a fingerprint of its own, made the same way; the master one is the one wallets show you.</p>
+<h3 id="what-it-is-good-for"><a class="header" href="#what-it-is-good-for">What it is good for</a></h3>
+<p>A fingerprint is like the name tag on a suitcase. It tells you which suitcase is yours without opening it.</p>
+<ul>
+<li><strong>It identifies the wallet.</strong> The same words and the same passphrase always give the same fingerprint. Sparrow shows it in its <strong>Settings</strong> tab as <strong>Master fingerprint</strong>, and for the test phrase it shows <code>73c5da0a</code>, the same as the tools.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> That is why the tool's note says to compare it against Sparrow.</li>
+<li><strong>It reveals nothing secret.</strong> It is made by one-way steps from the public key, which is itself made by a one-way step from the private key. You cannot go back from <code>73c5da0a</code> to the key, the seed or the words.</li>
+<li><strong>It changes completely if anything above it changes.</strong> One different word (chapter 7), or one different character in the passphrase (chapter 9), gives a completely different fingerprint.</li>
+</ul>
+<h3 id="what-it-is-not"><a class="header" href="#what-it-is-not">What it is not</a></h3>
+<p>Thirty-two bits is short. There are 2^32 possible fingerprints, about 4.3 billion (our calculation), far fewer than there are possible wallets. So two different wallets <em>can</em> share a fingerprint by chance. BIP32 says so plainly: software "must be willing to deal with collisions".<sup class="footnote-reference" id="fr-5-2"><a href="#footnote-5">5</a></sup> The fingerprint is a quick check that you have the wallet you meant, not a security feature. And it only covers the root. It says nothing about which branch of the tree a wallet uses. That is what the first addresses check, and why the tools always ask you to compare those too.</p>
+<h2 id="reading-a-path"><a class="header" href="#reading-a-path">Reading a path</a></h2>
+<p>Now the address of a key in the tree. Here is the path of the first receive address in the Bitcoin tool:</p>
+<p><code>m/84'/0'/0'/0/0</code></p>
+<p>Read it from left to right, like a folder address:</p>
+<ul>
+<li><strong><code>m</code></strong> is the root key, the top of the tree. ("m" for "master".)</li>
+<li>Each <strong><code>/</code></strong> is one step down to a child.</li>
+<li>Each <strong>number</strong> says which child. Every key has children numbered 0, 1, 2 and so on, just as a folder can hold many folders. A path never has to say "the first folder"; it says "folder 0".</li>
+<li>A <strong><code>'</code></strong> after a number marks a <strong>hardened</strong> step. The next section explains what that means.</li>
+</ul>
+<p>So <code>m/84'/0'/0'/0/0</code> says: from the root, take child 84 (hardened), then its child 0 (hardened), then that one's child 0 (hardened), then child 0, then child 0. Five steps down, and you have a private key; from it, the public key; from that, the address <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>.</p>
+<p>Each level has a name, set out in a later standard, BIP44, which writes the general pattern as:<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></p>
+<p><code>m / purpose' / coin_type' / account' / change / address_index</code></p>
+<p><strong>Table 8.1.</strong> <em>The five steps of a path</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Step</th><th>In our path</th><th>Name</th><th>What it means here</th></tr></thead><tbody>
+<tr><td>1</td><td><code>84'</code></td><td>purpose</td><td>Which layout the rest of the path follows: 84 is BIP84, native SegWit addresses (<code>bc1q…</code>)</td></tr>
+<tr><td>2</td><td><code>0'</code></td><td>coin type</td><td>Which coin: 0 is Bitcoin</td></tr>
+<tr><td>3</td><td><code>0'</code></td><td>account</td><td>Which account: the first</td></tr>
+<tr><td>4</td><td><code>0</code></td><td>change</td><td>0 for addresses you hand out (receive), 1 for change</td></tr>
+<tr><td>5</td><td><code>0</code></td><td>address index</td><td>Which address: the first</td></tr>
+</tbody></table>
+</div>
+<p>Chapter 10 explains why Bitcoin and Ethereum use different numbers at the first two levels, and what "change" is. For now the point is the shape: a path is a list of turns, from the root down to one key.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d07-key-tree.svg" alt="Figure 8.2. Reading a path: m/84'/0'/0'/0/0. Each / is one step down the tree; a ' marks a hardened step. From the root key m (fingerprint 73c5da0a): purpose 84" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 8.2.</strong> <em>Reading a path: <code>m/84'/0'/0'/0/0</code>. Each <code>/</code> is one step down the tree; a <code>'</code> marks a hardened step. From the root key <code>m</code> (fingerprint <code>73c5da0a</code>): purpose <code>84'</code> (native SegWit, BIP84), coin <code>0'</code> (Bitcoin), account <code>0'</code> (the first account), change <code>0</code> (0 = receive, 1 = change), index <code>0</code> (the first address). The hardened steps can only be worked out from the private key, never from an xpub. Everything from the account down can be listed with the account xpub (watch-only: it shows every address, but cannot spend). Public test phrase: <code>m/84'/0'/0'/0/0</code> is <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>.</em></p>
+</figcaption>
+</figure>
+<h3 id="where-you-see-paths-in-the-tools"><a class="header" href="#where-you-see-paths-in-the-tools">Where you see paths in the tools</a></h3>
+<p>The Bitcoin tool's <strong>Derivation path</strong> row shows <code>m/84'/0'/0'</code>: the path down to the account, the point from which the tool lists your addresses. Each address in the lists below carries its full path: <code>m/84'/0'/0'/0/0</code>, <code>m/84'/0'/0'/0/1</code> and so on for receive, <code>m/84'/0'/0'/1/0</code> and so on for change.<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup></p>
+<p>The <strong>Account index (Sparrow default is 0)</strong> box sets the third number in the path.</p>
+<div class="note test">
+<p class="note-title">Test it: one tree, two accounts</p>
+<p>With the <strong>public test phrase only</strong>, in the Bitcoin tool, section 2, no passphrase:</p>
+<ol>
+<li>Leave <strong>Account index</strong> at 0 and press <strong>Derive wallet details</strong>. The fingerprint is <code>73c5da0a</code>, the path is <code>m/84'/0'/0'</code>, and receive 0 is <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>.</li>
+<li>Change <strong>Account index</strong> to 1 and derive again. The <strong>Derivation path</strong> row now shows <code>m/84'/0'/1'</code>. The <strong>Account xpub</strong> and every address are different. The <strong>MASTER FINGERPRINT</strong> is still <code>73c5da0a</code>, and the <strong>BIP32 root key (xprv)</strong> is unchanged.<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></li>
+</ol>
+<p>Same root, different branch. The fingerprint belongs to the root, so it cannot tell two accounts apart; the xpub and the addresses can.</p>
+<p>Look closely at the two xpubs. Both begin <code>xpub6CatWdiZiodm…</code>, the first sixteen characters the same, and only then do they part.<sup class="footnote-reference" id="fr-9-2"><a href="#footnote-9">9</a></sup> The opening of an xpub is mostly labels (you will see why below), and nearby keys share them. When you compare an xpub, compare the whole string, or at least its end, never just its beginning.</p>
+</div>
+<h2 id="two-kinds-of-step-normal-and-hardened"><a class="header" href="#two-kinds-of-step-normal-and-hardened">Two kinds of step: normal and hardened</a></h2>
+<p>Now the <code>'</code>. To see why it exists, you need one more fact about the tree.</p>
+<h3 id="the-public-side-has-a-tree-of-its-own"><a class="header" href="#the-public-side-has-a-tree-of-its-own">The public side has a tree of its own</a></h3>
+<p>Every private key in the tree has a public key, made by the one-way curve multiplication of chapter 6. BIP32 is built so that, for a <strong>normal</strong> step, two routes reach the same child public key:</p>
+<ul>
+<li>From the <strong>private</strong> side: work out the child private key, then turn it into its public key.</li>
+<li>From the <strong>public</strong> side: start from the parent's public key and chain code, and work out the child public key directly, <strong>without any private key at all</strong>.</li>
+</ul>
+<p>BIP32 names this property and why it matters: "The fact that they are equivalent is what makes non-hardened keys useful (one can derive child public keys of a given parent key without knowing any private key)".<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup></p>
+<p>It means a computer that holds only public information can produce all your future receive addresses, while the keys that spend from them stay somewhere else. BIP32's own example is a shop: its web server can "generate fresh addresses (public key hashes) for each order or for each customer, without giving the webserver access to the corresponding private keys (which are required for spending the received funds)."<sup class="footnote-reference" id="fr-1-4"><a href="#footnote-1">1</a></sup></p>
+<p>The everyday comparison is a corridor of doors with windows. Standing at a door, with the right light (the chain code), you can see into the rooms beyond it, and the rooms beyond those. You can see everything; you can take nothing.</p>
+<h3 id="hardened-steps-close-the-window"><a class="header" href="#hardened-steps-close-the-window">Hardened steps close the window</a></h3>
+<p>A <strong>hardened</strong> step is a door without a window. Its child can only be worked out from the parent's <strong>private</strong> key. From the public side, BIP32's recipe simply stops: for a hardened child, it says "return failure".<sup class="footnote-reference" id="fr-10-2"><a href="#footnote-10">10</a></sup> And it is blunt about the reverse direction for any step: "Public parent key → private child key: This is not possible."<sup class="footnote-reference" id="fr-10-3"><a href="#footnote-10">10</a></sup></p>
+<p>Hardened and normal children are told apart by their number. BIP32 gives every key 2^31 normal children, numbered 0 to 2,147,483,647, and 2^31 hardened children, numbered from 2,147,483,648 up.<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup> Writing <code>84'</code> is shorthand for child number 84 + 2^31 = <strong>2,147,483,732</strong> (our calculation). The tool accepts an account index from 0 to 2,147,483,647, the full range of hardened children, and adds the 2^31 itself.<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup></p>
+<h3 id="why-the-account-is-hardened"><a class="header" href="#why-the-account-is-hardened">Why the account is hardened</a></h3>
+<p>If normal steps are so useful, why not use them everywhere? Because of a weakness that BIP32 calls one "that may not be immediately obvious":<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup></p>
+<blockquote>
+<p>"knowledge of a parent extended public key plus any non-hardened private key descending from it is equivalent to knowing the parent extended private key (and thus every private and public key descending from it)."</p>
+</blockquote>
+<p>Suppose someone has your account's extended public key, which is meant for watching. Suppose also that, one day, a single private key below it leaks: one address's key, typed into a careless website, perhaps. With those two things together, they can work out the <strong>account's private key</strong>, and with it every private key in the account.</p>
+<p>BIP32 continues: "It is also the reason for the existence of hardened keys, and why they are used for the account level in the tree. This way, a leak of account-specific (or below) private keys never risks compromising the master or other accounts."<sup class="footnote-reference" id="fr-13-2"><a href="#footnote-13">13</a></sup></p>
+<p>So the path is built like a building with fire doors. Above the account, every step is hardened (<code>84'</code>, <code>0'</code>, <code>0'</code>): even the worst leak inside one account cannot climb past those doors to the root or to your other accounts. Below the account, the steps are normal (<code>0</code>, <code>0</code>), so that the account's public key can list every address. You get the convenience where it is useful and the wall where it matters.</p>
+<div class="note look">
+<p class="note-title">Look closer: the arithmetic of the weakness, and a demonstration</p>
+<p>For a normal step, BIP32 makes the child private key like this:<sup class="footnote-reference" id="fr-10-4"><a href="#footnote-10">10</a></sup></p>
+<p>child private key = (a number from HMAC-SHA512) + parent private key, all modulo n</p>
+<p>(n is the size of the curve's group, from chapter 6.) The HMAC-SHA512 is fed the parent's <strong>public</strong> key, the chain code and the child's number. All three are in the extended public key. So anyone with the extended public key can work out that "number from HMAC-SHA512". If they then learn one child private key, the parent private key is simply:</p>
+<p>parent private key = child private key − that number, modulo n</p>
+<p>One subtraction. For a hardened step, the HMAC is fed the parent's <strong>private</strong> key instead, so nobody without it can work out the number, and the subtraction is impossible.</p>
+<p>We tried it with the public test phrase.<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup> We took two published values: the test phrase's <strong>Account xpub</strong>, as the tool shows it, and the private key of receive 0, <code>m/84'/0'/0'/0/0</code>, which the BIP84 specification itself publishes among its test values. Two subtractions later (receive 0 is two normal steps below the account), we had the account's private key. It matched the account private key that BIP84 publishes, exactly, and from it we derived receive 1 and change 0, which match the tool and BIP84 too.</p>
+<p>This is why the guide treats an xpub as private information, and why no single private key from your wallet should ever be typed anywhere but a signing device.</p>
+</div>
+<h3 id="notation--h-and-others"><a class="header" href="#notation--h-and-others">Notation: <code>'</code>, <code>h</code> and others</a></h3>
+<p>The <code>'</code> mark is a convention, not part of the key. BIP32 itself writes a hardened step with a <strong>subscript H</strong>, a capital H set below the line, as in "m/3<sub>H</sub>/2/5". That is the standard's own example, not a real wallet path. Read it as: start at the master key, take its hardened child number 3, then that key's child 2, then that key's child 5. You will rarely see the subscript H outside BIP32 itself. Wallets and tools write <code>'</code> or <code>h</code> instead. The apostrophe comes from the later standards BIP43 and BIP44: "Apostrophe in the path indicates that BIP32 hardened derivation is used."<sup class="footnote-reference" id="fr-8-2"><a href="#footnote-8">8</a></sup> With <code>h</code>, <code>m/84h/0h/0h</code> is the same path as <code>m/84'/0'/0'</code>. The Bitcoin tool does what Sparrow and Specter DIY do: it shows the path with <code>'</code> and writes <code>h</code> in its descriptors, and it has a note about this next to them.<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup> This matters in chapter 10. There you meet descriptors: one line of text that describes a whole wallet, ending in a short checksum calculated from that exact text. Because <code>'</code> and <code>h</code> are different characters, the same wallet gets a different checksum depending on which one a tool writes. That is why the Bitcoin tool writes <code>h</code>, as Sparrow does, so that the checksums match.</p>
+<h2 id="extended-keys-xprv-and-xpub"><a class="header" href="#extended-keys-xprv-and-xpub">Extended keys: xprv and xpub</a></h2>
+<p>You have now met every ingredient. An <strong>extended key</strong> is a key plus its chain code, with a few labels, packed into one string of text. There are two kinds:</p>
+<ul>
+<li>An <strong>extended private key</strong>, starting <strong><code>xprv</code></strong>: a private key and its chain code. It can work out every private key below it, so it can <strong>spend</strong> from every address below it.</li>
+<li>An <strong>extended public key</strong>, starting <strong><code>xpub</code></strong>: the matching public key and the same chain code. It can work out every public key and address below it through normal steps, so it can <strong>list</strong> every address and see every payment, but it <strong>cannot spend</strong>.</li>
+</ul>
+<p>BIP32 sums it up: "knowing an extended private key allows reconstruction of all descendant private keys and public keys, and knowing an extended public key allows reconstruction of all descendant non-hardened public keys."<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<p>A wallet that holds only an xpub is called <strong>watch-only</strong>: it shows balances and makes receive addresses, but cannot sign. This is how a computer that is online can follow a wallet whose keys live on a signing device (chapter 15).</p>
+<h3 id="what-is-inside-the-string"><a class="header" href="#what-is-inside-the-string">What is inside the string</a></h3>
+<p>BIP32 fixes the format: 78 bytes of data, plus a 4-byte checksum, written in a text form called <strong>Base58</strong>, "a Base58-encoded string of exactly 111 characters". The version bytes are chosen so that the text "will start with "xprv" or "xpub"".<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup> Base58 is like hex with a bigger alphabet: digits and letters, leaving out the four that are easy to confuse, <code>0</code>, <code>O</code>, <code>I</code> and <code>l</code>.</p>
+<p>The 78 bytes are, in order:<sup class="footnote-reference" id="fr-17-2"><a href="#footnote-17">17</a></sup></p>
+<p><strong>Table 8.2.</strong> <em>The 78 bytes of an extended key</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Bytes</th><th>Field</th><th>What it says</th></tr></thead><tbody>
+<tr><td>4</td><td>version</td><td>private or public (this is what makes the text start <code>xprv</code> or <code>xpub</code>)</td></tr>
+<tr><td>1</td><td>depth</td><td>how many steps below the root: 0 for the root</td></tr>
+<tr><td>4</td><td>parent's fingerprint</td><td>the fingerprint of the key one step up (zeros for the root)</td></tr>
+<tr><td>4</td><td>child number</td><td>which child this is (zeros for the root)</td></tr>
+<tr><td>32</td><td>chain code</td><td>the chain code</td></tr>
+<tr><td>33</td><td>key</td><td>the private key (with a <code>00</code> in front) or the compressed public key</td></tr>
+</tbody></table>
+</div>
+<p>You can see all of this with one more line of Python.</p>
+<div class="note test">
+<p class="note-title">Test it: open up the root key</p>
+<p>With the <strong>public test phrase's</strong> root key only (never a real one), run:</p>
+<p><code>python3 -c "from functools import reduce; A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; print(reduce(lambda n, c: n*58 + A.index(c), 'xprv9s21ZrQH143K3GJpoapnV8SFfukcVBSfeCficPSGfubmSFDxo1kuHnLisriDvSnRRuL2Qrg5ggqHKNVpxR86QEC8w35uxmGoggxtQTPvfUu', 0).to_bytes(82, 'big').hex())"</code></p>
+<p>It turns the 111 characters back into 82 bytes (78 bytes plus the 4-byte checksum) and prints them in hex. Here they are, cut at the fields:<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup></p>
+<p><strong>Table 8.3.</strong> <em>The public test phrase's root key (xprv), cut into its fields</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Hex</th></tr></thead><tbody>
+<tr><td>version</td><td><code>0488ade4</code> (private)</td></tr>
+<tr><td>depth</td><td><code>00</code> (the root)</td></tr>
+<tr><td>parent's fingerprint</td><td><code>00000000</code> (none: this is the root)</td></tr>
+<tr><td>child number</td><td><code>00000000</code></td></tr>
+<tr><td>chain code</td><td><code>7923408dadd3c7b56eed15567707ae5e5dca089de972e07f3b860450e2a3b70e</code></td></tr>
+<tr><td>key</td><td><code>00</code> + <code>1837c1be8e2995ec11cda2b066151be2cfb48adf9e47b151d46adab3a21cdf67</code></td></tr>
+<tr><td>checksum</td><td><code>c94305d2</code></td></tr>
+</tbody></table>
+</div>
+<p>Look at the chain code and the key. They are the two halves you made from the seed with the first command in this chapter. The <code>xprv</code> string is nothing more than those two halves, labelled.</p>
+</div>
+<p>Now the account xpub, the other value in Figure 8.1. Run the same command with the <strong>Account xpub</strong> in place of the root key. The fields come out as:<sup class="footnote-reference" id="fr-18-2"><a href="#footnote-18">18</a></sup></p>
+<p><strong>Table 8.4.</strong> <em>The fields of the public test phrase's Account xpub</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Hex</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>version</td><td><code>0488b21e</code></td><td>public</td></tr>
+<tr><td>depth</td><td><code>03</code></td><td>three steps below the root: <code>84'</code>, <code>0'</code>, <code>0'</code></td></tr>
+<tr><td>parent's fingerprint</td><td><code>7ef32bdb</code></td><td>the fingerprint of the key one step up, at <code>m/84'/0'</code></td></tr>
+<tr><td>child number</td><td><code>80000000</code></td><td>2^31, that is child <code>0'</code>: the first hardened child</td></tr>
+<tr><td>chain code</td><td><code>4a53a0ab…5490fc</code></td><td>the account's chain code</td></tr>
+<tr><td>key</td><td><code>02707a62…f3a09a9b</code></td><td>the account's public key (33 bytes, compressed)</td></tr>
+</tbody></table>
+</div>
+<p>Two things to notice. The parent's fingerprint here is <strong>not</strong> <code>73c5da0a</code>: it belongs to the account's parent, not to the root, so don't let it confuse you when you compare. And the child number shows the hardened step written the way the computer stores it, as 0 + 2^31. That is also why the first sixteen characters of the account 0 and account 1 xpubs matched in the earlier test: the version, the depth and the parent's fingerprint are identical, and they come first.</p>
+<h3 id="xpub-zpub-and-friends"><a class="header" href="#xpub-zpub-and-friends">xpub, zpub and friends</a></h3>
+<p>You may also meet extended keys that begin <code>ypub</code> or <code>zpub</code>. They hold the same key and chain code; only the version label differs, chosen by later standards to hint at the address type. BIP84 itself publishes the test phrase's account key as a <code>zpub</code>, using "alternate version bytes" that "produce a "zpub" prefix".<sup class="footnote-reference" id="fr-19-1"><a href="#footnote-19">19</a></sup> We decoded it: the depth, parent's fingerprint, child number, chain code and public key are byte for byte those of the tool's <strong>Account xpub</strong>.<sup class="footnote-reference" id="fr-19-2"><a href="#footnote-19">19</a></sup> Sparrow labels its field <strong>xpub / zpub:</strong>, shows the test phrase's account key as the same <code>xpub6CatWdiZiodmUeTD…</code> the tool shows, and offers a button to switch between the two forms.<sup class="footnote-reference" id="fr-7-2"><a href="#footnote-7">7</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-25-author/d-sparrow-settings-test-a-73c5da0a.png" alt="Figure 8.3. Sparrow's Settings tab for a wallet made from the public test phrase, no passphrase. Master fingerprint 73c5da0a, Derivation m/84'/0'/0', and the fi" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 8.3.</strong> <em>Sparrow's Settings tab for a wallet made from the public test phrase, no passphrase. <strong>Master fingerprint</strong> <code>73c5da0a</code>, <strong>Derivation</strong> <code>m/84'/0'/0'</code>, and the field <strong>xpub / zpub:</strong> showing <code>xpub6CatWdiZiodmUeTD…PC7PW6V</code>: the same fingerprint, path and account xpub as the Bitcoin tool.</em></p>
+</figcaption>
+</figure>
+<p>So if two programs show the same account key with different first letters, for example <code>xpub</code> in one and <code>zpub</code> in the other, that alone is not a fault. Check three things instead: the <strong>master fingerprint</strong>, the <strong>derivation path</strong> and the <strong>first receive addresses</strong>. If all three match, it is the same wallet. In Sparrow you can also switch the key to the other form with its button, and then compare the whole string. Chapter 14 shows how to compare them.</p>
+<h2 id="an-xpub-is-private-information"><a class="header" href="#an-xpub-is-private-information">An xpub is private information</a></h2>
+<p>An xpub cannot spend. It is tempting to conclude that it is harmless. It is not.</p>
+<p>Trezor's own guide is direct about it: "Anyone who has access to your XPUB can track your entire transaction history and balance." It "cannot be used to spend funds—it only generates public addresses". And: "Sharing an XPUB compromises your on-chain privacy!"<sup class="footnote-reference" id="fr-20-1"><a href="#footnote-20">20</a></sup></p>
+<p>Think back to the corridor of windows. Your account xpub lets its holder see into every room of the account: every address you have used and every one you will use, every payment in and every payment out, and the total. Hand it to a website and you have handed over your financial history, past and future. Trezor adds a detail people miss: "By pasting an XPUB into a block explorer, you are linking your IP address to that XPUB which may identify you to the owners of the website."<sup class="footnote-reference" id="fr-20-2"><a href="#footnote-20">20</a></sup> BIP32's own security section puts it in one line: "Leaking a private key means access to coins - leaking a public key can mean loss of privacy."<sup class="footnote-reference" id="fr-13-3"><a href="#footnote-13">13</a></sup></p>
+<p>And from the section on hardened steps you know the second reason: an xpub plus one leaked private key from below it is the whole account.</p>
+<p>There are good uses for an xpub: a watch-only wallet on your own computer, or Sparrow following a hardware signer (chapter 15). Trezor's advice is to "Be very selective with who you share your XPUB with."<sup class="footnote-reference" id="fr-20-3"><a href="#footnote-20">20</a></sup> The guide's rule is simpler: treat it like a bank statement. It goes into your own watch-only wallet and nowhere else.</p>
+<p>The tool's QR box will show the account xpub as a QR code, so you can scan it into your own watch-only wallet (chapter 14). The same rule applies to the QR: it is the xpub.</p>
+<h2 id="the-same-tree-in-ethereum"><a class="header" href="#the-same-tree-in-ethereum">The same tree in Ethereum</a></h2>
+<p>Ethereum wallets use the same tree, from the same root, so everything in this chapter applies. They take a different branch. The Ethereum tool's standard path for address #1 is <code>m/44'/60'/0'/0/0</code> (chapter 6), and you can now read it: purpose <code>44'</code>, coin type <code>60'</code> (Ethereum), account <code>0'</code>, then <code>0</code>, then the address number. Chapter 10 explains the numbers.</p>
+<p>The Ethereum tool shows two extended keys, labelled <strong>Extended private key at m/44'/60'/0'/0</strong> and <strong>Extended public key at m/44'/60'/0'/0</strong>. The difference matters. Anyone who has the extended <strong>public</strong> key can list every address on the standard path, but cannot spend: that is called watch-only. The extended <strong>private</strong> key can spend from all of them.<sup class="footnote-reference" id="fr-21-1"><a href="#footnote-21">21</a></sup> For the test phrase, the extended public key is <code>xpub6EF8jXqFeFEW5bwMU7RpQtHkzE4KJxcqJtvkCjJumzW8CPpacXkb92ek4WzLQXjL93HycJwTPUAcuNxCqFPKKU5m5Z2Vq4nCyh5CyPeBFFr</code>.<sup class="footnote-reference" id="fr-21-2"><a href="#footnote-21">21</a></sup></p>
+<p>Notice where these keys sit: at <code>m/44'/60'/0'/0</code>, one step below the account. Every standard-path address is a <strong>normal</strong> child of that key (<code>…/0/0</code>, <code>…/0/1</code>, <code>…/0/2</code> and so on), which is why one xpub can list them all. Table 10.2 sets this level beside the Bitcoin account level.</p>
+<p>The tool's second list is the <strong>Ledger Live path</strong>, which gives each address its own hardened account.<sup class="footnote-reference" id="fr-22-1"><a href="#footnote-22">22</a></sup> The name comes from Ledger Live, the app for Ledger's hardware wallets, which counts Ethereum accounts this way. Ledger renamed the app Ledger Wallet in October 2025, but the tool and other wallets still call the path the Ledger Live path, so this guide does too. Its addresses sit at <code>m/44'/60'/0'/0/0</code>, <code>m/44'/60'/1'/0/0</code>, <code>m/44'/60'/2'/0/0</code>: the number that changes is the <strong>hardened</strong> account. You now know what that means. No single xpub can list the Ledger Live addresses, because a hardened step stands between each of them and any common parent. Chapter 10 shows why that difference is the usual reason a restored Ethereum wallet looks empty.</p>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>Nothing in the tree. HMAC-SHA512, the curve and the one-way steps are fixed arithmetic. No AI can climb a hardened step or turn a fingerprint back into a key. The tree adds no randomness and takes none away: no key in it is any harder to guess than your seed, which is why the seed's randomness is the one thing that matters (chapter 1).</p>
+<p>What AI changes is where you might be tempted to paste things. An xpub looks like a harmless technical string, the kind of thing you might paste into a chatbot with "why doesn't my wallet show this balance?". Don't. An xpub given to any online service, an AI assistant included, is your whole transaction history in someone else's hands, and the first half of the "xpub plus one private key" attack. An xprv, or any private key, is the funds themselves.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li><strong>BIP32</strong> grows a whole <strong>tree of keys</strong> from one seed, by a fixed recipe. One backup of the words covers every key the wallet will ever use. Both Bitcoin and Ethereum use it.</li>
+<li>The seed goes through <strong>HMAC-SHA512</strong> with the key <code>Bitcoin seed</code>. The left half is the <strong>root private key</strong>; the right half is the <strong>chain code</strong>. Together they are the <strong>root key</strong>, shown as <strong>BIP32 root key (xprv)</strong>. It can spend everything: it is as secret as the words.</li>
+<li>The <strong>master fingerprint</strong> is the first 8 hex characters of the <strong>HASH160</strong> of the root public key: <code>73c5da0a</code> for the test phrase. It names the wallet without revealing it. It changes with any change to the words or passphrase, but is too short to be a security feature, and it does not tell accounts or paths apart.</li>
+<li>A <strong>path</strong> such as <code>m/84'/0'/0'/0/0</code> is the key's address in the tree: <code>m</code> is the root, each <code>/</code> is one step down, each number picks a child, and <strong><code>'</code></strong> (or <code>h</code>) marks a <strong>hardened</strong> step. The levels are purpose, coin type, account, change and address index.</li>
+<li><strong>Normal</strong> steps can be followed from the public side; <strong>hardened</strong> steps only from the private side. An extended public key plus any one private key below it through normal steps gives away the parent's private key, so the levels down to the <strong>account</strong> are hardened.</li>
+<li>An <strong>xprv</strong> can spend everything below it. An <strong>xpub</strong> can list every address below it but cannot spend: a <strong>watch-only</strong> key. An xpub is still <strong>private information</strong>: it reveals your whole history and balance. <code>zpub</code> and <code>ypub</code> are the same keys with different labels.</li>
+</ul>
+<p>In the tools, this chapter leads to the <strong>MASTER FINGERPRINT</strong>, <strong>Derivation path</strong>, <strong>BIP32 root key (xprv)</strong> and <strong>Account xpub</strong> fields and the <strong>Account index</strong> box in the Bitcoin tool's section 2 (chapter 14), and to the <strong>Extended private key</strong> and <strong>Extended public key at m/44'/60'/0'/0</strong> in the Ethereum tool's section 2 (chapter 16). Next, chapter 9 goes back up to the very top of the tree, to the passphrase, and shows how one set of words opens many separate wallets.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>BIP32, "Hierarchical Deterministic Wallets", header ("Authors: Pieter Wuille"; "Status: Deployed"; "Assigned: 2012-02-11"), section "Abstract" ("This document describes hierarchical deterministic wallets (or "HD Wallets"): wallets which can be shared partially or entirely with different systems, each with or without the ability to spend coins.") and section "Motivation" ("The Bitcoin reference client uses randomly generated keys. In order to avoid the necessity for a backup after every transaction, (by default) 100 keys are cached in a pool of reserve keys."; "elliptic curve mathematics permit schemes where one can calculate the public keys without revealing the private keys. This permits for example a webshop business to let its webserver generate fresh addresses (public key hashes) for each order or for each customer, without giving the webserver access to the corresponding private keys (which are required for spending the received funds)."). <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki</a> . <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a> <a href="#fr-1-3">↩3</a> <a href="#fr-1-4">↩4</a></p>
+</li>
+<li id="footnote-2">
+<p>BIP32 (note 1), section "Master key generation": "Calculate I = HMAC-SHA512(Key = "Bitcoin seed", Data = S)"; "Split I into two 32-byte sequences, IL and IR."; "Use parse256(IL) as master secret key, and IR as master chain code." Section "Extended keys": "In order to prevent these from depending solely on the key itself, we extend both private and public keys first with an extra 256 bits of entropy. This extension, called the chain code, is identical for corresponding private and public keys, and consists of 32 bytes." The seed of the public test phrase: chapter 7, note 13. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a></p>
+</li>
+<li id="footnote-3">
+<p>The recipe: BIP32, section "Master key generation" (note 2). The two values are the key and the chain code inside the tool's BIP32 root key (xprv) of the public test phrase (Figure 8.1); Table 8.3 shows them there. <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p><code>offline_seed_tool_btc.html</code>, section 2: the MASTER FINGERPRINT box (line 403) and its note (line 405), the Derivation path row (line 408), the BIP32 root key row (line 410), the Account xpub row (line 411), the list of first 20 receive addresses (line 421); the path is built as <code>m/84'/0'/</code> plus the account number plus <code>'</code> (line 1905). <code>offline_seed_tool_eth.html</code>: BIP32 root key row (line 412). Values for the public test phrase: Figure 8.1. <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a></p>
+</li>
+<li id="footnote-5">
+<p>BIP32 (note 1), section "Key identifiers": "Extended keys can be identified by the Hash160 (RIPEMD160 after SHA256) of the serialized ECDSA public key K, ignoring the chain code."; "The first 32 bits of the identifier are called the key fingerprint." Section "Serialization format": "Note that the fingerprint of the parent only serves as a fast way to detect parent and child nodes in software, and software must be willing to deal with collisions." <a href="#fr-5-1">↩</a> <a href="#fr-5-2">↩2</a></p>
+</li>
+<li id="footnote-6">
+<p>The fingerprint is the first 32 bits of the HASH160 of the root public key, as defined in BIP32 (note 5). Both tools show <code>73c5da0a</code> for the public test phrase (Figures 6.1 and 6.4). <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Sparrow, Settings tab, for a wallet made from the public test phrase (Figure 8.3): "Master fingerprint: 73c5da0a", "Derivation: m/84'/0'/0'", and the field "xpub / zpub:" showing <code>xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V</code>, the same as the Bitcoin tool, with a button beside it. <a href="#fr-7-1">↩</a> <a href="#fr-7-2">↩2</a></p>
+</li>
+<li id="footnote-8">
+<p>BIP44, "Multi-Account Hierarchy for Deterministic Wallets", authors Marek Palatinus and Pavol Rusnak, "Assigned: 2014-04-24", section "Path levels": "m / purpose' / coin_type' / account' / change / address_index"; "Apostrophe in the path indicates that BIP32 hardened derivation is used." <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki</a> . BIP43, "Purpose Field for Deterministic Wallets", same authors and date: "m / purpose' / *"; "Apostrophe indicates that BIP32 hardened derivation is used." <a href="https://github.com/bitcoin/bips/blob/master/bip-0043.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0043.mediawiki</a> . BIP84, "Derivation scheme for P2WPKH based accounts": "For the purpose-path level it uses 84'. The rest of the levels are used as defined in BIP44 or BIP49." <a href="https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki</a> . BIP32's own notation: "we will write CKDpriv(CKDpriv(CKDpriv(m,3H),2),5) as m/3H/2/5" (section "The key tree"). <a href="#fr-8-1">↩</a> <a href="#fr-8-2">↩2</a></p>
+</li>
+<li id="footnote-9">
+<p><code>offline_seed_tool_btc.html</code>, section 2, the Account index box (line 389). In the tool, the fingerprint is computed from the root key alone (line 1904), and the account number goes into the path (line 1905; note 4). <a href="#fr-9-1">↩</a> <a href="#fr-9-2">↩2</a></p>
+</li>
+<li id="footnote-10">
+<p>BIP32 (note 1), section "Child key derivation (CKD) functions". Private parent to private child: for a hardened child, "I = HMAC-SHA512(Key = cpar, Data = 0x00 || ser256(kpar) || ser32(i))"; for a normal child, "I = HMAC-SHA512(Key = cpar, Data = serP(point(kpar)) || ser32(i))"; "The returned child key ki is parse256(IL) + kpar (mod n)." Public parent to public child: "It is only defined for non-hardened child keys"; "If so (hardened child): return failure". "The fact that they are equivalent is what makes non-hardened keys useful (one can derive child public keys of a given parent key without knowing any private key), and also what distinguishes them from hardened keys." "Public parent key → private child key: This is not possible." <a href="#fr-10-1">↩</a> <a href="#fr-10-2">↩2</a> <a href="#fr-10-3">↩3</a> <a href="#fr-10-4">↩4</a></p>
+</li>
+<li id="footnote-11">
+<p>BIP32 (note 1), section "Extended keys": "Each extended key has 2^31 normal child keys, and 2^31 hardened child keys. Each of these child keys has an index. The normal child keys use indices 0 through 2^31-1. The hardened child keys use indices 2^31 through 2^32-1. To ease notation for hardened key indices, a number iH represents i+2^31." <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p><code>offline_seed_tool_btc.html</code> (note 4): the Account index label (line 389); the message for an index out of range, 0 to 2147483647 (line 1864); the account is derived as a hardened child (line 1898, <code>deriveChild(n0, account, true)</code>), and the derivation function adds <code>0x80000000</code> (2^31) for a hardened child (lines 1690–1693). <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p>BIP32 (note 1), section "Security", subsection "Implications": "Private and public keys must be kept safe as usual. Leaking a private key means access to coins - leaking a public key can mean loss of privacy."; "Somewhat more care must be taken regarding extended keys, as these correspond to an entire (sub)tree of keys."; "One weakness that may not be immediately obvious, is that knowledge of a parent extended public key plus any non-hardened private key descending from it is equivalent to knowing the parent extended private key (and thus every private and public key descending from it). This means that extended public keys must be treated more carefully than regular public keys."; "It is also the reason for the existence of hardened keys, and why they are used for the account level in the tree. This way, a leak of account-specific (or below) private keys never risks compromising the master or other accounts." <a href="#fr-13-1">↩</a> <a href="#fr-13-2">↩2</a> <a href="#fr-13-3">↩3</a></p>
+</li>
+<li id="footnote-14">
+<p>The weakness is the one BIP32 describes in its "Security" section (note 13). The published values used: the Account xpub of the public test phrase (Figure 8.1) and the private key of <code>m/84'/0'/0'/0/0</code> in BIP84's test values ("privkey = KyZpNDKnfs94vbrwhJneDi77V6jF64PWPF8x5cdJb8ifgg2DUc9d"; note 8). BIP84 also publishes the account's private key ("xpriv = zprvAdG4…roSQnE", account 0, root = m/84'/0'/0'), which is the key the subtraction gives. <a href="#fr-14-1">↩</a></p>
+</li>
+<li id="footnote-15">
+<p><code>offline_seed_tool_btc.html</code> (note 4), the note on descriptor notation, lines 416–419, which writes <code>h</code> in descriptors. Chapter 10, note 13, gives Sparrow's and Specter DIY's sources. <a href="#fr-15-1">↩</a></p>
+</li>
+<li id="footnote-16">
+<p>BIP32 (note 1), section "The key tree": "Because of this construction, knowing an extended private key allows reconstruction of all descendant private keys and public keys, and knowing an extended public key allows reconstruction of all descendant non-hardened public keys." Section "Private parent key → public child key": the public version is called "neutered", "as it removes the ability to sign transactions". <a href="#fr-16-1">↩</a></p>
+</li>
+<li id="footnote-17">
+<p>BIP32 (note 1), section "Serialization format": "4 bytes: version bytes (mainnet: 0x0488B21E public, 0x0488ADE4 private …)"; "1 byte: depth: 0x00 for master nodes, 0x01 for level-1 derived keys"; "4 bytes: the fingerprint of the parent's key (0x00000000 if master key)"; "4 bytes: child number … (0x00000000 if master key)"; "32 bytes: the chain code"; "33 bytes: the public key or private key data (serP(K) for public keys, 0x00 || ser256(k) for private keys)"; "This 78 byte structure can be encoded like other Bitcoin data in Base58, by first adding 32 checksum bits (derived from the double SHA-256 checksum), and then converting to the Base58 representation. This results in a Base58-encoded string of exactly 111 characters. Because of the choice of the version bytes, the Base58 representation will start with "xprv" or "xpub" on mainnet". BIP32 does not print the Base58 alphabet. The alphabet in the box has 58 characters and, as you can see by reading it, no <code>0</code>, <code>O</code>, <code>I</code> or <code>l</code>. <a href="#fr-17-1">↩</a> <a href="#fr-17-2">↩2</a></p>
+</li>
+<li id="footnote-18">
+<p>The fields: BIP32, section "Serialization format" (note 17). The keys decoded are the BIP32 root key (xprv) and the Account xpub of the public test phrase, as the Bitcoin tool shows them (Figure 8.1). <a href="#fr-18-1">↩</a> <a href="#fr-18-2">↩2</a></p>
+</li>
+<li id="footnote-19">
+<p>BIP84 (note 8), section "Extended Key Version": "When serializing extended keys, this scheme uses alternate version bytes. Extended public keys use 0x04b24746 to produce a "zpub" prefix, and private keys use 0x04b2430c to produce a "zprv" prefix." Section "Test vectors", for the test phrase: "// Account 0, root = m/84'/0'/0'", "xpub = zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs". <a href="#fr-19-1">↩</a> <a href="#fr-19-2">↩2</a></p>
+</li>
+<li id="footnote-20">
+<p>Trezor, "What is a public key (XPUB)?", <a href="https://trezor.io/learn/supported-assets/bitcoin/what-is-a-public-key-xpub">https://trezor.io/learn/supported-assets/bitcoin/what-is-a-public-key-xpub</a> . Quoted: "Anyone who has access to your XPUB can track your entire transaction history and balance."; an XPUB "cannot be used to spend funds—it only generates public addresses"; "Sharing an XPUB compromises your on-chain privacy!"; "By pasting an XPUB into a block explorer, you are linking your IP address to that XPUB which may identify you to the owners of the website."; "Be very selective with who you share your XPUB with." The page shows no date. <a href="#fr-20-1">↩</a> <a href="#fr-20-2">↩2</a> <a href="#fr-20-3">↩3</a></p>
+</li>
+<li id="footnote-21">
+<p><code>offline_seed_tool_eth.html</code> (note 4), lines 416–422: the two extended-key rows and the note under them. The extended public key of the public test phrase: Figure 16.2. <a href="#fr-21-1">↩</a> <a href="#fr-21-2">↩2</a></p>
+</li>
+<li id="footnote-22">
+<p><code>offline_seed_tool_eth.html</code> (note 4), line 428, the Ledger Live list heading. Paths <code>m/44'/60'/i'/0/0</code>: Figure 10.4. The rename: Ian Rogers, "Introducing Ledger Nano™ Gen5 &amp; Ledger Wallet™", Ledger blog, 23 October 2025, <a href="https://www.ledger.com/blog-introducing-ledger-nano-gen5-ledger-wallet">https://www.ledger.com/blog-introducing-ledger-nano-gen5-ledger-wallet</a> : "Ledger Live has now evolved into Ledger Wallet™ your all-in-one companion app." Other wallets still using the Ledger Live name for the path: Trezor Suite's code and MetaMask's help page, chapter 16, notes 4 and 5. <a href="#fr-22-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch07-seed-phrases-and-bip39.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch09-one-set-of-words-many-wallets.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch07-seed-phrases-and-bip39.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch09-one-set-of-words-many-wallets.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

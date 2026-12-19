@@ -1,0 +1,431 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 11. A quiet place: the offline computer - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-11-a-quiet-place-the-offline-computer"><a class="header" href="#chapter-11-a-quiet-place-the-offline-computer">Chapter 11. A quiet place: the offline computer</a></h1>
+<h2 id="a-room-with-the-door-shut"><a class="header" href="#a-room-with-the-door-shut">A room with the door shut</a></h2>
+<p>Think of the last time you had to do something careful: sign a contract, fill in a tax form, write a letter that mattered. You probably did not do it on a busy train with your phone buzzing. You found a table, shut the door, and put everything else away for half an hour.</p>
+<p>Your everyday computer is the busy train. It is connected to the whole world, all the time. It updates itself, syncs your files to a cloud, shows notifications, runs browser extensions, keeps you signed in to a dozen accounts, and opens whatever link lands in your inbox. Most of that is useful. None of it belongs anywhere near the one job in this guide that must not go wrong: making a seed and checking the wallet it leads to.</p>
+<p>So this guide gives that job its own room. An <strong>offline computer</strong> is a computer that has never been online and never will be (chapter 1). It has no updates waiting, no notifications, no accounts, no cloud, nothing pulling at it. You switch it on, do the careful thing, and switch it off. Nothing has happened to it since the last time, because nothing can reach it.</p>
+<p>We call it <strong>a quiet place</strong>. It is a security measure, and the rest of this chapter is about the threats it shuts out. But it is also something simpler: peace of mind. However many new scams appear, however clever the next piece of malware is, the quiet place stays as quiet as you leave it.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d10-quiet-place.svg" alt="Figure 11.1. The quiet place. The offline computer runs the tools, plans and checks the setup, and signs transactions (chapters 15 and 18); words and keys never" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 11.1.</strong> <em>The quiet place. The offline computer runs the tools, plans and checks the setup, and signs transactions (chapters 15 and 18); words and keys never leave it, except as a backup made offline (chapter 20). Around it, the threats it shuts out: clipboard hijackers, fake wallet extensions, phishing links, malware downloads, forced updates, cloud syncing and tracking. It has no Wi-Fi or Bluetooth hardware and no network cable. Data crosses only by SD card, USB stick or QR code, and the one way in is a stick kept for this computer only.</em></p>
+</figcaption>
+</figure>
+<h2 id="the-rule"><a class="header" href="#the-rule">The rule</a></h2>
+<p>Everything in this chapter follows from one rule:</p>
+<blockquote>
+<p><strong>No operating system that is ever online holds live keys. Signing is always offline.</strong></p>
+</blockquote>
+<p>A <strong>live key</strong> here means anything that can spend real money: your recovery words, your passphrase, a private key, an xprv. "Holds" means ever, even for a moment: typed in, pasted, saved in a file, shown on the screen.</p>
+<p>The reason is not that online computers are badly made. It is that an online computer can be reached, and anything that can be reached can, one day, be reached by the wrong person. The cases later in this chapter show what that looks like in practice: programs built to watch the clipboard, read wallet folders and search your documents for files that look like seeds. On a computer that is never online, such a program has nobody to report to.</p>
+<p>That is why the tools are built to do every calculation inside the browser, on your own computer, and to be used on an offline one.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> The tools need no internet connection. The offline computer makes sure they never get one.</p>
+<p>The second half of the rule, signing offline, is what lets you spend from a wallet without breaking the first half. A <strong>signature</strong> is the proof, made with your private key, that you approve a payment (chapter 6). It can be made inside a device that never goes online, and then carried out. Chapters 15 and 18 show how. For now, the point is that "offline" is not only for making the seed. It is where your keys live for as long as you own the coins.</p>
+<h2 id="what-counts-as-offline"><a class="header" href="#what-counts-as-offline">What counts as offline</a></h2>
+<h3 id="being-online-is-the-risk"><a class="header" href="#being-online-is-the-risk">Being online is the risk</a></h3>
+<p>Everything in this chapter comes down to one idea: being online is the risk. A computer that is connected can be reached. A computer that has been connected may still carry something it picked up. A computer that will be connected again can send away whatever it kept. The further your words and keys stay from all three, the quieter the place.</p>
+<p>So there is no single right answer, only better and worse ones. Here are three, from the best down to the minimum for practice. Only the first two meet the rule above.</p>
+<p><strong>Best: a computer that never goes online.</strong> A dedicated computer, often an old laptop, that is never connected to any network, with its Wi-Fi and Bluetooth taken out, or switched off in the laptop's setup screen (the BIOS) if it offers that setting; the maker's manual says whether it does. This is the offline computer this guide means: it has never been online and never will be (chapter 1). Nothing has happened to it since the last time you used it, because nothing can reach it. It does not need to be fast: the tools need only a browser (chapter 12). It can also be the place where Bitcoin payments are signed. A payment prepared on an online computer can travel to it as a <strong>PSBT</strong>, a partially signed Bitcoin transaction, a format designed so that "The signer can be offline as all necessary information will be provided in the transaction."<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> Chapter 15 shows that crossing with a hardware signer.</p>
+<p><strong>Good: a live USB system with networking off.</strong> A <strong>live USB</strong> is a stick from which a computer starts a complete system, without touching its own disk. Ubuntu, one of the most widely used Linux systems, has an official tutorial, "Try Ubuntu Desktop", that shows how to "try Ubuntu Desktop 26.04 LTS on your computer without making any permanent changes", running from a USB drive.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup> Tails is a live USB system built for this kind of care: it "always starts from the same clean state and everything you do disappears automatically when you shut down Tails", and its start screen offers an Offline Mode for anyone who wants "to work completely offline for increased security."<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> Start it, turn networking off before you do anything else, and never connect it. The system on the stick starts fresh each time and has never been online. The computer underneath still has its radio, so check that it stays off (the box below).</p>
+<p><strong>Minimum: your everyday computer in flight mode, with the cable out.</strong> This works, as long as you stay aware of two things. First, flight mode is a switch in software, and a switch is only as reliable as the software behind it: an update, a setting or a program can turn the radio back on without you noticing. Second, this computer has been online and will be again. Anything it keeps from your session, such as the browser's history and cache, the clipboard, a saved file or a screenshot, is still there the next time it connects. So, before you go back online: close the browser, clear the clipboard by copying something harmless (the tools themselves never put your words on it<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup>), delete anything you saved, and restart. And be clear about what this rung is for. Because this computer goes back online, it falls outside the rule of this chapter. Use it only for practising with the public test phrase and the demonstration dice, and for checking values that are already public. Never type your real words, passphrase or keys into it: those belong only on the first two rungs, where the system never goes online.</p>
+<p>Whichever you use, two things never belong in it: a <strong>network cable</strong>, and a <strong>phone</strong>. A phone is an online device, and it can share its connection over a cable. Google's official Android Help, explaining how to share a phone's connection, says so plainly: "Most Android phones can share mobile data by Wi-Fi, Bluetooth, or USB."<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<h3 id="how-far-to-go"><a class="header" href="#how-far-to-go">How far to go</a></h3>
+<p>How far you go is your choice, and there is more than one sound way to do it. The first two setups above both meet the rule of this chapter. The most careful setups take the radio out of the computer rather than switch it off; the Glacier Protocol, a published procedure for storing large amounts of bitcoin, is one example of that approach.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></p>
+<div class="note test">
+<p class="note-title">Test it: make sure you are offline</p>
+<p>Do this on whichever computer you use, before you type anything real: on a dedicated computer once when you set it up and again whenever you have changed anything on it; on a live USB system or in flight mode, every time. Every command below only <strong>shows</strong> information. None of them changes anything, which is the first thing to know about any command before you run it (see "What AI changes here", below).</p>
+<p><strong>First, the plain test.</strong> Open the browser and type the address of any website you know. It must fail to load. If a page appears, stop: this computer is online.</p>
+<p><strong>On Linux</strong>, open a terminal and type:</p>
+<p><code>ip link</code></p>
+<p>This lists every network device the system can see. The command's manual page (<code>ip-link</code>, part of the Linux manual pages, the standard reference for Linux commands) describes it as "display device attributes".<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup> On a computer with its radios removed you should see only one entry, <strong><code>lo</code></strong>, the "loopback". That is the computer's connection to itself: it carries the address 127.0.0.1. RFC 1122, one of the internet's founding standards for how computers on the network must behave, says addresses of that kind "MUST NOT appear outside a host".<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup> Any other entry is a network device. Most current Linux systems name them by type, following the naming scheme of systemd, the program that starts and manages much of a Linux system. Its documentation lists the prefixes: a name beginning <code>en</code> is "Ethernet" (a cable port), <code>wl</code> is "Wireless local area network (WLAN)", and <code>ww</code> is "Wireless wide area network (WWAN)", a mobile data modem.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup> A cable port (<code>en…</code>) on a laptop is normal, since it is usually built in: just never plug a cable in. A <code>wl…</code> or <code>ww…</code> entry means radio hardware is still there. That is expected on a live USB system or in flight mode; it means the next command matters.</p>
+<p>Then type:</p>
+<p><code>rfkill list</code></p>
+<p>Its manual page, in the same Linux manual pages, calls <code>rfkill</code> a "tool for enabling and disabling wireless devices"; <code>list</code> shows every wireless device it knows about.<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup> With the radios removed, it shows nothing. If it lists a "Wireless LAN" or "Bluetooth" device, the hardware is still inside. In flight mode, or with networking switched off, each one should then say it is blocked. Blocked is a switch, not a removal: it is fine, as long as you remember that a switch can be turned back on.</p>
+<p><strong>On Windows</strong>, open PowerShell and type:</p>
+<p><code>Get-NetAdapter -Physical</code></p>
+<p>Microsoft's reference for PowerShell commands (Microsoft Learn) says this gets "all physical network adapters".<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup> Then:</p>
+<p><code>Get-PnpDevice -Class Bluetooth</code></p>
+<p>which lists the devices in Windows' "Bluetooth" class. Microsoft Learn's list of Windows device classes says that class "Includes all Bluetooth devices".<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup></p>
+<p>Read the <strong>Status</strong> column. In <code>Get-NetAdapter</code>, Wi-Fi (often named "WLAN" or "Wi-Fi") must not say "Up", and Ethernet must <strong>never</strong> say "Up": that means a cable is plugged in. In <code>Get-PnpDevice</code>, entries from Microsoft itself (such as "Microsoft Bluetooth LE-Enumerator") are Windows' own software, and entries marked "Unknown" are software or devices it remembers; neither is a radio. A Bluetooth radio from a hardware maker with status "OK" means the hardware is there and working. On the best rung you should see no such radio and no Wi-Fi adapter; in flight mode both will be listed, so make sure Bluetooth is off as well as Wi-Fi, and rely on the browser test above. Names may appear in your Windows language.<sup class="footnote-reference" id="fr-13-2"><a href="#footnote-13">13</a></sup></p>
+<p>If every check comes out as expected, the computer cannot reach the internet right now. On the best rung, it cannot by itself at all. What remains is what you carry onto it, which the last section of this chapter is about.</p>
+</div>
+<h3 id="air-gapped"><a class="header" href="#air-gapped">Air-gapped</a></h3>
+<p>You will often meet the word <strong>air-gapped</strong> for the same idea: a device with a gap of air, and nothing else, between it and any network. Sellers of signing devices use it, and their definitions vary. Casa, a company that sells multi-key bitcoin security services, cited here because its help page gives a short and strict definition, puts it this way: "An airgapped hardware device is one that communicates via QR code or MicroSD card only", "never through USB, Wi-Fi, Bluetooth, or any other wired or wireless connection."<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup></p>
+<p>Casa's page also lists Trezor among the devices that "connect via USB and are not airgapped."<sup class="footnote-reference" id="fr-14-2"><a href="#footnote-14">14</a></sup> That is accurate, and it is worth being clear about what it means. A hardware wallet such as Trezor keeps its keys inside the device and signs inside it; the cable carries the unsigned payment in and the signature out (chapter 18). That is a different design from an air gap, not a broken one. For the offline computer, this guide follows the stricter reading: no wired or wireless data connection at all, with data crossing only by SD card, USB stick or QR code.</p>
+<h2 id="what-it-spares-you"><a class="header" href="#what-it-spares-you">What it spares you</a></h2>
+<p>An online computer is exposed to a long list of things. The offline computer is spared all of them at once. Two real cases show the kind of thing that is out there.</p>
+<h3 id="clipboard-hijackers"><a class="header" href="#clipboard-hijackers">Clipboard hijackers</a></h3>
+<p>When you copy an address, it sits in the <strong>clipboard</strong>, the computer's short-term memory for copy and paste. A <strong>clipboard hijacker</strong> is a program that watches it. In February 2019 the security company ESET reported the "First clipper malware discovered on Google Play". Its researcher, Lukas Stefanko, explained how the trick works: "Instead of typing them, users tend to copy and paste the addresses using the clipboard. A type of malware, known as a "clipper", takes advantage of this." It "intercepts the content of the clipboard and replaces it surreptitiously with what the attacker wants to subvert."<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup></p>
+<p>The app "impersonates a legitimate service called MetaMask", a well-known Ethereum wallet. ESET found that its "primary purpose is to steal the victim's credentials and private keys", but that it "can also replace a Bitcoin or Ethereum wallet address copied to the clipboard with one belonging to the attacker." Google removed it after ESET reported it.<sup class="footnote-reference" id="fr-15-2"><a href="#footnote-15">15</a></sup> ESET's advice still holds: "When using the clipboard, always check if what you pasted is what you intended to enter."<sup class="footnote-reference" id="fr-15-3"><a href="#footnote-15">15</a></sup></p>
+<h3 id="fake-wallet-extensions"><a class="header" href="#fake-wallet-extensions">Fake wallet extensions</a></h3>
+<p>A browser <strong>extension</strong> is a small program you add to your browser. Wallet extensions are popular, and so are fakes. In November 2025 Kirill Boychenko of the security company Socket reported a Chrome extension called "Safery: Ethereum Wallet". Searched for in the Chrome Web Store, it "appears as the fourth result, positioned alongside legitimate wallets like MetaMask and Enkrypt."<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<p>What it did with your words was quietly clever. When a user created or imported a wallet, it "encodes the BIP-39 mnemonic into synthetic Sui style addresses, then sends 0.000001 SUI to those recipients."<sup class="footnote-reference" id="fr-16-2"><a href="#footnote-16">16</a></sup> In plain terms: it hid your recovery words inside the addresses of tiny payments on another blockchain, where the attacker could read them back. No suspicious website, no unusual traffic, just what looked like ordinary transactions.</p>
+<h3 id="and-the-rest"><a class="header" href="#and-the-rest">And the rest</a></h3>
+<p>The same goes, without needing a story for each, for:</p>
+<ul>
+<li><strong>remote attacks</strong>, where someone reaches into a computer across the network;</li>
+<li><strong>malware downloads</strong>, from an attachment, a cracked program or a fake update;</li>
+<li><strong>phishing links</strong>, messages that lure you to a fake page that asks for your words or your password;</li>
+<li><strong>forced updates and restarts</strong>, which change the software under you, often at the worst moment;</li>
+<li><strong>cloud syncing</strong>, which copies files, screenshots or the clipboard to servers you do not control;</li>
+<li><strong>notifications, accounts and tracking</strong>, which pull your attention away and record what you do.</li>
+</ul>
+<p>None of these can reach a computer that has no connection.</p>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>AI cuts both ways for the quiet place.</p>
+<p><strong>It makes setting one up much easier.</strong> Installing Linux on an old laptop used to mean forum threads and guesswork. An AI assistant can now walk anyone through it, one command at a time. That is a real help, and it comes with rules. Understand every command before you paste it: ask what it does and what it changes. Keep testing until you have a final setup that you control well, with all your backups in place. As chapter 1 put it, the final version is just your last test, repeated with real funds.</p>
+<p><strong>It also gives scammers a new disguise.</strong> On 28 May 2026, Stefan Dasic of Malwarebytes reported "A convincing fake website" that was "impersonating OpenAI's ChatGPT download page and infecting visitors with malware designed to steal passwords, browser data, cryptocurrency wallets, and other sensitive information." Its Mac download "attempts to replace legitimate Ledger and Trezor wallet apps with trojanized versions". It "scans 16 cryptocurrency wallet directories, including Ledger Live, Trezor Suite, Exodus, Electrum, and Sparrow", and "searches Desktop and Documents folders for files with extensions like .wallet, .seed, .key, and .kdbx."<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup></p>
+<p><strong>And it makes the messages better.</strong> The FBI, in a public warning issued in December 2024 through its Internet Crime Complaint Center, said that "Generative AI reduces the time and effort criminals must expend to deceive their targets", and that "Criminals generate content for fraudulent websites for cryptocurrency investment fraud and other investment schemes."<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup> Chainalysis, a company that traces payments on blockchains, gave a figure in its 2026 Crypto Crime Report, published in January 2026: "Our analysis reveals that, on average, scams with on-chain links to AI vendors extract $3.2 million per operation compared to $719,000 for those without an on-chain link — 4.5 times more revenue per scam."<sup class="footnote-reference" id="fr-19-1"><a href="#footnote-19">19</a></sup></p>
+<p>What AI does <strong>not</strong> change is the quiet place itself. A better-written scam message still has to reach you, and a fake download still has to be installed. On a computer with no connection, neither can happen.</p>
+</div>
+<h2 id="linux-or-windows"><a class="header" href="#linux-or-windows">Linux or Windows</a></h2>
+<p>The offline computer needs an operating system, and the two common choices for an old laptop are Linux and Windows. Both work. The tools run in any up-to-date browser (chapter 12). This guide uses Chrome, and Google's published system requirements for Chrome cover both: Windows ("Windows 10 or later") and Linux ("64-bit Ubuntu 18.04+, Debian 10+, openSUSE 15.5+, or Fedora Linux 39+").<sup class="footnote-reference" id="fr-20-1"><a href="#footnote-20">20</a></sup> Sparrow, the Bitcoin wallet this guide uses, offers versions for Windows, macOS and Linux on its download page.<sup class="footnote-reference" id="fr-21-1"><a href="#footnote-21">21</a></sup> Each system has a built-in way to check a file's checksum (chapter 12): <code>Get-FileHash</code> on Windows, which by default "uses the SHA256 algorithm" according to Microsoft Learn, and <code>sha256sum</code> on Linux, which the manual of the GNU core utilities (the basic commands that come with Linux) lists among its commands that "compute checksums".<sup class="footnote-reference" id="fr-22-1"><a href="#footnote-22">22</a></sup></p>
+<p><strong>Windows</strong> is familiar to most people, and an old laptop often comes with it. That familiarity is worth something: you are less likely to make a mistake on a system you know.</p>
+<p><strong>Linux</strong> asks a little more of you at the start, which is where the AI assistants we discussed in "What AI changes here" help. In return, it gives you more control over what is on the machine. You can also try a Linux system before installing anything, from a live USB (see "What counts as offline"). Chapter 15 comes back to the live USB as the most careful option for large transactions.</p>
+<p>If you can only have one, this guide prefers Linux. In our view the main reason is independence: your quiet place should not depend on any single company's software, accounts or update plans. But a carefully set up Windows laptop that never goes online is far better than any online computer, whatever it runs. The rule is about being offline, not about the brand of system.</p>
+<h2 id="what-it-is-for"><a class="header" href="#what-it-is-for">What it is for</a></h2>
+<p>The quiet place has three jobs in this guide:</p>
+<ol>
+<li><strong>Running the tools.</strong> You turn your dice rolls into a seed: your recovery words, from which all your keys come (chapter 13). Then you check what that seed produces: its fingerprint, its keys and its addresses, and compare them with what your wallet shows. Chapters 14, 16 and 17 walk through those checks.</li>
+<li><strong>Checking and planning your setup.</strong> Comparing values, trying a passphrase, rehearsing a restore, all with nothing at stake if the computer is the only thing that sees them.</li>
+<li><strong>Signing offline.</strong> On Bitcoin, Sparrow on your everyday computer prepares a payment without any private key; the payment is carried to the signing device, signed there, and carried back to be sent (chapter 15). On Ethereum, a hardware wallet signs inside the device (chapter 18).</li>
+</ol>
+<p>In every case the direction is the same. Secrets stay in the quiet place, or in a signing device. Only things that cannot spend, such as an address to check or a signed payment, ever cross back.</p>
+<h2 id="the-one-way-in"><a class="header" href="#the-one-way-in">The one way in</a></h2>
+<p>Here is the honest part. The offline computer is only as clean as its setup and what you carry onto it.</p>
+<p>When you install its system, you download the installer on an online computer. When you add the tools, you download them on an online computer. Each of those files has to cross the gap, usually on an <strong>SD card or USB stick</strong>. Anything on it goes in too.</p>
+<p>A stick that brings the tools in has to be filled on an online computer, so it cannot stay apart from the online world entirely, and it does not need to. What matters is the idea behind this chapter: being online is the risk, and a stick is a small piece of "online" that you carry across. So be mindful of what crosses and in which direction:</p>
+<ul>
+<li><strong>Keep a stick for this job,</strong> and know which one it is. A stick that also carries photos and documents between other computers brings their history with it.</li>
+<li><strong>Carry in only what you have checked:</strong> the tools, after checking their checksum (chapter 12), and nothing you picked up along the way. A text file with an address or a PSBT is fine too: it holds nothing that can run, and you check what it says on the other side.</li>
+<li><strong>Never carry a secret out on this stick.</strong> Recovery words, a passphrase, a private key or an xprv never go onto the stick that carries files in. A backup stick is a different stick: it is encrypted on the offline computer and never goes near a computer that is online (chapter 20). A seed made on a computer has been on that computer once, which is why that computer should stay offline.</li>
+</ul>
+<p>Bitcoin's offline signing (chapter 15) adds one more crossing: an SD card that carries an unsigned payment to the signing device and a signed one back.</p>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>An <strong>offline computer</strong> has never been online and never will be. This guide calls it <strong>a quiet place</strong>: no updates, no notifications, no accounts, nothing pulling at it.</li>
+<li><strong>The rule:</strong> no operating system that is ever online holds live keys, and signing is always offline.</li>
+<li><strong>Being online is the risk.</strong> Best: a dedicated computer that never goes online, Wi-Fi and Bluetooth removed or switched off in the BIOS. Good: a <strong>live USB</strong> system with networking off. Minimum, for practice only: your everyday computer in flight mode with the cable out, clearing the browser, the clipboard and any saved files before it goes back online; never for real words or keys. Never a network cable or a phone. There is more than one sound setup: the most careful take the radio out rather than switch it off (the Glacier Protocol is one published example); a dedicated offline computer can sign Bitcoin payments that arrive as a <strong>PSBT</strong>; and <strong>Tails</strong> is a live USB system with an Offline Mode.</li>
+<li>You can <strong>check it yourself</strong>: a website must fail to load; on Linux, <code>ip link</code> and <code>rfkill list</code> show which network and radio devices exist and whether they are blocked; on Windows, <code>Get-NetAdapter -Physical</code> and <code>Get-PnpDevice -Class Bluetooth</code> do the same.</li>
+<li><strong>Air-gapped</strong> means no wired or wireless data connection; data crosses by SD card or QR code (Casa's definition).</li>
+<li>The quiet place spares you <strong>clipboard hijackers</strong> (the fake MetaMask app, ESET, 2019), <strong>fake wallet extensions</strong> ("Safery", Socket, 2025), remote attacks, malware, <strong>phishing</strong>, forced updates, cloud syncing and tracking.</li>
+<li><strong>AI</strong> makes setting up Linux easy, but never paste a command you don't understand, test first, and never give an AI a secret. It also makes fakes better, such as the fake ChatGPT site that hunted for Sparrow and other wallet folders (Malwarebytes, 2026).</li>
+<li><strong>Linux or Windows:</strong> both work; Linux is preferred if you choose one, for independence.</li>
+<li>The <strong>SD card or USB stick</strong> is the way in. Be mindful of what crosses: keep a stick for this job, carry in only checked files, and never carry a secret out on it.</li>
+</ul>
+<p>In the tools, this chapter leads to the instruction at the top of each: use them on an offline computer. Next, chapter 12 carries the tools across that gap: downloading them, checking that you have the right files, and opening them on the offline computer.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p><code>offline_seed_tool_btc.html</code>, lines 303–305 (the line under the title, which starts with the advice to use the tool on an offline machine); <code>offline_seed_tool_eth.html</code>, lines 312–314, the same. <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>BIP174, "Partially Signed Bitcoin Transaction Format", <a href="https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki</a> , Abstract. <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Canonical, Ubuntu Desktop documentation, "Try Ubuntu Desktop", <a href="https://ubuntu.com/desktop/docs/en/latest/tutorial/try-ubuntu-desktop/">https://ubuntu.com/desktop/docs/en/latest/tutorial/try-ubuntu-desktop/</a> : "In this tutorial, you'll try Ubuntu Desktop 26.04 LTS on your computer without making any permanent changes."; "Ubuntu Desktop will run from a USB drive and your data will be safe."; "Click Try Ubuntu so that you can preview Ubuntu without making any changes to your PC." Named as an example, not a recommendation. <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>Tails, "How Tails works", <a href="https://tails.net/about/">https://tails.net/about/</a> : "Tails always starts from the same clean state and everything you do disappears automatically when you shut down Tails." Tails, "Welcome Screen", <a href="https://tails.net/doc/first_steps/welcome_screen/">https://tails.net/doc/first_steps/welcome_screen/</a> , section "Additional Settings": "Turn on the Offline Mode if you want to work completely offline for increased security." <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>The Bitcoin and Ethereum tools have no copy buttons, and no tool has a button that copies your words. The multisig tool's two <strong>Copy</strong> buttons copy only the wallet description and the Specter DIY line, which hold no private keys. The <strong>Use in section 2</strong> button fills section 2 directly, without the clipboard: <code>offline_seed_tool_btc.html</code> (note 1), lines 1955–1961, and <code>offline_seed_tool_eth.html</code> (note 1), lines 2014–2019. <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>Google, Android Help, "Share a mobile connection by hotspot or tethering on Android", <a href="https://support.google.com/android/answer/9059108">https://support.google.com/android/answer/9059108</a> : "Most Android phones can share mobile data by Wi-Fi, Bluetooth, or USB."; section "Tether by USB cable": "Connect your phone to the other device with a USB cable." … "Turn on USB tethering." <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Glacier Protocol, home page, <a href="https://glacierprotocol.org/">https://glacierprotocol.org/</a> ; "Prepare quarantined hardware", <a href="https://glacierprotocol.org/docs/setup/quarantined-hardware/">https://glacierprotocol.org/docs/setup/quarantined-hardware/</a> , under "Quarantine the network and wireless interfaces for both laptops:": "Physically remove the wireless card." <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>Linux man-pages project, <code>ip-link(8)</code>, <a href="https://man7.org/linux/man-pages/man8/ip-link.8.html">https://man7.org/linux/man-pages/man8/ip-link.8.html</a> : section heading "ip link show - display device attributes"; under EXAMPLES: "Shows the state of all network interfaces on the system." <code>ip link</code> with no further word runs <code>ip link show</code>. <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p>R. Braden (ed.), RFC 1122, "Requirements for Internet Hosts -- Communication Layers", October 1989, <a href="https://www.rfc-editor.org/rfc/rfc1122.txt">https://www.rfc-editor.org/rfc/rfc1122.txt</a> , section 3.2.1.3 (g): "{ 127, <any> } Internal host loopback address. Addresses of this form MUST NOT appear outside a host." 127.0.0.1 is such an address. <a href="#fr-9-1">↩</a></p>
+</li>
+<li id="footnote-10">
+<p>systemd, <code>systemd.net-naming-scheme(7)</code>, <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.net-naming-scheme.html">https://www.freedesktop.org/software/systemd/man/latest/systemd.net-naming-scheme.html</a> , "Table 1. Two character prefixes based on the type of interface": "en | Ethernet", "wl | Wireless local area network (WLAN)", "ww | Wireless wide area network (WWAN)". Debian, for example, uses this naming: the Debian Reference, chapter 5, says "The systemd uses "Predictable Network Interface Names" such as "enp0s25"." (https://www.debian.org/doc/manuals/debian-reference/ch05.en.html ). A system set up differently may use older names such as <code>eth0</code> or <code>wlan0</code>. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p>Linux man-pages project, <code>rfkill(8)</code>, <a href="https://man7.org/linux/man-pages/man8/rfkill.8.html">https://man7.org/linux/man-pages/man8/rfkill.8.html</a> : "rfkill - tool for enabling and disabling wireless devices"; the command is "part of the util-linux package". The <code>list</code> command shows the current state of all available devices. <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p>Microsoft Learn, <code>Get-NetAdapter</code>, <a href="https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter">https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter</a> : "Gets the basic network adapter properties."; parameter <code>-Physical</code>: "Indicates that the cmdlet gets all physical network adapters." <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p>Microsoft Learn, <code>Get-PnpDevice</code>, <a href="https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice">https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice</a> : "Returns information about PnP devices."; <code>-Class</code>: "Specifies an array of PnP classes for devices." Microsoft Learn, "System-Defined Device Setup Classes Available to Vendors", <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/install/system-defined-device-setup-classes-available-to-vendors">https://learn.microsoft.com/en-us/windows-hardware/drivers/install/system-defined-device-setup-classes-available-to-vendors</a> : "Bluetooth Devices | Bluetooth | e0cbf06c-cd8b-4647-bb8a-263b43f0f974 | (Windows XP SP1 and later versions) Includes all Bluetooth devices." <a href="#fr-13-1">↩</a> <a href="#fr-13-2">↩2</a></p>
+</li>
+<li id="footnote-14">
+<p>Casa, "What does airgapped mean?", Casa Help Center, <a href="https://support.casa.io/knowledge/what-does-airgapped-mean">https://support.casa.io/knowledge/what-does-airgapped-mean</a> : "An airgapped hardware device is one that communicates via QR code or MicroSD card only", "never through USB, Wi-Fi, Bluetooth, or any other wired or wireless connection."; "Trezor, Ledger, and YubiKey devices connect via USB and are not airgapped." The page does not mention NFC. <a href="#fr-14-1">↩</a> <a href="#fr-14-2">↩2</a></p>
+</li>
+<li id="footnote-15">
+<p>Lukas Stefanko, "First clipper malware discovered on Google Play", ESET (WeLiveSecurity), 8 February 2019, <a href="https://www.welivesecurity.com/2019/02/08/first-clipper-malware-google-play/">https://www.welivesecurity.com/2019/02/08/first-clipper-malware-google-play/</a> (now redirects to <a href="https://www.eset.com/blog/en/research/first-clipper-malware-google-play/">https://www.eset.com/blog/en/research/first-clipper-malware-google-play/</a> ): "Instead of typing them, users tend to copy and paste the addresses using the clipboard."; "A type of malware, known as a "clipper", takes advantage of this."; "It intercepts the content of the clipboard and replaces it surreptitiously with what the attacker wants to subvert."; the app "impersonates a legitimate service called MetaMask"; "The malware's primary purpose is to steal the victim's credentials and private keys" (the sentence continues, "to gain control over the victim's Ethereum funds"); "However, it can also replace a Bitcoin or Ethereum wallet address copied to the clipboard with one belonging to the attacker."; "We reported the discovery to the Google Play security team, who removed the app from the Store."; "When using the clipboard, always check if what you pasted is what you intended to enter." <a href="#fr-15-1">↩</a> <a href="#fr-15-2">↩2</a> <a href="#fr-15-3">↩3</a></p>
+</li>
+<li id="footnote-16">
+<p>Kirill Boychenko, "Malicious Chrome Extension Exfiltrates Seed Phrases, Enabling Wallet Takeover", Socket, 12 November 2025, <a href="https://socket.dev/blog/malicious-chrome-extension-exfiltrates-seed-phrases">https://socket.dev/blog/malicious-chrome-extension-exfiltrates-seed-phrases</a> : the extension "Safery: Ethereum Wallet" (ID <code>fibemlnkopkeenmmgcfohhcdbkhgbolo</code>) "appears as the fourth result, positioned alongside legitimate wallets like MetaMask and Enkrypt" (for a search for "Ethereum Wallet"; the post writes the two names as code); it "encodes the BIP-39 mnemonic into synthetic Sui style addresses, then sends 0.000001 SUI to those recipients" (written with <code>BIP-39</code> and <code>0.000001</code> as code), "When a user creates or imports a wallet". The post's body says the extension was "published on November 12, 2024"; its byline and page data say 2025, so "2024" is taken as a slip and only the report date is given here. <a href="#fr-16-1">↩</a> <a href="#fr-16-2">↩2</a></p>
+</li>
+<li id="footnote-17">
+<p>Stefan Dasic, "Fake ChatGPT download site infects Windows and Mac users with malware", Malwarebytes Labs (Threat Intel), 28 May 2026, <a href="https://www.malwarebytes.com/blog/threat-intel/2026/05/fake-chatgpt-download-site-infects-windows-and-mac-users-with-malware">https://www.malwarebytes.com/blog/threat-intel/2026/05/fake-chatgpt-download-site-infects-windows-and-mac-users-with-malware</a> : "A convincing fake website is impersonating OpenAI's ChatGPT download page and infecting visitors with malware designed to steal passwords, browser data, cryptocurrency wallets, and other sensitive information."; on the macOS download: "It also attempts to replace legitimate Ledger and Trezor wallet apps with trojanized versions."; "It also scans 16 cryptocurrency wallet directories, including Ledger Live, Trezor Suite, Exodus, Electrum, and Sparrow."; "Finally, it searches Desktop and Documents folders for files with extensions like .wallet, .seed, .key, and .kdbx." (extensions written as code); "If you hold cryptocurrency, move funds immediately using a separate clean device." The fake site was <code>openew[.]app</code>. The article describes the Windows download as "a credential-stealing malware loader" and says "Windows victims are positioned for broad monetization through credential and cookie theft"; the wallet replacement is described for the Mac download, which is why the text says "Its Mac download". <a href="#fr-17-1">↩</a></p>
+</li>
+<li id="footnote-18">
+<p>FBI, Internet Crime Complaint Center, Public Service Announcement I-120324-PSA, "Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud", 3 December 2024, <a href="https://www.ic3.gov/PSA/2024/PSA241203">https://www.ic3.gov/PSA/2024/PSA241203</a> : "Generative AI reduces the time and effort criminals must expend to deceive their targets."; "Criminals generate content for fraudulent websites for cryptocurrency investment fraud and other investment schemes." <a href="#fr-18-1">↩</a></p>
+</li>
+<li id="footnote-19">
+<p>Chainalysis Team, "Record $17 Billion Estimated Stolen in Crypto Scams and Fraud in 2025 as Impersonation Tactics and AI Enablement Surge" (2026 Crypto Crime Report: Scams), Chainalysis, 13 January 2026, <a href="https://www.chainalysis.com/blog/crypto-scams-2026/">https://www.chainalysis.com/blog/crypto-scams-2026/</a> , under "AI-enabled scams extract 4.5 times more money": "Our analysis reveals that, on average, scams with on-chain links to AI vendors extract $3.2 million per operation compared to $719,000 for those without an on-chain link — 4.5 times more revenue per scam." The article describes the vendors as "often Telegram-based Chinese AI vendors selling face-swap software, deepfake technologies, and LLMs". <a href="#fr-19-1">↩</a></p>
+</li>
+<li id="footnote-20">
+<p>Google, Chrome Enterprise and Education Help, "Chrome browser system requirements", <a href="https://support.google.com/chrome/a/answer/7100626">https://support.google.com/chrome/a/answer/7100626</a> : Windows (Intel) "Windows 10 or later, or Windows Server 2016 or later"; Linux "64-bit Ubuntu 18.04+, Debian 10+, openSUSE 15.5+, or Fedora Linux 39+". The tools' own browser needs (a browser with BigInt: Chrome 67, Firefox 68, Edge 79, Safari 14 or newer, for the sections after section 1) are in chapter 12. <a href="#fr-20-1">↩</a></p>
+</li>
+<li id="footnote-21">
+<p>Sparrow, "Download", <a href="https://sparrowwallet.com/download/">https://sparrowwallet.com/download/</a> : version 2.5.7, with downloads for macOS, Windows (Installer and Standalone, "10+") and Linux (Ubuntu/Debian, Redhat/CentOS and Standalone, Intel/AMD and ARM64). <a href="#fr-21-1">↩</a></p>
+</li>
+<li id="footnote-22">
+<p>Microsoft Learn, <code>Get-FileHash</code>, <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash</a> : "By default, the Get-FileHash cmdlet uses the SHA256 algorithm, although any hash algorithm that is supported by the target operating system can be used." GNU Coreutils manual, "6.7 sha2 utilities: Print or check SHA-2 digests", <a href="https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html">https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html</a> : "The commands sha224sum, sha256sum, sha384sum and sha512sum compute checksums of various lengths (respectively 224, 256, 384 and 512 bits), collectively known as the SHA-2 hashes." <a href="#fr-22-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch10-utxos-vs-accounts.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch12-getting-set-up.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch10-utxos-vs-accounts.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch12-getting-set-up.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

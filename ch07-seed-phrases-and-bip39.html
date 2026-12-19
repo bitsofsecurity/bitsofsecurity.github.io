@@ -1,0 +1,530 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 7. Seed phrases and BIP39: words and checksum - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-7-seed-phrases-and-bip39-words-and-checksum"><a class="header" href="#chapter-7-seed-phrases-and-bip39-words-and-checksum">Chapter 7. Seed phrases and BIP39: words and checksum</a></h1>
+<h2 id="a-number-you-can-copy-by-hand"><a class="header" href="#a-number-you-can-copy-by-hand">A number you can copy by hand</a></h2>
+<p>Imagine you had to copy this onto paper, without a single mistake, and keep it for twenty years:</p>
+<p><code>11101110011100101010111010010001010110100100111001101110101001111100110010111110101110001110010111100101111011101100111011110010</code></p>
+<p>That is 128 bits: the randomness that 50 rolls of the demonstration dice produced in chapter 5. (The rolls were <code>123456</code> repeated for demonstration only and are not random.) Now imagine copying the same 128 bits written like this:</p>
+<p><code>unveil nice picture region tragic fault cream strike tourist control recipe tourist</code></p>
+<p>Same number. Same randomness. But you can read it aloud to yourself, check it word by word, and notice at once if you wrote "tourest". That is all a seed phrase is: <strong>a big random number written in a language people can copy by hand.</strong></p>
+<p>This chapter shows exactly how the number becomes words, how the last word carries a check, how the words become the seed your wallet uses, and how the same words can travel in other forms, such as a QR code. It ends with two neighbouring standards you will hear about.</p>
+<h2 id="the-standard-bip39"><a class="header" href="#the-standard-bip39">The standard: BIP39</a></h2>
+<p>You will see three names for the words: <strong>seed phrase</strong>, <strong>recovery phrase</strong> and <strong>mnemonic</strong> (from the Greek for "memory"). They all mean the same thing. The tools say "recovery phrase"; this guide uses "seed phrase" and "recovery phrase" interchangeably.</p>
+<p>The rules for turning randomness into words, and words into a seed, are set out in a document called <strong>BIP39</strong>. A <strong>BIP</strong> is a "Bitcoin Improvement Proposal": a numbered, public design document that describes a standard, so that different wallets can work together. BIP39 was assigned its number in September 2013. Its authors were Marek Palatinus, Pavol Rusnak, Aaron Voisine and Sean Bowe.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> Although it is a Bitcoin document, Ethereum wallets use the same standard, which is why both tools have the same section 1 (chapter 6).</p>
+<p>BIP39 states its purpose in two sentences that are worth reading slowly:</p>
+<blockquote>
+<p>"A mnemonic code or sentence is superior for human interaction compared to the handling of raw binary or hexadecimal representations of a wallet seed."</p>
+<p>"This guide is meant to be a way to transport computer-generated randomness with a human-readable transcription. It's not a way to process user-created sentences (also known as brainwallets) into a wallet seed."<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+</blockquote>
+<p>A phrase you chose yourself, however clever, is a brain wallet dressed up in BIP39 words. The randomness must come first, from somewhere that deserves it. In this guide, that is your dice. (BIP39 says "computer-generated"; chapter 4 explained why this guide does not trust any single computer or device to do that job.)</p>
+<h2 id="from-128-bits-to-12-words"><a class="header" href="#from-128-bits-to-12-words">From 128 bits to 12 words</a></h2>
+<p>Here is the recipe, step by step, with the demonstration entropy from chapter 5. BIP39 describes it in one paragraph and one table;<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> we will go slower. (In the tools, the whole recipe is about a dozen lines of code; Appendix B walks through them.)</p>
+<h3 id="step-1-start-with-the-entropy"><a class="header" href="#step-1-start-with-the-entropy">Step 1: start with the entropy</a></h3>
+<p>For a 12-word phrase, the entropy is 128 bits. The Bitcoin tool showed the demonstration entropy as 32 hex characters (chapter 3 explained hex):</p>
+<p><code>ee72ae915a4e6ea7ccbeb8e5e5eecef2</code></p>
+<p>Written as bits, that is the long line of 0s and 1s at the top of this chapter.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<h3 id="step-2-add-a-checksum"><a class="header" href="#step-2-add-a-checksum">Step 2: add a checksum</a></h3>
+<p>BIP39 says: "A checksum is generated by taking the first <code>ENT / 32</code> bits of its SHA256 hash."<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup> ENT is the length of the entropy in bits. So for 128 bits, the checksum is 128 ÷ 32 = <strong>4 bits</strong>.</p>
+<p>In plain words: put the entropy through SHA-256 (the blender of chapter 5) and keep the first 4 bits of what comes out. For the demonstration entropy, the SHA-256 result begins <code>f4ec…</code>. The first hex character is <code>f</code>, and <code>f</code> in bits is <code>1111</code>. So the checksum is <code>1111</code>.<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup></p>
+<p>Those 4 bits go on the end. Now there are 132 bits.</p>
+<div class="note test">
+<p class="note-title">Test it: work out the checksum yourself</p>
+<p>On any computer with Python (this is the demonstration entropy, so any computer will do; never do this with a real seed), run:</p>
+<p><code>python3 -c "import hashlib; print(hashlib.sha256(bytes.fromhex('ee72ae915a4e6ea7ccbeb8e5e5eecef2')).hexdigest())"</code></p>
+<p>It prints a 64-character result starting <code>f4ecbeaf…</code>. The first character, <code>f</code>, is <code>1111</code> in bits: the 4-bit checksum.<sup class="footnote-reference" id="fr-3-3"><a href="#footnote-3">3</a></sup></p>
+<p>Now try the public test phrase. Its entropy is 32 zeros (chapter 6). Replace the hex in the command with <code>00000000000000000000000000000000</code>. The result starts <code>3747…</code>. The first character, <code>3</code>, is <code>0011</code> in bits. That is why the test phrase ends in "about": eleven groups of zeros, then a twelfth group of seven zeros followed by <code>0011</code>, which is the number 3, and word number 3 is "about".<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+</div>
+<h3 id="step-3-cut-into-11-bit-pieces"><a class="header" href="#step-3-cut-into-11-bit-pieces">Step 3: cut into 11-bit pieces</a></h3>
+<p>BIP39 continues: "these concatenated bits are split into groups of 11 bits, each encoding a number from 0-2047, serving as an index into a wordlist."<sup class="footnote-reference" id="fr-2-3"><a href="#footnote-2">2</a></sup> An <strong>index</strong> is just a position in a list.</p>
+<p>132 bits ÷ 11 = 12 pieces. Each piece of 11 bits is a number from 0 to 2,047, because 11 bits give 2^11 = 2,048 possibilities (chapter 3).</p>
+<h3 id="step-4-look-up-each-number-in-the-list"><a class="header" href="#step-4-look-up-each-number-in-the-list">Step 4: look up each number in the list</a></h3>
+<p>Each number picks one word from the official list of 2,048 words. The list starts at 0: word 0 is "abandon", word 1 is "ability", word 2 is "able", word 3 is "about", and so on, up to word 2,047, "zoo".<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<p>Here is the demonstration entropy, piece by piece:<sup class="footnote-reference" id="fr-3-4"><a href="#footnote-3">3</a></sup></p>
+<p><strong>Table 7.1.</strong> <em>The demonstration entropy cut into twelve words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>#</th><th>11 bits</th><th>Number</th><th>Word</th></tr></thead><tbody>
+<tr><td>1</td><td><code>11101110011</code></td><td>1907</td><td>unveil</td></tr>
+<tr><td>2</td><td><code>10010101011</code></td><td>1195</td><td>nice</td></tr>
+<tr><td>3</td><td><code>10100100010</code></td><td>1314</td><td>picture</td></tr>
+<tr><td>4</td><td><code>10110100100</code></td><td>1444</td><td>region</td></tr>
+<tr><td>5</td><td><code>11100110111</code></td><td>1847</td><td>tragic</td></tr>
+<tr><td>6</td><td><code>01010011111</code></td><td>671</td><td>fault</td></tr>
+<tr><td>7</td><td><code>00110010111</code></td><td>407</td><td>cream</td></tr>
+<tr><td>8</td><td><code>11010111000</code></td><td>1720</td><td>strike</td></tr>
+<tr><td>9</td><td><code>11100101111</code></td><td>1839</td><td>tourist</td></tr>
+<tr><td>10</td><td><code>00101111011</code></td><td>379</td><td>control</td></tr>
+<tr><td>11</td><td><code>10110011101</code></td><td>1437</td><td>recipe</td></tr>
+<tr><td>12</td><td><code>1110010</code> + <code>1111</code></td><td>1839</td><td>tourist</td></tr>
+</tbody></table>
+</div>
+<p><em>Demonstration entropy from 50 rolls of <code>123456…</code>; not random. Word numbers count from 0.</em></p>
+<p>Look at the last row. Its 11 bits are 7 bits of entropy plus the 4 checksum bits. <strong>The last word is partly randomness and partly check.</strong> Every other word is pure randomness.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d05-bits-to-words.svg" alt="Figure 7.1. From 128 bits to 12 words. The demonstration entropy (from 50 rolls of 123456…, not random) plus 4 checksum bits, the first 4 bits of its SHA-256, m" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 7.1.</strong> <em>From 128 bits to 12 words. The demonstration entropy (from 50 rolls of <code>123456…</code>, not random) plus 4 checksum bits, the first 4 bits of its SHA-256, make 132 bits. They are cut into 12 pieces of 11 bits; each piece is a number from 0 to 2,047 that picks one word. The last word carries the 4 checksum bits.</em></p>
+</figcaption>
+</figure>
+<p>Notice also that "tourist" appears twice, as words 9 and 12. That is fine. Each word is drawn independently, and repeats happen. A phrase with a repeated word is not a faulty phrase.</p>
+<h3 id="the-same-recipe-for-24-words"><a class="header" href="#the-same-recipe-for-24-words">The same recipe for 24 words</a></h3>
+<p>For 24 words, the recipe is identical, only longer. The entropy is 256 bits, so the checksum is 256 ÷ 32 = 8 bits, the total is 264 bits, and 264 ÷ 11 = 24 words. BIP39's table also lists 15, 18 and 21 words, for 160, 192 and 224 bits of entropy:<sup class="footnote-reference" id="fr-2-4"><a href="#footnote-2">2</a></sup></p>
+<p><strong>Table 7.2.</strong> <em>Entropy, checksum and phrase length in BIP39</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Entropy</th><th>Checksum</th><th>Total</th><th>Words</th></tr></thead><tbody>
+<tr><td>128 bits</td><td>4 bits</td><td>132 bits</td><td>12</td></tr>
+<tr><td>160 bits</td><td>5 bits</td><td>165 bits</td><td>15</td></tr>
+<tr><td>192 bits</td><td>6 bits</td><td>198 bits</td><td>18</td></tr>
+<tr><td>224 bits</td><td>7 bits</td><td>231 bits</td><td>21</td></tr>
+<tr><td>256 bits</td><td>8 bits</td><td>264 bits</td><td>24</td></tr>
+</tbody></table>
+</div>
+<p>The tools <em>make</em> only 12 or 24 words, but they <em>accept</em> all five lengths when you type a phrase in, because a wallet you want to check may use any of them. (Chapter 6 explained why 12 words already reach the 128-bit ceiling; the choice between 12 and 24 is discussed in chapter 13.)</p>
+<h2 id="the-word-list"><a class="header" href="#the-word-list">The word list</a></h2>
+<p>The list itself is part of the standard. It has exactly 2,048 English words, in alphabetical order, published alongside BIP39.<sup class="footnote-reference" id="fr-5-2"><a href="#footnote-5">5</a></sup> The tools carry an exact copy: we compared the list in both tool files with the official file, word by word, and they are identical.<sup class="footnote-reference" id="fr-5-3"><a href="#footnote-5">5</a></sup></p>
+<p>BIP39 lists the qualities its authors wanted in the list. Two matter to you:<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<ul>
+<li><strong>The first four letters are enough.</strong> In BIP39's words, "the wordlist is created in such a way that it's enough to type the first four letters to unambiguously identify the word". We checked: no two of the 2,048 words share the same first four letters.<sup class="footnote-reference" id="fr-6-2"><a href="#footnote-6">6</a></sup> For example, "abo" could be "about" or "above", but "abou" can only be "about". (Words of three letters, such as "act" or "age", are complete in themselves.)</li>
+<li><strong>Similar words are avoided.</strong> BIP39 gives "build" and "built", "woman" and "women" as the kind of pairs left out, because they are "error prone". So a word that is slightly misspelled on your paper is usually still recognisable.</li>
+</ul>
+<p>There are word lists in other languages too, but BIP39 itself says that "it is <strong>strongly discouraged</strong> to use non-English wordlists", because most wallets support only English.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> The tools use the English list only.</p>
+<p>One practical detail. The tools expect the words exactly as they appear in the list: small letters, correctly spelled. Type "About" with a capital A, or "ABANDON", and the tools report that the word is not in the BIP39 English list.<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup> Spaces between words don't matter; extra spaces are ignored.</p>
+<h2 id="the-checksum-what-it-catches-and-what-it-doesnt"><a class="header" href="#the-checksum-what-it-catches-and-what-it-doesnt">The checksum: what it catches, and what it doesn't</a></h2>
+<h3 id="what-it-catches"><a class="header" href="#what-it-catches">What it catches</a></h3>
+<p>The checksum is a built-in proofreader. When you type a phrase into a wallet or into one of the tools, the software does the recipe backwards: it turns the words back into numbers, the numbers into bits, splits off the entropy, puts the entropy through SHA-256, and compares the first few bits with the checksum bits in the last word. If they disagree, something is wrong.</p>
+<p>Here is what the Bitcoin tool shows when one word of the public test phrase is changed. Word 6 has been changed from "abandon" to "ability", a real word from the list:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-09-phrase-check-error-wrong-word.png" alt="Figure 7.2. The Bitcoin tool, section 2, with the public test phrase altered: word 6 changed to &quot;ability&quot;. Every word is in the list, but the checksum fails, an" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 7.2.</strong> <em>The Bitcoin tool, section 2, with the public test phrase altered: word 6 changed to "ability". Every word is in the list, but the checksum fails, and the tool says so in red. An altered test phrase, for demonstration only.</em></p>
+</figcaption>
+</figure>
+<p>The tools check a phrase in three stages, and stop at the first problem they find. Both tools work the same way:<sup class="footnote-reference" id="fr-8-2"><a href="#footnote-8">8</a></sup></p>
+<p><strong>Table 7.3.</strong> <em>What the phrase check tells you</em></p>
+<div class="table-wrapper"><table><thead><tr><th>What is wrong</th><th>What the tool tells you</th></tr></thead><tbody>
+<tr><td>Wrong number of words (example: 11 words)</td><td>The allowed word counts (12, 15, 18, 21 or 24) and how many you entered</td></tr>
+<tr><td>A word that is not in the list (example: "abuot" as word 12)</td><td>Which word is not in the list, and its position</td></tr>
+<tr><td>All words in the list, but the checksum fails</td><td>That the checksum failed: every word is real, but the combination is not a valid phrase, usually because of a mistyped word or two words swapped</td></tr>
+</tbody></table>
+</div>
+<p>The first two checks catch every mistake of their kind. The third is the one that needs a closer look.</p>
+<h3 id="what-it-misses"><a class="header" href="#what-it-misses">What it misses</a></h3>
+<p>A checksum of 4 bits can take only 16 values (2^4). If you change a word, the software works out a new checksum from the changed entropy, and that new checksum is, in effect, a fresh random 4-bit value. One time in 16, it happens to match the checksum bits in your last word, and the mistake slips through.</p>
+<p>BIP39 itself admits the limit, in a section called "Shortcomings": "The checksum is short. This means it only gives modest odds of catching random errors (1-in-256 errors will be missed). It is also not able to provide any assistance in correcting errors."<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></p>
+<p>The "1-in-256" figure fits a 24-word phrase, whose checksum is 8 bits: 2^8 = 256. A 12-word phrase has only 4 bits, so for 12 words the figure is about <strong>1 in 16</strong> (2^4 = 16), the same figure chapter 5 gave. You don't have to take either on trust. Try every possible single-word change and count how many still pass:</p>
+<ul>
+<li><strong>Public test phrase (12 words):</strong> each of the 12 positions can take any of the 2,047 other words, so there are 12 × 2,047 = 24,564 changed phrases. 1,495 of them still pass the checksum. 24,564 ÷ 1,495 is about 16.4: close to 1 in 16.</li>
+<li><strong>Demonstration 99-roll phrase (24 words):</strong> 24 × 2,047 = 49,128 changed phrases. 196 still pass. 49,128 ÷ 196 is about 251: close to 1 in 256.</li>
+</ul>
+<p>Anyone with the BIP39 word list and a few lines of code can repeat the count and get the same numbers.</p>
+<p>The checksum also checks the order of the words, but only as loosely. The demonstration 12-word phrase has 66 pairs of positions (12 × 11 ÷ 2). One pair holds the same word, "tourist" twice, so 65 swaps actually change the phrase. Of those 65, 60 fail the checksum and 5 pass.</p>
+<p>So the checksum is good at one job: catching <em>most</em> copying mistakes. It is not a guarantee that a phrase is <em>yours</em>.</p>
+<h3 id="a-valid-phrase-is-not-the-same-as-your-phrase"><a class="header" href="#a-valid-phrase-is-not-the-same-as-your-phrase">A valid phrase is not the same as your phrase</a></h3>
+<p>Try this with the public test phrase. It shows the most important point about the checksum.</p>
+<div class="note test">
+<p class="note-title">Test it: a different last word that still passes</p>
+<p>With the <strong>public test phrase only</strong>:</p>
+<ol>
+<li>In the Bitcoin tool, section 2, type the test phrase but change the last word from "about" to "actual": eleven "abandon"s, then "actual". Leave the passphrase empty and press <strong>Derive wallet details</strong>.</li>
+<li>There is no error. The phrase is valid. The <strong>MASTER FINGERPRINT</strong> box shows <code>88528570</code>.</li>
+<li>Now change "actual" back to "about" and derive again. The fingerprint is <code>73c5da0a</code>, the test phrase's fingerprint from chapter 6.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup></li>
+</ol>
+<p>Two valid phrases that differ by one word, and two completely different wallets. This altered phrase is as public as the test phrase itself. Never send anything to it.</p>
+</div>
+<p>Why does "actual" work? Remember that the last word of a 12-word phrase is 7 bits of entropy plus 4 bits of checksum. For any first 11 words, each of the 128 possible values of those 7 bits (2^7 = 128) has exactly one correct checksum. So <strong>exactly 128 of the 2,048 words</strong> make a valid last word. After eleven "abandon"s, they begin "about, actual, age, alpha, angle, argue, artwork, attract…". For 24 words, the last word holds only 3 bits of entropy, so just 8 words are valid (2^3 = 8).</p>
+<p>The lesson: <strong>the checksum tells you that a phrase is valid, not that it is the phrase you wrote down.</strong> A wrong word that happens to pass opens a different wallet, empty and perfectly valid, with no error at all. That is why the guide keeps coming back to the fingerprint and the first addresses: they are the check that tells you it is <em>your</em> wallet (chapters 14 and 16). And it is one more reason, if you needed one, never to pick a word yourself to "finish" a phrase. A word you choose is a word a person chose (chapter 4).</p>
+<h2 id="from-words-to-seed"><a class="header" href="#from-words-to-seed">From words to seed</a></h2>
+<p>So far, words and entropy have been two ways of writing the same number. The next step is different. It turns the words into the <strong>seed</strong>: the 64-byte value from which every key in your wallet is grown (chapter 8).</p>
+<p>BIP39 describes it in one sentence: "To create a binary seed from the mnemonic, we use the PBKDF2 function with a mnemonic sentence (in UTF-8 NFKD) used as the password and the string "mnemonic" + passphrase (again in UTF-8 NFKD) used as the salt. The iteration count is set to 2048 and HMAC-SHA512 is used as the pseudo-random function. The length of the derived key is 512 bits (= 64 bytes)."<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup></p>
+<p>In plain words:</p>
+<ul>
+<li>The <strong>words</strong> go in, as text, exactly as written.</li>
+<li>The <strong>passphrase</strong> goes in too, joined to the word "mnemonic". If you have no passphrase, BIP39 says "an empty string "" is used instead".<sup class="footnote-reference" id="fr-11-2"><a href="#footnote-11">11</a></sup> Chapter 9 is all about passphrases.</li>
+<li>Both are put through a hashing recipe 2,048 times over. This repeated hashing is called <strong>key stretching</strong>. Its purpose, in the words of NIST's guidance on such functions, is that requiring many iterations "increases the computational cost of performing a dictionary attack": every guess an attacker tries costs 2,048 rounds instead of one.<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup> For you, it takes about a second, and it is why the tools show a percentage while they work through the 2,048 rounds.<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup></li>
+<li>Out comes a 512-bit (64-byte) <strong>seed</strong>, shown in the tools as <strong>BIP39 seed (hex)</strong>, 128 hex characters.</li>
+</ul>
+<p>For the public test phrase with no passphrase, the seed is:<sup class="footnote-reference" id="fr-13-2"><a href="#footnote-13">13</a></sup></p>
+<p><code>5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4</code></p>
+<p>BIP39's own test values use the same phrase with the passphrase "TREZOR", and give a completely different seed, beginning <code>c55257c3…</code>.<sup class="footnote-reference" id="fr-13-3"><a href="#footnote-13">13</a></sup> Same words, different passphrase, different seed. That is chapter 9 in one line.</p>
+<p>Chapter 3 gave a warning that applies here: 512 bits of seed do not mean 512 bits of randomness. The seed is calculated from the words by a fixed recipe. It holds no more entropy than the words do.</p>
+<div class="note look">
+<p class="note-title">Look closer: PBKDF2, and why the seed comes from the words, not the bits</p>
+<p><strong>PBKDF2</strong> stands for "Password-Based Key Derivation Function 2". It takes a password (here, the words), a <strong>salt</strong> (here, "mnemonic" plus your passphrase) and a number of rounds (here, 2,048), and runs a keyed hash called HMAC-SHA512 again and again, feeding each result into the next.<sup class="footnote-reference" id="fr-11-3"><a href="#footnote-11">11</a></sup></p>
+<p>Notice what goes into PBKDF2: the <strong>words as text</strong>, not the entropy bits. That has two consequences, both listed in BIP39's "Shortcomings" section:<sup class="footnote-reference" id="fr-9-2"><a href="#footnote-9">9</a></sup></p>
+<ul>
+<li>The seed "depends on the wordlist that was used". The same entropy written in another language's words gives "a completely different seed". One more reason to stay with English.</li>
+<li>The step is "one-way only (from BIP-0039 sentence to BIP-0032 seed)". You can always go from words to seed, but never from a seed back to words. If you have only the 128-character seed, you cannot recover a phrase from it.</li>
+</ul>
+<p>And one consequence for the tools. BIP39 asks for the text to be put into a standard form (it calls it "UTF-8 NFKD") before hashing. For the English words and for plain-keyboard passphrases, that changes nothing. For accented letters or other alphabets it can, and the tools do not implement it. So rather than risk giving a different wallet from a real one, the tools refuse passphrases with such characters (chapter 9).</p>
+</div>
+<h2 id="the-same-words-in-other-forms-seedqr"><a class="header" href="#the-same-words-in-other-forms-seedqr">The same words in other forms: SeedQR</a></h2>
+<p>Typing 12 or 24 words into a small device, letter by letter, is slow, and every keystroke is a chance for a mistake. Some signing devices with a camera have a faster way in: they scan the words from a QR code.</p>
+<p>The most common format for this is <strong>SeedQR</strong>, defined by the makers of SeedSigner, a do-it-yourself signing device. Their specification starts from a simple observation: "The words themselves are meaningless; all that matters is the word's position number (aka index) in the word list."<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup> So a SeedQR does not store the words. It stores the numbers.</p>
+<h3 id="standard-seedqr"><a class="header" href="#standard-seedqr">Standard SeedQR</a></h3>
+<p>In a <strong>Standard SeedQR</strong>, each word's number is written as exactly four digits (with zeros in front if needed), and the digits are joined into one long string. In the specification's words: "Each index must be exactly four digits so shorter numbers must be zero-padded (<code>12</code> becomes <code>0012</code>)." Twelve words make 12 × 4 = <strong>48 digits</strong>; 24 words make 96. The QR code then holds those digits.<sup class="footnote-reference" id="fr-14-2"><a href="#footnote-14">14</a></sup></p>
+<p>Here are the digits for the two example phrases, produced by the Bitcoin tool's own SeedQR code and checked by our separate script:<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup></p>
+<ul>
+<li><strong>Demonstration phrase</strong> (<code>unveil nice picture …</code>, from the demonstration dice; not random):
+<code>190711951314144418470671040717201839037914371839</code>
+Read it in fours: <code>1907</code> unveil, <code>1195</code> nice, <code>1314</code> picture … the same numbers as Table 7.1.</li>
+<li><strong>Public test phrase</strong> (<code>abandon … about</code>):
+<code>000000000000000000000000000000000000000000000003</code>
+Eleven <code>0000</code>s for eleven "abandon"s, then <code>0003</code> for "about".</li>
+</ul>
+<p>In the Bitcoin tool, clicking the seed words or the full phrase in section 1, or the link <strong>Show this phrase as a seed QR code</strong> under the phrase in section 2, shows the phrase as a Standard SeedQR in a box at the top right of the page:<sup class="footnote-reference" id="fr-15-2"><a href="#footnote-15">15</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-10-qr-popup-demo-phrase-caution.png" alt="Figure 7.3. The Bitcoin tool's QR box for the demonstration phrase from section 1 (from the demonstration dice; not random). Under the code, the format: 12 word" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 7.3.</strong> <em>The Bitcoin tool's QR box for the demonstration phrase from section 1 (from the demonstration dice; not random). Under the code, the format: 12 words, Standard SeedQR. Below it, a red caution: this QR is the recovery phrase itself, so scan it only into a signing device that reads SeedQR, and never into a phone.</em></p>
+</figcaption>
+</figure>
+<p>The Ethereum tool has a similar box, but it shows the phrase as plain words in the QR code, not as SeedQR digits. Chapter 13 covers both.<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<h3 id="compact-seedqr"><a class="header" href="#compact-seedqr">Compact SeedQR</a></h3>
+<p>There is a smaller variant, <strong>Compact SeedQR</strong>. It stores the raw bits instead of digits, and leaves out the checksum, since any device can recompute it: "12-word CompactSeedQR = 132 bits - 4 checksum bits = 128 bits". The result is one size smaller: for 12 words, 21 by 21 squares instead of 25 by 25.<sup class="footnote-reference" id="fr-14-3"><a href="#footnote-14">14</a></sup> The tools do not produce it.</p>
+<h3 id="a-qr-code-of-your-words-is-your-words"><a class="header" href="#a-qr-code-of-your-words-is-your-words">A QR code of your words is your words</a></h3>
+<blockquote>
+<p><strong>A QR code of your words is your words</strong></p>
+<p>A SeedQR is not a picture <em>of</em> your seed. It <em>is</em> your seed, written in squares instead of letters. Anyone who scans it, or photographs it, has your phrase: the digits turn back into the words in a moment.</p>
+<p>So everything this guide says about the words applies to the QR code too. Show it only on the offline computer, and scan it only into a signing device.<sup class="footnote-reference" id="fr-14-4"><a href="#footnote-14">14</a></sup> Never let a phone or any connected device see it, and never print it on a networked printer: a phone's camera app is online, and may keep a history of everything it scans.<sup class="footnote-reference" id="fr-15-3"><a href="#footnote-15">15</a></sup> If you want a photo of it as a backup, use only a camera with no Wi-Fi or other connection, handle its images only on an offline computer, and treat the camera's memory card like the seed itself.</p>
+<p>If you keep a SeedQR as a backup, on paper, on metal or on any of the offline media in chapter 20, it needs exactly the same protection as the words.</p>
+</blockquote>
+<h2 id="two-neighbours-you-will-hear-about"><a class="header" href="#two-neighbours-you-will-hear-about">Two neighbours you will hear about</a></h2>
+<p>Two other standards sit close to BIP39. The tools use neither, but you will meet both in wallets and in conversation, so it helps to know what they are.</p>
+<h3 id="bip85-child-phrases-from-one-master-phrase"><a class="header" href="#bip85-child-phrases-from-one-master-phrase">BIP85: child phrases from one master phrase</a></h3>
+<p><strong>BIP85</strong> describes how to derive new, independent-looking seed phrases from one existing master phrase. Its abstract opens with a rhyme, "One Seed to rule them all", and its purpose is practical: it notes that "Sharing of seeds across multiple wallets is not desirable for security reasons" and that "Physical storage of multiple seeds is difficult".<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup> With BIP85, a wallet that holds your master phrase can produce, say, a separate 12-word phrase for a phone wallet, numbered 0, 1, 2 and so on. Each one can be recreated from the master phrase, its length and its number, so you back up only the master.<sup class="footnote-reference" id="fr-17-2"><a href="#footnote-17">17</a></sup> The child phrases carry no randomness of their own: all of it comes from the master phrase, which, in this guide, means from your dice.</p>
+<p>None of the three tools does BIP85. It is named here so that you recognise it.</p>
+<h3 id="slip39-20-word-backups"><a class="header" href="#slip39-20-word-backups">SLIP39: 20-word backups</a></h3>
+<p><strong>SLIP39</strong> is a different standard, published in a series called "SatoshiLabs Improvement Proposals" (SLIPs), which its authors describe as an extension of the BIP process.<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup> It does something BIP39 cannot: it splits a secret into several shares, so that, for example, any two of three shares can restore the wallet, and one share alone reveals nothing. The method is called Shamir's secret sharing, after the cryptographer who invented it.<sup class="footnote-reference" id="fr-18-2"><a href="#footnote-18">18</a></sup></p>
+<p>SLIP39 uses its own list of 1,024 words and its own lengths: 20 words for 128 bits, 33 words for 256 bits. It describes itself as "mainly intended as a replacement for BIP-0039", and says that "for the most part, the two are not compatible".<sup class="footnote-reference" id="fr-18-3"><a href="#footnote-18">18</a></sup> BIP39's own authors list SLIP39 as "an intended successor to BIP-0039".<sup class="footnote-reference" id="fr-19-1"><a href="#footnote-19">19</a></sup></p>
+<p>This matters because Trezor's current models make a SLIP39 backup by default. Trezor's own guide lists single-share 20-word backups as "Default for Trezor Safe 7, Trezor Safe 5, and Trezor Safe 3 (from June 2024)", while listing 12- and 24-word BIP39 as supported formats.<sup class="footnote-reference" id="fr-20-1"><a href="#footnote-20">20</a></sup> A 20-word SLIP39 backup cannot be checked in any of the tools: the words come from a different list, and the recipe is different. Chapter 18 comes back to this, because it decides how you load a dice-made BIP39 phrase onto such a device.</p>
+<h2 id="check-your-words"><a class="header" href="#check-your-words">Check your words</a></h2>
+<p>Chapter 5 gave two checks to do straight after you generate. You can now see what each one really tests.</p>
+<div class="note test">
+<p class="note-title">Test it: the two word checks</p>
+<ol>
+<li><strong>Every word is in the official list, spelled exactly.</strong> Check what you <em>wrote down</em> against the BIP39 English list.<sup class="footnote-reference" id="fr-5-4"><a href="#footnote-5">5</a></sup> The tools only ever produce words from that list, so a misspelling here means your paper is wrong, not the tool. The first four letters of each word must match a word in the list, and only one word.</li>
+<li><strong>The phrase passes in a second, independently written tool.</strong> Type your <strong>words</strong>, not your rolls, into a second offline tool, such as Ian Coleman's BIP39 tool, and check that it accepts them without a checksum error. As this chapter showed, that catches most copying mistakes, about 15 in 16 for 12 words.</li>
+</ol>
+<p>And remember what neither check can do: prove that the phrase is the one you meant. A wrong word passes about one time in 16 (12 words), and then you have a valid phrase for someone else's wallet. Your wallet closes that gap: it must show the same fingerprint or addresses as section 2 of the tools (chapters 14 and 16), and chapter 21 puts every check into one routine.</p>
+</div>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>Nothing in the recipe. Splitting bits into words, the checksum and the 2,048 rounds of stretching are fixed arithmetic. A properly random 12-word phrase is still one of 2^128 possibilities, and no AI can search that (chapter 3).</p>
+<p>AI matters where a person touches the words. A phrase built from words someone <em>chose</em>, including a last word picked to make the checksum pass, is a person's choice, and people's choices are what AI-assisted guessing is good at (chapter 4). And the words, or a QR code of them, must never be typed into, photographed by, or read out to any online device, AI assistants included. A chatbot that offers to "check your seed phrase" is asking for the one thing nobody should ever see.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>A <strong>seed phrase</strong> (recovery phrase, mnemonic) is your seed's randomness written as words, so that people can copy it by hand. The rules are in <strong>BIP39</strong>, used by both Bitcoin and Ethereum wallets. BIP39 says the words carry randomness; they are not a way to make it.</li>
+<li>For 12 words: <strong>128 bits</strong> of entropy, plus a <strong>4-bit checksum</strong> (the first 4 bits of its SHA-256), make <strong>132 bits</strong>, cut into <strong>12 pieces of 11 bits</strong>. Each piece is a number from 0 to 2,047 that picks one word from the <strong>list of 2,048</strong>. For 24 words: 256 + 8 = 264 bits. The <strong>last word</strong> carries the checksum.</li>
+<li>No two words in the list share their first <strong>four letters</strong>, so four letters are always enough to identify a word.</li>
+<li>The <strong>checksum</strong> catches most mistakes, but not all: about 1 in 16 wrong words slips through in a 12-word phrase, about 1 in 256 in a 24-word phrase (BIP39 gives the second figure). It cannot correct mistakes. A valid phrase is not proof that it is <strong>your</strong> phrase; the fingerprint and addresses are.</li>
+<li>The words and the passphrase go through <strong>2,048 rounds of PBKDF2</strong> to give the <strong>64-byte seed</strong> shown as <strong>BIP39 seed (hex)</strong>. The step is one-way: a seed cannot be turned back into words.</li>
+<li>A <strong>SeedQR</strong> is your phrase as a QR code: Standard SeedQR holds each word's number as four digits (48 digits for 12 words); Compact SeedQR holds the raw bits. <strong>A QR code of your words is your words.</strong></li>
+<li><strong>BIP85</strong> makes child phrases from a master phrase; <strong>SLIP39</strong> is a different, incompatible standard with 20-word backups, the default on current Trezor models. The tools do neither.</li>
+</ul>
+<p>In the tools, this chapter leads to section 1's numbered word boxes, the <strong>Entropy (hex)</strong> field and the click-to-QR box (chapter 13), and to the phrase checks and the <strong>BIP39 seed (hex)</strong> field in section 2 of the Bitcoin and Ethereum tools (chapters 14 and 16). Next, chapter 8 follows the seed onwards, into a whole tree of keys.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>BIP39, "Mnemonic code for generating deterministic keys", header ("Authors: Marek Palatinus … Pavol Rusnak … Aaron Voisine … Sean Bowe"; "Assigned: 2013-09-10"; "Status: Deployed") and section "Motivation" (both quotes). <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki</a> . <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p>BIP39 (note 1), section "Generating the mnemonic": "The mnemonic must encode entropy in a multiple of 32 bits"; "A checksum is generated by taking the first ENT / 32 bits of its SHA256 hash. This checksum is appended to the end of the initial entropy. Next, these concatenated bits are split into groups of 11 bits, each encoding a number from 0-2047, serving as an index into a wordlist." The table with "CS = ENT / 32" and "MS = (ENT + CS) / 11" gives the five rows reproduced in the text. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a> <a href="#fr-2-3">↩3</a> <a href="#fr-2-4">↩4</a></p>
+</li>
+<li id="footnote-3">
+<p>Demonstration entropy and words as shown by the Bitcoin tool, section 1 (Figure 5.6). The recipe: BIP39 (note 2); the word list: note 5. SHA-256: chapter 5, note 2. <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a> <a href="#fr-3-3">↩3</a> <a href="#fr-3-4">↩4</a></p>
+</li>
+<li id="footnote-4">
+<p>BIP39 test values, first English entry: entropy <code>00000000000000000000000000000000</code> gives <code>abandon … about</code>. <a href="https://github.com/trezor/python-mnemonic/blob/master/vectors.json">https://github.com/trezor/python-mnemonic/blob/master/vectors.json</a> . See also chapter 6, note 2. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>The official English word list, <a href="https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt">https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt</a> , linked from BIP39's "Wordlists" section: 2,048 words; counting from 0, "abandon" is 0, "ability" 1, "about" 3 and "zoo" 2,047. The tools carry the same list: <code>offline_seed_tool_btc.html</code>, the <code>WORDLIST</code> array (line 488); <code>offline_seed_tool_eth.html</code> has the same list. <a href="#fr-5-1">↩</a> <a href="#fr-5-2">↩2</a> <a href="#fr-5-3">↩3</a> <a href="#fr-5-4">↩4</a></p>
+</li>
+<li id="footnote-6">
+<p>BIP39 (note 1), section "Wordlist": "a) smart selection of words – the wordlist is created in such a way that it's enough to type the first four letters to unambiguously identify the word"; "b) similar words avoided – word pairs like "build" and "built", "woman" and "women", or "quick" and "quickly" not only make remembering the sentence difficult but are also more error prone and more difficult to guess"; "c) sorted wordlists". <a href="#fr-6-1">↩</a> <a href="#fr-6-2">↩2</a></p>
+</li>
+<li id="footnote-7">
+<p>BIP39 (note 1), section "Wordlists": "Since the vast majority of BIP39 wallets supports only the English wordlist, it is strongly discouraged to use non-English wordlists for generating the mnemonic sentences." <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p><code>offline_seed_tool_btc.html</code>, function <code>validateMnemonic</code>, lines 957–984: the word-count message (line 963), the not-in-list message (line 969) and the checksum message (lines 980–981), checked in that order. <code>offline_seed_tool_eth.html</code> has the same function and messages (lines 1004, 1010, 1021). <a href="#fr-8-1">↩</a> <a href="#fr-8-2">↩2</a></p>
+</li>
+<li id="footnote-9">
+<p>BIP39 (note 1), section "Shortcomings": "The checksum is short. This means it only gives modest odds of catching random errors (1-in-256 errors will be missed). It is also not able to provide any assistance in correcting errors."; "Generated seed depends on the wordlist that was used for the mnemonic … translating the mnemonic to a different wordlist necessarily creates a completely different seed"; "the conversion is one-way only (from BIP-0039 sentence to BIP-0032 seed)". <a href="#fr-9-1">↩</a> <a href="#fr-9-2">↩2</a></p>
+</li>
+<li id="footnote-10">
+<p>What the tool shows: <code>offline_seed_tool_btc.html</code>, section 2, MASTER FINGERPRINT. Figure 6.1 shows <code>73c5da0a</code> for the unaltered public test phrase. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p>BIP39 (note 1), section "From mnemonic to seed": "If a passphrase is not present, an empty string "" is used instead."; "To create a binary seed from the mnemonic, we use the PBKDF2 function with a mnemonic sentence (in UTF-8 NFKD) used as the password and the string "mnemonic" + passphrase (again in UTF-8 NFKD) used as the salt. The iteration count is set to 2048 and HMAC-SHA512 is used as the pseudo-random function. The length of the derived key is 512 bits (= 64 bytes)." <a href="#fr-11-1">↩</a> <a href="#fr-11-2">↩2</a> <a href="#fr-11-3">↩3</a></p>
+</li>
+<li id="footnote-12">
+<p>Meltem Sönmez Turan, Elaine Barker, William Burr and Lily Chen, "Recommendation for Password-Based Key Derivation, Part 1: Storage Applications", NIST Special Publication 800-132, December 2010, Appendix A.2.2, p. 12: "Using a PBKDF that requires C iterations to derive a key increases the computational cost of performing a dictionary attack". <a href="https://doi.org/10.6028/NIST.SP.800-132">https://doi.org/10.6028/NIST.SP.800-132</a> . The same paragraph opens: "The purpose of the iteration count C is to increase the amount of computation needed to derive a key from a password, significantly increasing the workload of dictionary attacks." <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p>The progress message is in <code>offline_seed_tool_btc.html</code>, line 1878. Seed of the public test phrase with no passphrase: shown by the Bitcoin tool in the BIP39 seed (hex) field (Figure 8.1). With the passphrase "TREZOR", the BIP39 test values (note 4) give the seed <code>c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04</code>. <a href="#fr-13-1">↩</a> <a href="#fr-13-2">↩2</a> <a href="#fr-13-3">↩3</a></p>
+</li>
+<li id="footnote-14">
+<p>SeedSigner, "SeedQR Format Specification", <a href="https://github.com/SeedSigner/seedsigner/blob/main/docs/seed_qr/README.md">https://github.com/SeedSigner/seedsigner/blob/main/docs/seed_qr/README.md</a> . Quoted: "The words themselves are meaningless; all that matters is the word's position number (aka index) in the word list."; "Each index must be exactly four digits so shorter numbers must be zero-padded (<code>12</code> becomes <code>0012</code>)."; "12 words * 4 digits per word = 48 digits"; "12-word mnemonic (48 digits) = 25x25; 24-word mnemonic (96 digits) = 29x29"; "12-word CompactSeedQR = 132 bits - 4 checksum bits = 128 bits"; "12-word mnemonic: 128bits / 8 bits per byte = 16 bytes = 21x21"; caption of its example photo: "Obviously this SeedQR is just for demonstration purposes; never photograph your SeedQRs!" <a href="#fr-14-1">↩</a> <a href="#fr-14-2">↩2</a> <a href="#fr-14-3">↩3</a> <a href="#fr-14-4">↩4</a></p>
+</li>
+<li id="footnote-15">
+<p><code>offline_seed_tool_btc.html</code>: the hint on clicking the words (line 350); the QR link under the phrase in section 2 (line 379); the caution (lines 477–481); the function <code>seedQrStandardDigits</code> (lines 1299–1308) and the format label (line 1356). The SeedQR format: note 14. <a href="#fr-15-1">↩</a> <a href="#fr-15-2">↩2</a> <a href="#fr-15-3">↩3</a></p>
+</li>
+<li id="footnote-16">
+<p><code>offline_seed_tool_eth.html</code>: the QR box holds the phrase as plain words, not SeedQR; its caution, lines 508–510. <a href="#fr-16-1">↩</a></p>
+</li>
+<li id="footnote-17">
+<p>BIP85, "Deterministic Entropy From BIP32 Keychains", authors Ethan Kosakovsky and Aneesh Karve, "Assigned: 2020-03-20", section "Abstract": "One Seed to rule them all"; "Sharing of seeds across multiple wallets is not desirable for security reasons. Physical storage of multiple seeds is difficult depending on the security and redundancy required." Section "BIP39": "a BIP39 mnemonic with 12 English words (first index) would have the path m/83696968'/39'/0'/12'/0', the next key would be m/83696968'/39'/0'/12'/1' etc." <a href="https://github.com/bitcoin/bips/blob/master/bip-0085.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0085.mediawiki</a> . <a href="#fr-17-1">↩</a> <a href="#fr-17-2">↩2</a></p>
+</li>
+<li id="footnote-18">
+<p>SatoshiLabs, "SLIP-0039: Shamir's Secret-Sharing for Mnemonic Codes", status "Final", created 2017-12-18. Section "Abstract": "SSS splits a master secret into unique parts which can be distributed among participants. A specified minimum number of parts is required to be supplied in order to reconstruct the original secret. Knowledge of fewer than the required number of parts does not leak information about the master secret. This SLIP is mainly intended as a replacement for BIP-0039 and for the most part, the two are not compatible." Section "Format of the share mnemonic": "a word list containing exactly 1024 words"; table "128 bits … 200 bits = 20 words"; "256 bits … 330 bits = 33 words". <a href="https://github.com/satoshilabs/slips/blob/master/slip-0039.md">https://github.com/satoshilabs/slips/blob/master/slip-0039.md</a> . The series name and its description: the README of the same repository, <a href="https://github.com/satoshilabs/slips">https://github.com/satoshilabs/slips</a> : "SatoshiLabs Improvement Proposals"; "SLIP repository is an extension to Bitcoin Improvement Proposal (BIP) process". <a href="#fr-18-1">↩</a> <a href="#fr-18-2">↩2</a> <a href="#fr-18-3">↩3</a></p>
+</li>
+<li id="footnote-19">
+<p>BIP39 (note 1), section "Related Work": "The authors of BIP-0039 proposed the SLIP-0039 scheme as an intended successor to BIP-0039 improving on the above shortcomings." <a href="#fr-19-1">↩</a></p>
+</li>
+<li id="footnote-20">
+<p>Trezor, "Understanding Trezor wallet backups: 12, 20 or 24 words", <a href="https://trezor.io/learn/security-privacy/personal-security-standards/understanding-trezor-wallet-backups-12-20-or-24-words">https://trezor.io/learn/security-privacy/personal-security-standards/understanding-trezor-wallet-backups-12-20-or-24-words</a> . Quoted: "Default for Trezor Safe 7, Trezor Safe 5, and Trezor Safe 3 (from June 2024)" (single-share 20-word backups); the table lists "BIP39 (12-word, 24-word)" as supported for those models. The page shows no date. <a href="#fr-20-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch06-two-systems-one-foundation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch08-one-seed-many-keys.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch06-two-systems-one-foundation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch08-one-seed-many-keys.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,14 @@
+/* Small stand-in for Font Awesome: the few icons mdBook uses, drawn with plain
+   characters, so the site needs no icon font files. */
+.fa { display: inline-block; font: normal normal normal 16px/1 system-ui, "Segoe UI Symbol", sans-serif; text-rendering: auto; }
+.fa-bars::before { content: "\2630"; }
+.fa-paint-brush::before { content: "\25D0"; }
+.fa-search::before { content: "\2315"; font-size: 1.15em; }
+.fa-angle-left::before { content: "\2039"; font-size: 1.6em; }
+.fa-angle-right::before { content: "\203A"; font-size: 1.6em; }
+.fa-spinner::before { content: "\2026"; }
+.fa-eye::before { content: "\25C9"; }
+.fa-eye-slash::before { content: "\25CE"; }
+.fa-play::before { content: "\25B6"; }
+.fa-history::before { content: "\21BA"; }
+.fa-spin { animation: none; }

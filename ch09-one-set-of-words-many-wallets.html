@@ -1,0 +1,507 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 9. One set of words, many wallets: passphrases - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-9-one-set-of-words-many-wallets-passphrases"><a class="header" href="#chapter-9-one-set-of-words-many-wallets-passphrases">Chapter 9. One set of words, many wallets: passphrases</a></h1>
+<h2 id="one-building-many-flats"><a class="header" href="#one-building-many-flats">One building, many flats</a></h2>
+<p>Picture a block of flats. The building has one street address, and anyone who knows it can walk up to the front entrance. But inside, every flat has its own front door with its own key. Knowing the street address does not get you into any flat. Having the key to flat 3 does not get you into flat 4. And nothing connects one flat to another: no shared hallway, no door in the wall.</p>
+<p>Your recovery words are the building. A <strong>passphrase</strong> is the key to one flat. Each different passphrase opens a different flat, and every flat is a complete, separate wallet, with its own fingerprint, its own keys and its own addresses. Even "no passphrase at all" is a flat: the one on the ground floor, whose door anyone with the street address can open.</p>
+<h2 id="what-a-passphrase-is"><a class="header" href="#what-a-passphrase-is">What a passphrase is</a></h2>
+<p>A passphrase is an optional piece of text that you choose and type in together with your recovery words. BIP39, the standard behind the words (chapter 7), introduces it in one sentence: "A user may decide to protect their mnemonic with a passphrase."<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> ("Mnemonic" is BIP39's word for the recovery phrase.)</p>
+<p>It is easy to think of it as a thirteenth word, added to the twelve. It is not. It never enters the words, never changes them, and is never checked against them. It enters one step later, when the words are turned into the seed.</p>
+<h3 id="where-it-goes-in"><a class="header" href="#where-it-goes-in">Where it goes in</a></h3>
+<p>Chapter 7 showed that step. The words go through 2,048 rounds of stretching, called PBKDF2, and out comes the 64-byte <strong>seed</strong>. PBKDF2 takes two inputs: a password and a <strong>salt</strong>. BIP39 uses the words as the password and, for the salt, "the string "mnemonic" + passphrase".<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+<p>A different salt gives a different seed. A different seed gives a different root key (chapter 8), and so a different fingerprint, a different xpub, and different addresses, all the way down the tree. The words stay exactly the same. Everything they lead to changes.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d08-two-doors.svg" alt="Figure 9.1. One set of words, two separate wallets. The same twelve words (the public test phrase) with no passphrase open the wallet with fingerprint 73c5da0a " loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.1.</strong> <em>One set of words, two separate wallets. The same twelve words (the public test phrase) with no passphrase open the wallet with fingerprint <code>73c5da0a</code> and first address <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>. With the guide's example passphrase they open a different wallet, fingerprint <code>9e487e76</code>, first address <code>bc1q9jyn979s4wffjahmrea8pj3g9twklzntkacgpw</code>. A typo in the passphrase opens yet another, empty, wallet without any warning.</em></p>
+</figcaption>
+</figure>
+<h2 id="see-it-in-the-tools"><a class="header" href="#see-it-in-the-tools">See it in the tools</a></h2>
+<p>The example passphrase used throughout this guide is:</p>
+<p><code>APracticalGuidetoRandomnessSeedsandWallets</code></p>
+<p>It is public, printed here for anyone to read, so it protects nothing. Like the test phrase, it exists only so that you can follow along and get the same numbers.</p>
+<p>Both tools have the same passphrase box in section 2, <strong>BIP39 passphrase (optional)</strong>. If your wallet has no passphrase, you leave it empty. The note under it makes the point of this chapter: every different passphrase, even one with a single character changed, opens a completely separate wallet.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<div class="note test">
+<p class="note-title">Test it: one set of words, two wallets</p>
+<p>With the <strong>public test phrase only</strong>, in the Bitcoin tool, section 2:</p>
+<ol>
+<li>Put <code>abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about</code> into <strong>Recovery phrase</strong>, leave the passphrase box empty, and press <strong>Derive wallet details</strong>. The <strong>MASTER FINGERPRINT</strong> is <code>73c5da0a</code>, and receive 0 is <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>.</li>
+<li>Now type <code>APracticalGuidetoRandomnessSeedsandWallets</code> into the passphrase box, exactly as printed (capital A, P, G, R, S and W, no spaces), and derive again. The fingerprint is now <code>9e487e76</code>, and receive 0 is <code>bc1q9jyn979s4wffjahmrea8pj3g9twklzntkacgpw</code>.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></li>
+</ol>
+<p>Same words. Different wallet.</p>
+</div>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-12a-passphrase-empty-73c5da0a.png" alt="Figure 9.2. The Bitcoin tool, section 2, public test phrase, passphrase box empty: MASTER FINGERPRINT 73c5da0a." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.2.</strong> <em>The Bitcoin tool, section 2, public test phrase, passphrase box empty: MASTER FINGERPRINT <code>73c5da0a</code>.</em></p>
+</figcaption>
+</figure>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-12b-passphrase-book-9e487e76.png" alt="Figure 9.3. The same words with the guide's example passphrase: MASTER FINGERPRINT 9e487e76." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.3.</strong> <em>The same words with the guide's example passphrase: MASTER FINGERPRINT <code>9e487e76</code>.</em></p>
+</figcaption>
+</figure>
+<p>Look further down the page and everything else has changed with it. The <strong>BIP39 seed (hex)</strong> now begins <code>763fb86f…</code> in place of <code>5eb00bbd…</code>. The <strong>BIP32 root key</strong>, the <strong>Account xpub</strong>, both descriptors and all forty addresses are different.<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup> You can check the first of those changes yourself, outside the tool.</p>
+<div class="note test">
+<p class="note-title">Test it: make the passphrase seed yourself</p>
+<p>On any computer with Python (this is the public test phrase with a public passphrase, so any computer will do; never do this with a real phrase or passphrase), run:</p>
+<p><code>python3 -c "import hashlib; print(hashlib.pbkdf2_hmac('sha512', b'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about', b'mnemonicAPracticalGuidetoRandomnessSeedsandWallets', 2048).hex())"</code></p>
+<p>That is BIP39's recipe written out: PBKDF2 with HMAC-SHA512, the words as the password, <code>mnemonic</code> plus the passphrase as the salt, 2,048 rounds. It prints:</p>
+<p><code>763fb86f2a333a350ed60f9f2e07c94ed7ae3eb537c0b83edad93d419fdda6adcada9e312fa886faeadd9da0d9c84808f10b8c0112963bb9e614027c075ab2b3</code></p>
+<p>the same seed the tool shows in <strong>BIP39 seed (hex)</strong>. Delete <code>APracticalGuidetoRandomnessSeedsandWallets</code> from the command, leaving just <code>b'mnemonic'</code>, and you get the test phrase's seed from chapter 7, beginning <code>5eb00bbd</code>.</p>
+</div>
+<h3 id="the-same-in-ethereum"><a class="header" href="#the-same-in-ethereum">The same in Ethereum</a></h3>
+<p>The Ethereum tool takes the same words and the same passphrase, so it makes the same seed and the same root key. Its <strong>Master fingerprint</strong> row shows <code>9e487e76</code> too. But Ethereum wallets don't show a fingerprint (chapter 6), so the value to compare there is the first address. With no passphrase it is <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>. With the example passphrase it is <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>.<sup class="footnote-reference" id="fr-3-3"><a href="#footnote-3">3</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-10-passphrase-first-address-0x02D5.png" alt="Figure 9.4. The Ethereum tool, section 2, public test phrase with the guide's example passphrase: FIRST ADDRESS — ACCOUNT #1 0x02D584B1B716DE64Fa0D557e3248055F7" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.4.</strong> <em>The Ethereum tool, section 2, public test phrase with the guide's example passphrase: FIRST ADDRESS — ACCOUNT #1 <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>. Without the passphrase, the first address is <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>.</em></p>
+</figcaption>
+</figure>
+<h2 id="a-typo-is-not-an-error"><a class="header" href="#a-typo-is-not-an-error">A typo is not an error</a></h2>
+<p>Now change one letter. In the Bitcoin tool, make the first letter of the passphrase lower case, <code>aPracticalGuidetoRandomnessSeedsandWallets</code>, and derive again.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-13-passphrase-one-char-changed.png" alt="Figure 9.5. The same words with one letter of the passphrase changed, a in place of A: MASTER FINGERPRINT c4891b0d. No error, no warning." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.5.</strong> <em>The same words with one letter of the passphrase changed, <code>a</code> in place of <code>A</code>: MASTER FINGERPRINT <code>c4891b0d</code>. No error, no warning.</em></p>
+</figcaption>
+</figure>
+<p>The fingerprint is <code>c4891b0d</code>, and the seed begins <code>7456c3ef</code>.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> Nothing on the screen says anything went wrong. The tool has done exactly what you asked: it has opened the wallet that belongs to those words with that passphrase. It is a perfectly valid wallet. Trezor's guide to passphrases describes the same experience from the user's side: "If it's a new or mistyped passphrase, a different wallet will open—most likely empty." And then, reassuringly: "This doesn't mean your funds are lost."<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> They are still in the right wallet. You just aren't in it.</p>
+<p>This is the most important fact about passphrases, and it surprises almost everyone. A wrong word in the recovery phrase can at least be caught by the checksum (chapter 7). A wrong passphrase cannot be caught by anything, because there is nothing to check it against. BIP39 says so in plain terms: "every passphrase generates a valid seed (and thus a deterministic wallet) but only the correct one will make the desired wallet available."<sup class="footnote-reference" id="fr-1-3"><a href="#footnote-1">1</a></sup></p>
+<p>That is why the Bitcoin tool, at the top of section 2, points you to the fingerprint: a mistyped passphrase opens a valid but empty wallet, raises no error, and only the fingerprint will show it.<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup></p>
+<h3 id="exactly-as-typed"><a class="header" href="#exactly-as-typed">Exactly as typed</a></h3>
+<p>Since every passphrase opens some wallet, every detail of what you type counts:</p>
+<ul>
+<li><strong>Capitals.</strong> <code>A</code> and <code>a</code> are different characters, as <code>c4891b0d</code> just showed. Trezor's guide puts it in two words: "The passphrase is case-sensitive."<sup class="footnote-reference" id="fr-5-2"><a href="#footnote-5">5</a></sup></li>
+<li><strong>Spaces.</strong> A space is a character like any other. The tools take the passphrase exactly as typed, including a space at the start or the end. (They tidy up extra spaces in the recovery phrase, but never in the passphrase.)<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> A stray space after the last letter opens another wallet.</li>
+<li><strong>Look-alikes.</strong> A zero and a capital O, a one and a small l, a hyphen and an underscore. Each pair is two different passphrases.</li>
+</ul>
+<p><em>So the habit to build is the one the tools are designed around:</em> <em><strong>the fingerprint is the check.</strong></em> <em>Whenever you type a passphrase, look at the fingerprint (Bitcoin) or the first address (Ethereum) before you do anything else, and compare it with the one you wrote down when you set the wallet up.</em></p>
+<h2 id="the-wallet-with-no-passphrase-is-a-wallet-too"><a class="header" href="#the-wallet-with-no-passphrase-is-a-wallet-too">The wallet with no passphrase is a wallet too</a></h2>
+<p>Think back to the building. The ground-floor flat, the one with no passphrase, is not "the real wallet" with the passphrase wallets as extras. It is one flat among the others, and it is the one that anyone holding your words can open without knowing anything else.</p>
+<p>That has two consequences.</p>
+<p>First, if you use a passphrase, your words alone open a wallet that you don't use. That is fine, and it is the point: someone who finds your words, but not your passphrase, finds an empty flat.</p>
+<p>Second, the test phrase shows what happens to a wallet with no passphrase whose words are known. When the public test phrase was loaded into Sparrow for this guide, with no passphrase, every address in the list carried Sparrow's mark for an address that has had transactions. With the example passphrase, every address was different and unmarked.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></p>
+<h2 id="write-it-down-before-you-type-it-anywhere"><a class="header" href="#write-it-down-before-you-type-it-anywhere">Write it down before you type it anywhere</a></h2>
+<p>With a passphrase, your recovery words are no longer your whole backup. The words and the passphrase together are. Lose the passphrase and the words open only the empty flat.</p>
+<p>A passphrase, just like your recovery words, cannot be recovered unless you have a backup of it. Nor can it be changed or removed later: a different passphrase is simply a different wallet.<sup class="footnote-reference" id="fr-5-3"><a href="#footnote-5">5</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-25-author/f-specter-enter-passphrase.png" alt="Figure 9.6. Specter DIY (browser version), the passphrase screen: &quot;Enter your passphrase: This passphrase creates a completely different set of keys and it is n" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.6.</strong> <em>Specter DIY (browser version), the passphrase screen: "Enter your passphrase: This passphrase creates a completely different set of keys and it is never stored on the device. Don't forget it!"</em><sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></p>
+</figcaption>
+</figure>
+<p>So the order matters. Choose the passphrase, <strong>write it down on paper first</strong>, and only then type it into anything. Copy it from the paper, letter by letter, rather than from memory. If what you typed and what you wrote ever differ, the paper must be right, because the paper is what you will have in five years.</p>
+<p>Keep the paper safe, and check now and then that you can still open the wallet with it.<sup class="footnote-reference" id="fr-5-4"><a href="#footnote-5">5</a></sup> One more reason to write it down: anyone who should inherit the wallet needs the passphrase as much as the words. Chapter 20 covers where to keep it. The short version: label it clearly, and keep it apart from the words, so that one lost or stolen envelope never holds both.</p>
+<p>This is also the main risk a passphrase brings. Without one, the danger is someone else finding your words. With one, there is a second danger: you losing the passphrase. Preventing loss comes first, so if you are not sure you can keep a written passphrase safe for as long as you hold the coins, it is better not to use one.</p>
+<h2 id="how-strong-does-a-passphrase-need-to-be"><a class="header" href="#how-strong-does-a-passphrase-need-to-be">How strong does a passphrase need to be?</a></h2>
+<p>A passphrase guards against one thing: someone who has your words. A thief who finds your backup, or, as chapter 2 showed, an attacker who has worked out a seed made with too little randomness.</p>
+<h3 id="why-a-chosen-passphrase-is-weak"><a class="header" href="#why-a-chosen-passphrase-is-weak">Why a chosen passphrase is weak</a></h3>
+<p>In the Coldcard incident (chapter 2), some owners had protected their device-made seeds with a passphrase. Once the seed was weak, the passphrase was the only lock left, and it was only as strong as the owner's choice.</p>
+<p>A passphrase that is short, common, patterned, quoted from somewhere, or reused from elsewhere is exactly what people choose when they choose for themselves. Chapter 4 showed the result with brain wallets, phrases people chose to be memorable, which attackers found by trying lists of quotations, lyrics and leaked passwords.<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup> A passphrase you invent is a person-made secret, and everything chapter 4 said about person-made secrets applies to it.</p>
+<h3 id="why-the-2048-rounds-dont-save-a-weak-one"><a class="header" href="#why-the-2048-rounds-dont-save-a-weak-one">Why the 2,048 rounds don't save a weak one</a></h3>
+<p>When your words and passphrase are turned into the seed, they are not hashed once but 2,048 times in a row, each round feeding into the next. This repetition (also called "key stretching") is set by BIP39 at exactly 2,048 rounds. On your computer it takes about a second.</p>
+<p>You might hope that the 2,048 rounds of stretching can protect a weak passphrase. In reality it helps much less than the number suggests.</p>
+<p>Each guess costs 2,048 rounds instead of one, and 2,048 is 2¹¹ (2 multiplied by itself 11 times). So stretching adds about 11 bits to whatever the passphrase already has.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup> A passphrase worth 20 bits becomes about 31, around two billion guesses, which a computer can work through. That is still far too few. The strength has to come from the passphrase itself.</p>
+<h3 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h3>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>This is one of the places where AI matters, because a passphrase is usually chosen by a person, and people are where the patterns are (chapter 3).</p>
+<p>Guessers no longer rely only on fixed lists. Chapter 3 described PassGPT, a model trained on leaked passwords that guesses "20% more unseen passwords" than earlier generative models.<sup class="footnote-reference" id="fr-9-2"><a href="#footnote-9">9</a></sup> In our reading, a passphrase built from a favourite quotation, a pet's name and a year, or a phrase with a clever twist, is exactly the kind of choice such models learn to imitate. Don't ask a chatbot to suggest one, either: chapter 4 showed that language models are poor sources of randomness, and anything typed into an online service has been shared.</p>
+<p>The other half, as always: none of this touches a passphrase that no person chose. If dice picked the words, there is no habit to learn. The next section shows how.</p>
+</div>
+<h2 id="choosing-a-passphrase-with-dice"><a class="header" href="#choosing-a-passphrase-with-dice">Choosing a passphrase with dice</a></h2>
+<p>The answer is the same one this guide gives for the seed: don't choose. Let dice choose, from a published list, so that every word is equally likely and the number of possibilities can be counted.</p>
+<p>There are several ways to do this. The guide recommends one: the <strong>EFF dice word list</strong>, six words. A second method, using the BIP39 list itself, follows.</p>
+<h3 id="the-recommended-method-the-eff-list-six-words"><a class="header" href="#the-recommended-method-the-eff-list-six-words">The recommended method: the EFF list, six words</a></h3>
+<p>The Electronic Frontier Foundation (EFF), a digital-rights organisation, publishes a list of 7,776 words for exactly this purpose, with instructions.<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup> Each word has a five-digit number made of the digits 1 to 6, from <code>11111</code> to <code>66666</code>. The method:</p>
+<ol>
+<li>"Roll five dice all at once", in the EFF's words, and read them from left to right as a five-digit number.<sup class="footnote-reference" id="fr-11-2"><a href="#footnote-11">11</a></sup></li>
+<li>Find that number in the list. If all five dice show one, the number is <code>11111</code>, and the list says <code>11111 abacus</code>.<sup class="footnote-reference" id="fr-11-3"><a href="#footnote-11">11</a></sup></li>
+<li>Write the word down. Repeat until you have six words.</li>
+</ol>
+<p>The EFF's advice on length: "For most applications, we suggest making a six-word passphrase."<sup class="footnote-reference" id="fr-11-4"><a href="#footnote-11">11</a></sup></p>
+<p>Here is why six words are strong, counted the way chapter 3 counts bits:</p>
+<ul>
+<li>Five dice can land in 6 × 6 × 6 × 6 × 6 = <strong>7,776</strong> ways, one for each word in the list.</li>
+<li>Each word is therefore one choice out of 7,776, worth log2(7,776) ≈ <strong>12.9 bits</strong>.</li>
+<li>Six words: 6 × 12.9 ≈ <strong>77.5 bits</strong>, or 7,776^6 = 221,073,919,720,733,357,899,776 possible passphrases. The EFF's page gives the same number, "or about 2⁷⁷".<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup></li>
+</ul>
+<p>Add the 11 bits from stretching, and a guesser who knows your words, knows you used this list and knows you used six words still faces around 2^88 rounds of PBKDF2 (our calculation: 77 + 11).<sup class="footnote-reference" id="fr-10-2"><a href="#footnote-10">10</a></sup></p>
+<p>Compare that with the seed itself: 128 bits from 50 rolls (chapter 5). The passphrase is smaller, and that is expected. It is a second lock, not a replacement for the first. Your seed's randomness is still the foundation, and the dice in chapter 5 are still the place to get it right.</p>
+<h3 id="another-method-words-from-the-bip39-list"><a class="header" href="#another-method-words-from-the-bip39-list">Another method: words from the BIP39 list</a></h3>
+<p>You already own a word list: the 2,048 BIP39 words. BIP39 says the bits behind the words "are split into groups of 11 bits, each encoding a number from 0-2047".<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup> So you can pick a BIP39 word with 11 random bits:</p>
+<ol>
+<li>Flip a coin 11 times. Write 1 for heads and 0 for tails. (With a die, an odd number can stand for 1 and an even number for 0: one roll per bit.)</li>
+<li>Read the 11 digits as a binary number. It is between 0 and 2,047.</li>
+<li>Add one, and count that far into the list.</li>
+</ol>
+<p>For example, the first 11 rolls of the demonstration dice from chapter 5, <code>1 2 3 4 5 6 1 2 3 4 5</code>, give odd, even, odd, even and so on: <code>10101010101</code>. In binary that is 1,365. Word 1,366 in the list is <strong>primary</strong>.<sup class="footnote-reference" id="fr-13-2"><a href="#footnote-13">13</a></sup> (The demonstration dice are not random, so this is only an example of the arithmetic. Never use them for anything real.)</p>
+<p>Each BIP39 word carries 11 bits, so <strong>seven</strong> words give 77 bits, about the same as six EFF words.<sup class="footnote-reference" id="fr-13-3"><a href="#footnote-13">13</a></sup></p>
+<p>One caution with this method. A passphrase made of BIP39 words looks just like part of a recovery phrase. On paper, someone (including you, years from now) could mistake it for extra seed words. If you use it, label it plainly as the passphrase, and keep it apart from the words (chapter 20).</p>
+<h3 id="writing-a-word-passphrase"><a class="header" href="#writing-a-word-passphrase">Writing a word passphrase</a></h3>
+<p>Decide once how you will write the words, and always write them the same way. The simplest rule is all lower case, one space between words, no space before the first or after the last. Write that rule on the paper too.</p>
+<p>Check that your device accepts the length. Hardware wallets limit how long a passphrase can be, some to as few as 50 characters, so look up your device's limit before you settle on one.<sup class="footnote-reference" id="fr-5-5"><a href="#footnote-5">5</a></sup> And whatever you choose, test it in two tools before any money goes in (below).</p>
+<h2 id="why-the-tools-accept-only-plain-characters"><a class="header" href="#why-the-tools-accept-only-plain-characters">Why the tools accept only plain characters</a></h2>
+<p>Try typing an accented letter, such as é, into the passphrase box of the Bitcoin or Ethereum tool and pressing <strong>Derive wallet details</strong>. The tool stops and tells you that only plain ASCII characters are accepted, pointing to a note at the bottom of the page.<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup></p>
+<p><strong>ASCII</strong> is the basic set of characters on an English keyboard: the letters A to Z in upper and lower case, the digits, the space, and ordinary punctuation such as <code>! ? , . - _ @ #</code>. The tools accept exactly those 95 characters and nothing else.<sup class="footnote-reference" id="fr-14-2"><a href="#footnote-14">14</a></sup></p>
+<p>The reason is a rule in BIP39 that is invisible in everyday use. Some letters can be stored in a computer in more than one way. An é, for example, can be stored as one character, "e with an acute accent", or as two, a plain "e" followed by a separate accent mark. On screen the two look identical. To a hash function they are different bytes, and would give different wallets. So BIP39 requires the passphrase to be put into one standard form, which it calls "UTF-8 NFKD", before it goes into the salt.<sup class="footnote-reference" id="fr-1-4"><a href="#footnote-1">1</a></sup></p>
+<div class="note look">
+<p class="note-title">Look closer: two cafés</p>
+<p>You can see the problem in Python (no secrets involved):</p>
+<p><code>python3 -c "import unicodedata; a = 'café'; b = 'café'; print(a == b, unicodedata.normalize('NFKD', a) == unicodedata.normalize('NFKD', b))"</code></p>
+<p><code>a</code> is "café" with é as one character; <code>b</code> is "café" as "e" plus an accent mark. The command prints <code>False True</code>: as typed, the two are different; after NFKD, they are the same. A wallet that follows BIP39 turns both into the same thing, and so opens the same wallet for both.</p>
+</div>
+<p>The tools don't include this normalising step. If they accepted an é without it, they could silently show you a different wallet from the one Sparrow or a hardware wallet would open with the same words and passphrase. You would find out only when your funds were out of reach. So the tools refuse such passphrases rather than take that risk. Plain letters, digits and ordinary punctuation are fine.<sup class="footnote-reference" id="fr-14-3"><a href="#footnote-14">14</a></sup></p>
+<p>For you, the rule is simple: keep passphrases to plain keyboard characters. The BIP39 words are all plain lower-case letters,<sup class="footnote-reference" id="fr-13-4"><a href="#footnote-13">13</a></sup> and so is any word passphrase written in lower case from an English list.</p>
+<h2 id="passphrases-and-physical-threats"><a class="header" href="#passphrases-and-physical-threats">Passphrases and physical threats</a></h2>
+<p>Most of this guide is about attackers who are far away: guessing seeds, sweeping wallets, scanning the blockchain. There is another kind.</p>
+<p>On 21 January 2025, David Balland, a co-founder of the hardware-wallet maker Ledger, and his partner were kidnapped from their home in Vierzon, in central France. The kidnappers demanded a ransom in cryptocurrency from another co-founder of the company. Police freed Balland the next day, and his partner was found soon after. Part of the ransom had been paid; Fortune reported that nearly all of it "has been traced, frozen, and seized". Ten people were taken into custody.<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup></p>
+<p>It was not an isolated case. Jameson Lopp, a Bitcoin developer, keeps a public list of known physical attacks on people who hold cryptocurrency. On 27 November 2026 it had 177 entries dated 2025 and 156 dated 2026 so far, against 89 for 2021. The list warns that it "is not comprehensive; many attacks are not publicly reported."<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<h3 id="the-decoy-idea"><a class="header" href="#the-decoy-idea">The decoy idea</a></h3>
+<p>A passphrase offers one possible defence, and BIP39 names it. Right after saying that every passphrase opens a valid wallet, it adds: "The described method also provides plausible deniability".<sup class="footnote-reference" id="fr-1-5"><a href="#footnote-1">1</a></sup> <strong>Plausible deniability</strong> means being able to give something up while keeping something else hidden, in a way the other side cannot disprove.</p>
+<p>The idea is a <strong>decoy wallet</strong>. You keep a small amount in the wallet with no passphrase, or behind a second, simple passphrase, and the real savings behind your real passphrase. Under threat, you hand over the decoy. Since every passphrase opens some wallet, nobody can prove another one exists.</p>
+<p>It has real limits, and you should weigh them honestly:</p>
+<ul>
+<li><strong>Attackers can know about passphrases.</strong> Anyone who targets crypto holders may know this trick as well as you do, and may not believe that the decoy is everything.</li>
+<li><strong>Wallet makers don't present it that way.</strong> Trezor's current guide to passphrases describes "passphrase wallets" that are "separate from your standard wallet", and does not mention decoys at all.<sup class="footnote-reference" id="fr-5-6"><a href="#footnote-5">5</a></sup></li>
+<li><strong>Your safety comes first.</strong> No decoy is worth an injury. A decoy only changes what an attacker sees; it does not make you safe.</li>
+</ul>
+<p>The stronger defences are the plain ones: don't let people know what you hold, and keep backups where they cannot be reached under pressure. Chapter 22 starts from exactly this question: whom you are protecting against.</p>
+<h2 id="test-it-before-you-fund-it"><a class="header" href="#test-it-before-you-fund-it">Test it before you fund it</a></h2>
+<p>Everything in this chapter comes down to one check. A passphrase is only useful if you, and only you, can type it in again exactly, every time. So before a passphrase wallet holds anything:</p>
+<div class="note test">
+<p class="note-title">Test it: one passphrase, two tools</p>
+<p>With the <strong>public test phrase and the example passphrase</strong> first, to practise:</p>
+<ol>
+<li>In the Bitcoin tool, section 2, enter the words and the passphrase, copying the passphrase from the page in front of you. Note the fingerprint: <code>9e487e76</code>.</li>
+<li><em>Test only: Remember to keep real seeds offline.</em> In your wallet (here Sparrow), enter the same words and passphrase again, typed again from the paper, not copied and pasted. In Sparrow, the passphrase box is on the screen where you enter the words. The fingerprint in Sparrow's <strong>Settings</strong> tab must be <code>9e487e76</code>, and receive 0 must be <code>bc1q9jyn979s4wffjahmrea8pj3g9twklzntkacgpw</code>.<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup></li>
+<li>If the two fingerprints differ, stop. One of the two typings differs from the paper. Find out which before going on.</li>
+</ol>
+<p>When you set up a real wallet, do the same with your real words and passphrase, <strong>on your offline computer only</strong>, and write the fingerprint down next to the passphrase. From then on, every time you type the passphrase into a wallet, that fingerprint tells you at a glance whether you are in the right flat. For Ethereum, write down the first address instead.</p>
+</div>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-25-author/i-sparrow-settings-test-b-9e487e76.png" alt="Figure 9.7. Sparrow, a wallet made from the public test phrase with the guide's example passphrase: Master fingerprint 9e487e76, Derivation m/84'/0'/0', and the" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.7.</strong> <em>Sparrow, a wallet made from the public test phrase with the guide's example passphrase: Master fingerprint <code>9e487e76</code>, Derivation <code>m/84'/0'/0'</code>, and the account xpub <code>xpub6C4voXHM…oT4U7Hj</code>, the same as the Bitcoin tool. The open window confirms "Passphrase entered".</em></p>
+</figcaption>
+</figure>
+<p>Specter DIY, typed the same way, shows <code>[9e487e76/84h/0h/0h]</code> before the same xpub.<sup class="footnote-reference" id="fr-17-2"><a href="#footnote-17">17</a></sup> Three independent programs, one fingerprint. That agreement is the evidence you want (chapter 1).</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-12-02-author/specter-master-public-key-9e487e76.png" alt="Figure 9.8. Specter DIY (browser version), public test phrase with the guide's example passphrase: Your master public key, [9e487e76/84h/0h/0h]xpub6C4voXHM…oT4U" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 9.8.</strong> <em>Specter DIY (browser version), public test phrase with the guide's example passphrase: Your master public key, <code>[9e487e76/84h/0h/0h]xpub6C4voXHM…oT4U7Hj</code>. The fingerprint is the same as in the Bitcoin tool and Sparrow, and so is the xpub.</em></p>
+</figcaption>
+</figure>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>A <strong>passphrase</strong> is optional text you choose and add to your recovery words. It does not change the words. It goes into the <strong>salt</strong> of the stretching step, as "mnemonic" + passphrase, so it changes the <strong>seed</strong> and everything below it: root key, fingerprint, xpub and every address.</li>
+<li>Each different passphrase opens a separate wallet, a <strong>passphrase wallet</strong>. With the public test phrase: no passphrase gives <code>73c5da0a</code>; the guide's example passphrase gives <code>9e487e76</code>; one letter changed gives <code>c4891b0d</code>.</li>
+<li><strong>A typo is not an error.</strong> Every passphrase opens a valid, usually empty, wallet. Capitals and spaces count. The <strong>fingerprint</strong> (Bitcoin) or the <strong>first address</strong> (Ethereum) is the only check.</li>
+<li><strong>The wallet with no passphrase is a wallet too</strong>, and anyone with your words can open it.</li>
+<li><strong>Write the passphrase down before you type it anywhere.</strong> With a passphrase, the words alone are not a backup. A lost passphrase cannot be recovered by anyone.</li>
+<li>A passphrase you invent is a person-made secret and can be guessed, and AI helps the guessers. The 2,048 rounds add only about 11 bits. Let <strong>dice</strong> choose: six words from the <strong>EFF list</strong> give about 77 bits; seven BIP39 words give 77.</li>
+<li>The tools accept only plain <strong>ASCII</strong> passphrases, because they don't do BIP39's NFKD step and refuse rather than risk opening the wrong wallet.</li>
+<li>BIP39 notes <strong>plausible deniability</strong>: a <strong>decoy wallet</strong> is possible, but attackers may know the trick, and your safety comes first.</li>
+<li>Test every passphrase in <strong>two tools</strong>, and compare the fingerprint, before any money goes in.</li>
+</ul>
+<p>In the tools, this chapter leads to the <strong>BIP39 passphrase</strong> box in the Bitcoin tool's section 2 (chapter 14) and in the Ethereum tool's section 2 (chapter 16). Chapter 15 shows a passphrase wallet in Sparrow, and chapter 18 on a hardware wallet. Next, chapter 10 goes back down the tree, to where Bitcoin and Ethereum part ways.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>BIP39, "Mnemonic code for generating deterministic keys" (see chapter 7, note 1), section "From mnemonic to seed": "A user may decide to protect their mnemonic with a passphrase. If a passphrase is not present, an empty string "" is used instead."; "To create a binary seed from the mnemonic, we use the PBKDF2 function with a mnemonic sentence (in UTF-8 NFKD) used as the password and the string "mnemonic" + passphrase (again in UTF-8 NFKD) used as the salt. The iteration count is set to 2048 and HMAC-SHA512 is used as the pseudo-random function."; "The described method also provides plausible deniability, because every passphrase generates a valid seed (and thus a deterministic wallet) but only the correct one will make the desired wallet available." <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki</a> . <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a> <a href="#fr-1-3">↩3</a> <a href="#fr-1-4">↩4</a> <a href="#fr-1-5">↩5</a></p>
+</li>
+<li id="footnote-2">
+<p><code>offline_seed_tool_btc.html</code>, section 2: introduction, lines 362–367; passphrase label, line 383; note under it, line 385; fingerprint note, line 405. <code>offline_seed_tool_eth.html</code>: the same label and note, lines 390–392; introduction, lines 371–374. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a></p>
+</li>
+<li id="footnote-3">
+<p>Values as the tools show them, without and with the guide's example passphrase: fingerprint <code>73c5da0a</code> (Figure 9.2) and <code>9e487e76</code> (Figure 9.3); Ethereum first address <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code> (Figure 9.4). <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a> <a href="#fr-3-3">↩3</a></p>
+</li>
+<li id="footnote-4">
+<p>Figure 9.5: passphrase <code>aPracticalGuidetoRandomnessSeedsandWallets</code>, MASTER FINGERPRINT <code>c4891b0d</code>. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>Trezor, "What is a passphrase?", Trezor Knowledge Base, <a href="https://trezor.io/guides/backups-recovery/advanced-wallets/what-is-a-passphrase">https://trezor.io/guides/backups-recovery/advanced-wallets/what-is-a-passphrase</a> (the older address <a href="https://trezor.io/learn/a/passphrases-and-hidden-wallets">https://trezor.io/learn/a/passphrases-and-hidden-wallets</a> leads to the same article). Quoted or paraphrased in this chapter: "Passphrase wallets are separate from your standard wallet"; "Passphrases cannot be changed, removed, or recovered."; "If you lose your passphrase, you lose access to your passphrase wallet and its funds."; "Always write down your passphrase, store it securely, and test your access regularly." (in a warning box); "The passphrase is case-sensitive."; "Trezor Safe 7, Safe 5, Safe 3 and Model T accept up to 128 ASCII characters. Trezor Model One accepts up to 50."; "If it's a new or mistyped passphrase, a different wallet will open—most likely empty. This doesn't mean your funds are lost."; "Your Trezor device doesn't store your passphrase.". The article does not mention decoys or plausible deniability. The page shows no date. <a href="#fr-5-1">↩</a> <a href="#fr-5-2">↩2</a> <a href="#fr-5-3">↩3</a> <a href="#fr-5-4">↩4</a> <a href="#fr-5-5">↩5</a> <a href="#fr-5-6">↩6</a></p>
+</li>
+<li id="footnote-6">
+<p><code>offline_seed_tool_btc.html</code> (note 2), lines 1868–1869: the recovery phrase is trimmed and its runs of spaces reduced to one (<code>mnemonic.replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ')</code>); the passphrase is passed on unchanged (<code>asciiToBytes(passphrase)</code>). <code>offline_seed_tool_eth.html</code> (note 2), lines 1538–1539: the same. <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Sparrow, Addresses tab, for the public test phrase without and with the guide's example passphrase (Figure 15.4). Without the passphrase, every address carries the mark Sparrow uses for an address with transactions; with it, none does. The marks were seen on 25 November 2026 and may change. Receive 0: <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code> (no passphrase) and <code>bc1q9jyn979s4wffjahmrea8pj3g9twklzntkacgpw</code> (with the passphrase). <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>Specter DIY source code, <code>src/gui/async_gui.py</code>, the passphrase prompt ("Enter your passphrase:" and its note), as of 28 November 2026; the screen is shown in Figure 9.6. <a href="https://github.com/cryptoadvance/specter-diy">https://github.com/cryptoadvance/specter-diy</a> <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p>Brain wallets: chapter 4, with Vasek, Bonneau, Castellucci, Keith and Moore, "The Bitcoin Brain Drain", Financial Cryptography and Data Security 2016, <a href="https://doi.org/10.1007/978-3-662-54970-4_36">https://doi.org/10.1007/978-3-662-54970-4_36</a> . PassGPT: Javier Rando, Fernando Perez-Cruz and Briland Hitaj, "PassGPT: Password Modeling and (Guided) Generation with Large Language Models", ETH Zürich, arXiv:2306.01545, June 2023, <a href="https://arxiv.org/abs/2306.01545">https://arxiv.org/abs/2306.01545</a> (chapter 4, note 12). Language models as poor random sources: Zhao, Du and Wang, arXiv:2601.05414 (chapter 4, note 13). <a href="#fr-9-1">↩</a> <a href="#fr-9-2">↩2</a></p>
+</li>
+<li id="footnote-10">
+<p>The 2,048 rounds: BIP39 (note 1). <a href="#fr-10-1">↩</a> <a href="#fr-10-2">↩2</a></p>
+</li>
+<li id="footnote-11">
+<p>Electronic Frontier Foundation, "EFF Dice-Generated Passphrases", <a href="https://www.eff.org/dice">https://www.eff.org/dice</a> (published 12 May 2016, modified 20 January 2023): "For most applications, we suggest making a six-word passphrase."; "Step 1: Roll five dice all at once."; Step 2 reads the dice "left to right". The long word list: <a href="https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt">https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt</a> , whose first line is "11111 abacus". <a href="#fr-11-1">↩</a> <a href="#fr-11-2">↩2</a> <a href="#fr-11-3">↩3</a> <a href="#fr-11-4">↩4</a></p>
+</li>
+<li id="footnote-12">
+<p>The EFF page (note 11): "This passphrase is one of 221073919720733357899776 (or about 2⁷⁷) alternatives that could have been chosen by this method." <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p>BIP39 (note 1), section "Generating the mnemonic": the bits "are split into groups of 11 bits, each encoding a number from 0-2047, serving as an index into a wordlist." The English list: <a href="https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt">https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt</a>. <a href="#fr-13-1">↩</a> <a href="#fr-13-2">↩2</a> <a href="#fr-13-3">↩3</a> <a href="#fr-13-4">↩4</a></p>
+</li>
+<li id="footnote-14">
+<p><code>offline_seed_tool_btc.html</code> (note 2): the message for a non-ASCII passphrase (line 1873); the note "Why ASCII-only passphrases" at the bottom of the page (lines 436–440); the check accepts character codes 32 to 126 only (lines 924–934), which is 95 characters. <code>offline_seed_tool_eth.html</code> (note 2): the same message (line 1543) and a shorter note (lines 464–467). <a href="#fr-14-1">↩</a> <a href="#fr-14-2">↩2</a> <a href="#fr-14-3">↩3</a></p>
+</li>
+<li id="footnote-15">
+<p>Reuters (Elizabeth Howcroft), "Co-founder of French crypto firm Ledger freed after kidnapping, Paris prosecutors say", 23 January 2025: kidnapped "early on Tuesday morning" at his home in central France; a "large ransom in cryptocurrency" demanded; "freed on Wednesday". Sifted, 24 January 2025, <a href="https://sifted.eu/articles/david-balland-released-ledger-news">https://sifted.eu/articles/david-balland-released-ledger-news</a> : Balland and his partner were "kidnapped at their home on Tuesday morning in Vierzon"; the kidnappers contacted "another cofounder of the company"; "Ten people were placed in police custody". Fortune (Ryan Hogg), 24 January 2025, <a href="https://fortune.com/europe/2025/01/24/french-military-police-rescue-co-founder-13bn-crypto-startup-ledger-bungled-paris-kidnapping-goes-wrong/">https://fortune.com/europe/2025/01/24/french-military-police-rescue-co-founder-13bn-crypto-startup-ledger-bungled-paris-kidnapping-goes-wrong/</a> : part of the ransom was paid, and the crypto used "has been traced, frozen, and seized"; his wife was found later. Sources describe the injury differently and it is left out here. <a href="#fr-15-1">↩</a></p>
+</li>
+<li id="footnote-16">
+<p>Jameson Lopp, "Known Physical Bitcoin Attacks", <a href="https://github.com/jlopp/physical-bitcoin-attacks">https://github.com/jlopp/physical-bitcoin-attacks</a> , README: "this list is not comprehensive; many attacks are not publicly reported." Entries in the list's table, by the year in the date column: 2021: 89; 2022: 90; 2023: 77; 2024: 109; 2025: 177; 2026: 156 (counted on 27 November; the latest entry is dated 18 November). Rows are entries, not victims. The Balland row is dated "January 21 2025". <a href="#fr-16-1">↩</a></p>
+</li>
+<li id="footnote-17">
+<p>Sparrow Wallet, "Quick Start Guide", on the wallet's <strong>Settings</strong> screen, its master fingerprint ("This identifies the master private key of the keystore"), derivation path and xpub. <a href="https://sparrowwallet.com/docs/quick-start.html">https://sparrowwallet.com/docs/quick-start.html</a> . The values for the guide's example passphrase are shown in Figures 9.7, 9.8 and 15.4. Specter DIY writes the fingerprint and path in brackets before its master public key (Figure 9.8). <a href="#fr-17-1">↩</a> <a href="#fr-17-2">↩2</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch08-one-seed-many-keys.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch10-utxos-vs-accounts.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch08-one-seed-many-keys.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch10-utxos-vs-accounts.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

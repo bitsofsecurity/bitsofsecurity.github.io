@@ -1,0 +1,340 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 18. Ethereum on a hardware wallet - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-18-ethereum-on-a-hardware-wallet"><a class="header" href="#chapter-18-ethereum-on-a-hardware-wallet">Chapter 18. Ethereum on a hardware wallet</a></h1>
+<h2 id="your-key-their-lock"><a class="header" href="#your-key-their-lock">Your key, their lock</a></h2>
+<p>A locksmith can fit a new lock and hand you keys they cut. Or they can fit a lock to a key you already have, one you made yourself and have tested. This chapter does the second. Your words came from your own dice (chapter 5). The hardware wallet only has to accept them.</p>
+<p>Chapter 15 showed what a Bitcoin hardware signer is for: the keys stay inside it, it shows you what a payment really does, and it signs. The same holds for an Ethereum hardware signer. This guide's example is the Trezor Safe 5 with Trezor's app, Trezor Suite.</p>
+<h2 id="recover-dont-create"><a class="header" href="#recover-dont-create">Recover, don't create</a></h2>
+<p>A new Trezor offers to create a wallet. Don't. That would give you a seed from the device's own randomness, the thing chapters 2 and 4 taught you not to rely on, and by default a 20-word SLIP39 backup. Trezor's guide to its backups says Suite lets you choose another format when you create a wallet, but the randomness would still be the device's.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></p>
+<p>Choose recovery instead. The device asks how many words your backup has. The default is 20, so change it to 12 or 24.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> Suite never asks you to type the words on the computer.</p>
+<h2 id="find-account-1"><a class="header" href="#find-account-1">Find account #1</a></h2>
+<p>In Suite, open <strong>Settings</strong>, then the <strong>Networks</strong> tab, and turn Ethereum on.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup> Suite counts Ethereum accounts on the standard path, so its account #1, #2 and #3 are #1, #2 and #3 in the tool's standard list (chapter 16).<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<p>Compare them, character by character, with the first two or three addresses you wrote down from section 2 of the tool on the offline computer. If #1 matches, the words on the Trezor are the words on your paper. If it differs, a word differs. Wipe the device and recover again; never fund a wallet whose first address you can't match.</p>
+<h2 id="the-passphrase-goes-on-the-trezor"><a class="header" href="#the-passphrase-goes-on-the-trezor">The passphrase goes on the Trezor</a></h2>
+<p>If you use a passphrase, turn it on in the Trezor's software companion app, Suite: <strong>Settings</strong>, then <strong>Device</strong>, then <strong>Use Passphrase wallets</strong>. Suite then asks for the passphrase each time. Trezor's guide "Using a passphrase wallet in Trezor Suite" says you can type it in Suite or on the device, but advises: "Type your passphrase on your Trezor whenever you can."<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<p>Trezor's option to type the passphrase into its wallet app, Suite, on an online computer, is a good example of what not to do. It is advisable always to type the passphrase on the hardware wallet itself rather than on the online computer.</p>
+<p>Then compare again: the passphrase wallet's account #1 must match the first address section 2 gives with the same passphrase. If it doesn't, you typed a different passphrase and are looking at a valid, empty wallet.</p>
+<h2 id="check-it-on-the-trezors-screen"><a class="header" href="#check-it-on-the-trezors-screen">Check it on the Trezor's screen</a></h2>
+<p>Suite's address is only a first check, for the same reason Sparrow's was in chapter 15: malware on the computer can change what Suite shows. Trezor's guide "Receive crypto in Trezor Suite" tells you to select <strong>Verify</strong> "to show the full address on your Trezor screen", and gives the reason plainly: "What you can't fully trust is your computer or phone."<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<p>So every time you receive, press <strong>Verify</strong> and compare the device's screen with your paper notes from the tool, not with Suite. The Trezor works the address out from its own keys, so a computer cannot forge it.</p>
+<h2 id="what-the-trezor-shows-when-you-send"><a class="header" href="#what-the-trezor-shows-when-you-send">What the Trezor shows when you send</a></h2>
+<p>For a plain payment of ether to an address, a Safe 5 shows you the recipient's address, the amount and a <strong>Maximum fee</strong>: the most the payment can cost you in network fees.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> Read all three on the device, as chapter 15 described, and send a small test payment first.</p>
+<p>Ethereum adds one thing Bitcoin doesn't have: payments that talk to a program on the network, a <strong>smart contract</strong>. A swap, a token approval or a deposit is a message to a contract, and its details sit in a block of data. Unless the device can decode it, a Trezor shows that block as raw data, numbers and letters no person can read, and you approve it on trust.<sup class="footnote-reference" id="fr-7-2"><a href="#footnote-7">7</a></sup></p>
+<p>That is changing. Trezor calls it <strong>clear signing</strong>: for supported contracts, the device decodes the data itself and shows the action, the tokens and the addresses in plain words. Trezor's guide "Clear Signing on Trezor" says it needs firmware 2.12.4 or later on the Model T, Safe 3, Safe 5 and Safe 7, and that it is built on ERC-7730, an open standard for describing how a contract's transactions should be shown to a person. A contract without such a description still falls back to blind signing.<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></p>
+<blockquote>
+<p><strong>Bybit, February 2025</strong></p>
+<p>On 21 February 2025, about $1.5 billion in virtual assets was taken from Bybit, a crypto exchange. The FBI's public alert said North Korea was responsible and named the activity "TraderTraitor".<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></p>
+<p>Bybit's staff approved the transfer on Ledger hardware wallets, through Safe{Wallet}'s website. CertiK, a blockchain security firm, published a technical analysis, cited here because it explains what the signers saw: the website showed an ordinary token transfer. "The data on the Safe UI appeared correct, but when sent to the Ledger for signing, it was altered." The real transaction replaced the wallet's contract with the attacker's, and the funds went out. CertiK reports that Bybit's chief executive said he "didn't verify the transaction data on the Ledger hardware wallet UI before signing."<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup></p>
+<p>The investigators Sygnia, as reported by The Block, traced the change to malicious JavaScript placed on Safe's cloud storage. Safe said the attack came through a "compromised Safe{Wallet} developer machine".<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup></p>
+<p>This example shows how important it is to understand what one is signing. The computer's screen can lie, and the device's screen is the one the computer can't change.</p>
+</blockquote>
+<div class="note test">
+<p class="note-title">Test it: paper to Trezor and back</p>
+<p>First a practice run with the public test phrase, <code>abandon</code> eleven times and then <code>about</code>. It must never hold funds.</p>
+<ol>
+<li>Recover it onto the Trezor as 12 words. In Suite, Ethereum account #1 must be <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>, and account #2 <code>0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0</code>.</li>
+<li>Turn on passphrase wallets and type the example passphrase <code>APracticalGuidetoRandomnessSeedsandWallets</code> on the device. Account #1 is now <code>0x02D584B1B716DE64Fa0D557e3248055F79d51f0b</code>, as in chapter 16.<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup></li>
+<li>Wipe the device.</li>
+</ol>
+<p>Then your real wallet:</p>
+<ol>
+<li>Recover from your paper, add your passphrase on the device if you use one, and match the first two or three accounts against your notes from section 2.</li>
+<li>Press <strong>Verify</strong> and check account #1 on the Trezor's screen.</li>
+<li>Send a small amount to it.</li>
+<li>Wipe the device, recover it again from your paper, and confirm that the same address and the same balance come back.</li>
+</ol>
+<p>Only then fund the wallet.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li><strong>Recover, don't create</strong>: load your own dice-made words onto the Trezor, by hand, on its touchscreen.</li>
+<li>Suite's Ethereum account #1, #2 and #3 are <strong>#1, #2 and #3 on the standard path</strong>; compare them with your notes from the tool.</li>
+<li><strong>Type the passphrase on the device</strong>, never in Suite, and compare again.</li>
+<li>Press <strong>Verify</strong> and trust the <strong>device's screen</strong>, not Suite's.</li>
+<li>For a send, read the <strong>recipient, amount and maximum fee</strong> on the device. Contract interactions shown as raw data are <strong>blind signing</strong>: Bybit lost $1.5 billion that way.</li>
+<li>Before funding: a small payment, a <strong>wipe</strong>, and a <strong>recovery from paper</strong>.</li>
+</ul>
+<p>Next, chapter 19 turns to multisignature wallets, where several keys, each kept on its own device, must agree before any funds can move.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Trezor, "Understanding Trezor wallet backups: 12, 20 or 24 words", <a href="https://trezor.io/learn/security-privacy/personal-security-standards/understanding-trezor-wallet-backups-12-20-or-24-words">https://trezor.io/learn/security-privacy/personal-security-standards/understanding-trezor-wallet-backups-12-20-or-24-words</a> (no date on the page): "When creating a new wallet in Trezor Suite, you can choose a different backup format than the default for your device." For the default itself, see chapter 7, note 20. <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>Trezor, "Recover wallet on Trezor Safe 5", <a href="https://trezor.io/guides/backups-recovery/general-standards/recover-wallet-on-trezor-safe-5">https://trezor.io/guides/backups-recovery/general-standards/recover-wallet-on-trezor-safe-5</a> (no date on the page): recovery is started in Suite and confirmed on the device; you choose the number of words, 20 by default, and enter each word on the device's touchscreen. <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Trezor, "Trezor Suite Settings - Desktop and Mobile", <a href="https://trezor.io/guides/trezor-suite/trezor-suite-settings">https://trezor.io/guides/trezor-suite/trezor-suite-settings</a>: <strong>Settings</strong>, <strong>Networks</strong> tab, "Click on any network to enable or disable it." <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>Chapter 16, note 4: Trezor Suite's source code gives Ethereum the path <code>m/44'/60'/0'/0/i</code>. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>Trezor, "Using a passphrase wallet in Trezor Suite", <a href="https://trezor.io/guides/trezor-suite/using-a-passphrase-wallet-in-trezor-suite">https://trezor.io/guides/trezor-suite/using-a-passphrase-wallet-in-trezor-suite</a>: on desktop, <strong>Settings</strong> → <strong>Device</strong>, under Passphrase turn on "Use Passphrase wallets"; the passphrase can be typed in Suite or on the device; "Type your passphrase on your Trezor whenever you can." The Model One cannot take a passphrase on the device; this chapter is about the Safe 5. <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>Trezor, "Receive crypto in Trezor Suite", <a href="https://trezor.io/guides/sending-receiving-staking-funds/sending-receiving/receive-crypto-in-trezor-suite">https://trezor.io/guides/sending-receiving-staking-funds/sending-receiving/receive-crypto-in-trezor-suite</a>: "Select Verify to show the full address on your Trezor screen, then compare it with the address you pasted."; "What you can't fully trust is your computer or phone." <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Trezor firmware source code, <a href="https://github.com/trezor/trezor-firmware">https://github.com/trezor/trezor-firmware</a> , commit 332283e (27 November 2026). <code>core/src/apps/ethereum/sign_tx.py</code>: <code>confirm_tx_data</code>, line 134; clear signing tried first, line 178; otherwise the contract data is shown and confirmed chunk by chunk (<code>_confirm_data_chunks</code>, lines 225 and 306–322), then the destination, amount and maximum fee (<code>require_confirm_tx</code>, lines 232–242). <code>core/src/apps/ethereum/layout.py</code>, <code>require_confirm_tx</code>, lines 114–157. Screen labels in <code>core/translations/en.json</code>: "Recipient" (line 3057), "Maximum fee" (line 2206), "Data" (lines 709–714). On-screen wording may change with firmware. <a href="#fr-7-1">↩</a> <a href="#fr-7-2">↩2</a></p>
+</li>
+<li id="footnote-8">
+<p>Trezor, "Clear Signing on Trezor", <a href="https://trezor.io/guides/sending-receiving-staking-funds/interacting-with-smart-contracts/clear-signing-on-trezor">https://trezor.io/guides/sending-receiving-staking-funds/interacting-with-smart-contracts/clear-signing-on-trezor</a> (no date on the page): Trezor Model T, Safe 3, Safe 5 and Safe 7, "Universal firmware version 2.12.4 and later"; ERC-7730, "an open Ethereum standard for describing how a smart contract's transactions should be presented to a human"; contracts without a descriptor fall back to "standard blind signing". Launch: Trezor blog, "Clear Signing comes to Trezor (our flagship security feature of 2026)", 7 September 2026, <a href="https://trezor.io/blog/news/clear-signing-comes-to-trezor-our-flagship-security-feature-of-2026">https://trezor.io/blog/news/clear-signing-comes-to-trezor-our-flagship-security-feature-of-2026</a> . <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p>FBI, Internet Crime Complaint Center, Public Service Announcement I-022625-PSA, "North Korea Responsible for $1.5 Billion Bybit Hack", 26 February 2025, <a href="https://www.ic3.gov/PSA/2025/PSA250226">https://www.ic3.gov/PSA/2025/PSA250226</a>: North Korea "was responsible for the theft of approximately $1.5 billion USD in virtual assets" from Bybit, on or about 21 February 2025; the FBI refers to the activity as "TraderTraitor". <a href="#fr-9-1">↩</a></p>
+</li>
+<li id="footnote-10">
+<p>CertiK, "Bybit Incident Technical Analysis", 23 February 2025, <a href="https://www.certik.com/blog/bybit-incident-technical-analysis">https://www.certik.com/blog/bybit-incident-technical-analysis</a> (the incident at "Feb-21-2025 at 02:16:11 PM UTC"): "The data on the Safe UI appeared correct, but when sent to the Ledger for signing, it was altered."; the signers saw a <code>transfer</code> call; the real transaction used a <code>delegatecall</code> that replaced the Safe's implementation contract with a malicious one; "He mentioned that he didn't verify the transaction data on the Ledger hardware wallet UI before signing" (CertiK's report of the CEO's words, not a direct quote of him). CertiK puts the loss at "approximately $1.46 billion"; the text uses the FBI's figure. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p>Daniel Kuhn, "Lazarus appears to compromise Safe developer machine in lead up to $1.5 billion Bybit hack: report", The Block, 26 February 2025, <a href="https://www.theblock.co/post/343530">https://www.theblock.co/post/343530</a>: Sygnia's interim findings, "the attack originated from Safe(Wallet)'s AWS infrastructure", with malicious JavaScript in Safe's AWS S3 bucket targeting Bybit's signing; Safe's statement on a "compromised Safe{Wallet} developer machine". <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p>Values as the Ethereum tool shows them: the public test phrase, standard #1 and #2 (Figure 10.4), and the guide's example passphrase (Figure 9.4). That Suite's account #N is standard #N rests on Suite's code (chapter 16, note 4), not on a test on a device. <a href="#fr-12-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch17-checking-an-address.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch19-multisig.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch17-checking-an-address.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch19-multisig.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

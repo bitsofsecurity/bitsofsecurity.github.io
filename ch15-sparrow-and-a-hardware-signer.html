@@ -1,0 +1,366 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 15. Sparrow and a hardware signer - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-15-sparrow-and-a-hardware-signer"><a class="header" href="#chapter-15-sparrow-and-a-hardware-signer">Chapter 15. Sparrow and a hardware signer</a></h1>
+<h2 id="read-then-sign"><a class="header" href="#read-then-sign">Read, then sign</a></h2>
+<p>When a contract arrives, someone else may have typed it, printed it and posted it to you. You don't sign because they say it is fine. You sit down, read it yourself, and only then pick up your own pen. The pen never leaves your desk.</p>
+<p>A Bitcoin payment can work the same way. Sparrow, on your everyday computer, prepares it. A <strong>hardware signer</strong>, a small device that holds your keys and never goes online, shows you what it really does and signs it. This chapter puts Sparrow, the signer and the tool together, and walks one small payment all the way round.</p>
+<h2 id="one-wallet-three-places"><a class="header" href="#one-wallet-three-places">One wallet, three places</a></h2>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d11-signing-round-trip.svg" alt="Figure 15.1. One wallet, three places, and the signing round trip. The fingerprint is the same in all three: 73c5da0a for the public test phrase." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 15.1.</strong> <em>One wallet, three places, and the signing round trip. The fingerprint is the same in all three: <code>73c5da0a</code> for the public test phrase.</em></p>
+</figcaption>
+</figure>
+<p>Each place has one job:</p>
+<ul>
+<li><strong>The signer</strong> holds the keys. This guide's example is <strong>Specter DIY</strong> (chapter 1); other signers that work with Sparrow, for example SeedSigner or Jade, do the same job.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> A dedicated offline computer can also be the signer: the PSBT comes to it and it signs there (chapter 11).</li>
+<li><strong>Sparrow</strong> holds only the account's <strong>xpub</strong>: it shows balances and addresses but cannot spend. It is <strong>watch-only</strong> (chapter 8).</li>
+<li><strong>The tool</strong>, on the offline computer, provides an optional third verification that the BIP39 mnemonic words and passphrase on your paper give the fingerprint and addresses the other two show.</li>
+</ul>
+<h2 id="setting-up-sparrow-to-watch"><a class="header" href="#setting-up-sparrow-to-watch">Setting up Sparrow to watch</a></h2>
+<p>Load your words onto the signer (below), and if you use a passphrase, enter it there too. Specter DIY then offers <strong>Your master public key</strong>, as a QR code and as text:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-25-author/b-specter-master-public-key-73c5da0a.png" alt="Figure 15.2. Specter DIY (browser version), public test phrase: Your master public key, [73c5da0a/84h/0h/0h]xpub6CatWdiZ…PC7PW6V. The bracket is the fingerprint" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 15.2.</strong> <em>Specter DIY (browser version), public test phrase: Your master public key, <code>[73c5da0a/84h/0h/0h]xpub6CatWdiZ…PC7PW6V</code>. The bracket is the fingerprint and path, written with <code>h</code>; the xpub is the same as the Bitcoin tool's.</em></p>
+</figcaption>
+</figure>
+<p>In Sparrow, choose <strong>File</strong>, then <strong>New Wallet</strong>, give it a name, and pick <strong>Airgapped Hardware Wallet</strong>. Choose Specter DIY from the list and use <strong>Scan…</strong> to read that QR code with your computer's camera.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> Sparrow sets up a native SegWit wallet, path <code>m/84'/0'/0'</code> (chapter 10).<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<p>Now compare. Sparrow's <strong>Settings</strong> tab shows the <strong>Master fingerprint</strong> and <strong>Derivation</strong>:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-25-author/d-sparrow-settings-test-a-73c5da0a.png" alt="Figure 15.3. Sparrow's Settings tab for the public test phrase: Native Segwit (P2WPKH), Master fingerprint 73c5da0a, Derivation m/84'/0'/0', and the same xpub." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 15.3.</strong> <em>Sparrow's Settings tab for the public test phrase: Native Segwit (P2WPKH), Master fingerprint <code>73c5da0a</code>, Derivation <code>m/84'/0'/0'</code>, and the same xpub.</em></p>
+</figcaption>
+</figure>
+<p>On the offline computer, enter your words and passphrase from your paper into section 2 of the Bitcoin tool. The fingerprint, the path and the xpub must be the same in all three places.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> If the fingerprint differs, the words or the passphrase differ somewhere; stop and find out where before you go on.</p>
+<p>The <strong>Descriptor</strong> field under <strong>Script Policy</strong> shows only a label, <code>wpkh(BIP39)</code> here; the full descriptor sits behind <strong>Show…</strong> and the QR button.<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup> It is one line ending <code>/&lt;0;1&gt;/*</code>, with <code>h</code> for hardened steps: the same line, checksum included, as the Bitcoin tool's <strong>Receive and change descriptor</strong> (chapter 14, Figure 14.4). Even so, compare the parts as well; a matching checksum is a good sign, but the fingerprint, the path, the xpub and the first addresses are what you check.</p>
+<h2 id="one-set-of-words-several-passphrases"><a class="header" href="#one-set-of-words-several-passphrases">One set of words, several passphrases</a></h2>
+<p>Each passphrase opens a separate wallet (chapter 9), so each gets its own Sparrow wallet. Enter the next passphrase on the signer, scan its master public key into a new Sparrow wallet, and check its fingerprint in the tool. With the guide's example passphrase, all three show <code>9e487e76</code>.<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup></p>
+<p>The difference is easiest to see in Sparrow's <strong>Addresses</strong> tab:</p>
+<figure class="screenshot pair">
+<div class="pair-row"><div class="shot"><img src="screenshots/2026-11-25-author/e-sparrow-addresses-test-a-no-passphrase.png" alt="Figure 15.4. Left: the public test phrase with no passphrase. Right: the same words with the guide's example passphrase. Every receive and change address is dif" loading="lazy"></div><div class="shot"><img src="screenshots/2026-11-25-author/j-sparrow-addresses-test-b-passphrase.png" alt="Figure 15.4. Left: the public test phrase with no passphrase. Right: the same words with the guide's example passphrase. Every receive and change address is dif" loading="lazy"></div></div>
+<figcaption>
+<p><strong>Figure 15.4.</strong> <em>Left: the public test phrase with no passphrase. Right: the same words with the guide's example passphrase. Every receive and change address is different: the first receive address is <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code> on the left and <code>bc1q9jyn979s4wffjahmrea8pj3g9twklzntkacgpw</code> on the right. The ▶ marks on the left are Sparrow's sign that an address has had transactions: strangers have sent coins to the public phrase, and whatever lands there is taken. The right-hand wallet has none. Marks as seen on 25 November 2026; they may change.</em></p>
+</figcaption>
+</figure>
+<h2 id="signers-that-forget"><a class="header" href="#signers-that-forget">Signers that forget</a></h2>
+<p>Some signers keep nothing. SeedSigner, another do-it-yourself signer, says in its project description on GitHub that it holds the seed only while it is powered, and "all memory is wiped when power is removed".<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> Specter DIY offers the same as its "agnostic mode", which makes it stateless: in its makers' description on GitHub, it "forgets all secrets when turned off".<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup> It can also store the key, but a device that remembers nothing has nothing to give away if it is lost or stolen.</p>
+<p>The price is that you load the seed each time you sign. Typing 12 or 24 words on a small screen is slow and easy to get wrong, so newer signers have a camera and scan a <strong>SeedQR</strong> instead, the format SeedSigner introduced in late 2021.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> Specter DIY reads both forms, Standard and Compact; it shows the phrase it read and asks you to confirm before using it.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> Jade Plus and Krux read both forms too.<sup class="footnote-reference" id="fr-6-2"><a href="#footnote-6">6</a></sup> For convenience, all three tools can also show your phrase as a SeedQR code.</p>
+<h2 id="signing-offline"><a class="header" href="#signing-offline">Signing offline</a></h2>
+<p>A <strong>signature</strong> is the proof, made with your private key, that you approve a payment. As a watch-only wallet, Sparrow cannot sign transactions, because it holds no private key. Instead it hands over a <strong>PSBT</strong>, a partially signed Bitcoin transaction. PSBTs were originally defined in BIP174.<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></p>
+<p>The round trip, with Sparrow's button names:<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup><sup>,</sup><sup class="footnote-reference" id="fr-3-3"><a href="#footnote-3">3</a></sup></p>
+<ol>
+<li>In the <strong>Send</strong> tab, enter the address and amount, press <strong>Create Transaction</strong>, then <strong>Finalize Transaction for Signing</strong>.</li>
+<li>Press <strong>Show QR</strong> for an animated QR code, or <strong>Save PSBT</strong> to write it to the SD card.</li>
+<li>Scan it with the signer, or insert the card. Read what it shows (box below), and sign.</li>
+<li>Bring it back with <strong>Scan QR</strong> or <strong>Load PSBT</strong>.</li>
+<li>Press <strong>Broadcast Transaction</strong> to send it out.</li>
+</ol>
+<p>What crosses carries no key in either direction: an unsigned payment out, a signed one back.</p>
+<blockquote>
+<p><strong>Against blind signing</strong></p>
+<p>Sparrow runs on the online computer, so what it shows is only a first check. Sparrow's own guide to QR signing says: "It's important to verify these details are correct on the device screen, not just in Sparrow."<sup class="footnote-reference" id="fr-2-3"><a href="#footnote-2">2</a></sup></p>
+<p>Specter DIY shows each payment as the amount "BTC to" the address, then the fee in satoshis and as a percentage.<sup class="footnote-reference" id="fr-7-2"><a href="#footnote-7">7</a></sup> Read the address character by character. If anything on the device differs from what you meant, don't sign.</p>
+</blockquote>
+<h2 id="the-computer-in-the-middle"><a class="header" href="#the-computer-in-the-middle">The computer in the middle</a></h2>
+<p>If the online computer carries malware, Sparrow may show you a false address or balance. The most rigorous protection against signature-related attacks is a new install, or a live USB system that starts clean every time, from a checked download. But the bigger protection is already in place: an infected computer cannot sign, and anything it fakes shows up on the signer's screen, as long as you read it there.</p>
+<div class="note test">
+<p class="note-title">Test it: one small payment, all the way round</p>
+<p>Before you fund the wallet, with an amount you can afford to lose:</p>
+<ol>
+<li>In Sparrow's <strong>Receive</strong> tab, take the next receive address. Show the same address on the signer (Specter DIY lists them as <strong>Receiving address #0</strong>, #1 and so on) and compare every character.<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup> It is also in the tool's list (chapter 14).</li>
+<li>Send a small amount to it and wait until Sparrow shows it confirmed.</li>
+<li>Send part of it to the next receive address of the same wallet, using the round trip above. On the signer, check the address, the amount and the fee. Then sign and broadcast.</li>
+<li>Only when the coins arrive back as expected, fund the wallet.</li>
+</ol>
+</div>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-25-author/c-specter-receive-0-no-passphrase.png" alt="Figure 15.5. Specter DIY (browser version), public test phrase: wallet Default, Native Segwit, single key, Receiving address #0, bc1qcr8te4kr609gcawutmrza0j4xv8" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 15.5.</strong> <em>Specter DIY (browser version), public test phrase: wallet Default, Native Segwit, single key, Receiving address #0, <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>, the same as Sparrow and the Bitcoin tool. Never send anything to it.</em></p>
+</figcaption>
+</figure>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>The <strong>signer</strong> holds the keys, <strong>Sparrow</strong> watches with the xpub, the <strong>tool</strong> checks offline. The <strong>fingerprint</strong> must match in all three.</li>
+<li>Set up Sparrow from the signer's master public key, never from your words; <strong>one Sparrow wallet per passphrase</strong>.</li>
+<li>A signer that <strong>forgets</strong> is loaded each time, ideally by <strong>SeedQR</strong>; that QR is your words.</li>
+<li>A <strong>PSBT</strong> carries the payment out and the signature back. Read the address, amount and fee <strong>on the signer's screen</strong>.</li>
+<li>Send a <strong>small test payment</strong> all the way round before funding.</li>
+</ul>
+<p>Next, Part VI turns to the Ethereum tool, starting with chapter 16. Backups and the full test routine follow in chapters 20 and 21.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Specter DIY, README, <a href="https://github.com/cryptoadvance/specter-diy">https://github.com/cryptoadvance/specter-diy</a> (commit bec1ab1 of 7 October 2026): "For secret storage we support agnostic mode (wallet forgets all secrets when turned off), reckless mode (stores secrets in flash of the application microcontroller)…"; QR codes are its default way to talk to the computer, so it need never be connected to it. That Sparrow works with SeedSigner, Jade and Specter DIY by QR: Sparrow's documentation (note 2). <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p>Sparrow Wallet documentation. Page on airgapped wallets using QR codes, <a href="https://sparrowwallet.com/docs/airgapped-wallet-qr.html">https://sparrowwallet.com/docs/airgapped-wallet-qr.html</a> (names Blockstream Jade, SeedSigner and Specter DIY among its devices) : the wallet is imported with <strong>Airgapped Hardware Wallet</strong> and <strong>Scan…</strong>; <strong>Show QR</strong>, <strong>Scan QR</strong>, <strong>Broadcast Transaction</strong>; "It's important to verify these details are correct on the device screen, not just in Sparrow." Page on airgapped wallets using an SD card, <a href="https://sparrowwallet.com/docs/airgapped-wallet-sdcard.html">https://sparrowwallet.com/docs/airgapped-wallet-sdcard.html</a> : <strong>File &gt; New Wallet</strong>, <strong>Save PSBT</strong>, <strong>Load PSBT</strong>. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a> <a href="#fr-2-3">↩3</a></p>
+</li>
+<li id="footnote-3">
+<p>Sparrow source code, <a href="https://github.com/sparrowwallet/sparrow">https://github.com/sparrowwallet/sparrow</a> , master branch: the wallet tabs <strong>Transactions</strong>, <strong>Send</strong>, <strong>Receive</strong>, <strong>Addresses</strong>, <strong>UTXOs</strong>, <strong>Settings</strong> (<code>wallet/wallet.fxml</code>); <strong>Create Transaction</strong> (<code>wallet/send.fxml</code>); <strong>Finalize Transaction for Signing</strong>, <strong>Show QR</strong>, <strong>Scan QR</strong>, <strong>Broadcast Transaction</strong> (<code>transaction/headers.fxml</code>); the <strong>Descriptor</strong> field with its QR button ("Show as QR code"), <strong>Edit...</strong> and <strong>Show...</strong> (<code>wallet/settings.fxml</code>). Default native SegWit path <code>m/84'/0'/0'</code>, one combined descriptor with <code>/&lt;0;1&gt;/*</code> and <code>h</code>: see chapter 10, note 13, and chapter 14, notes 2 and 5. <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a> <a href="#fr-3-3">↩3</a></p>
+</li>
+<li id="footnote-4">
+<p>Specter DIY and Sparrow with the public test phrase: Figures 15.2 and 15.3; with the example passphrase, <code>9e487e76</code>: Figure 9.7 and chapter 9, note 17. The Bitcoin tool gives the same values (Figure 8.1). Where the tool shows them: <code>offline_seed_tool_btc.html</code>, section 2, fingerprint box, lines 402–406; path, xpub and descriptors, lines 408–414; address lists, lines 421–424. <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a></p>
+</li>
+<li id="footnote-5">
+<p>SeedSigner, README, <a href="https://github.com/SeedSigner/seedsigner">https://github.com/SeedSigner/seedsigner</a>, feature list: "Temporarily stores seeds in memory while the device is powered; all memory is wiped when power is removed". <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>SeedQR's origin: SeedSigner's README offered "manually create a SeedQR" in release 0.4.5 (November 2021); scanning a SeedQR came in 0.5.0 (March 2022) (SeedSigner's GitHub releases, <a href="https://github.com/SeedSigner/seedsigner/releases">https://github.com/SeedSigner/seedsigner/releases</a> ). Jade Plus: Blockstream Help Center, updated 6 August 2026, scans Standard and Compact SeedQR. Krux: Krux documentation, decodes both. For the format itself, see chapter 7, note 14. <a href="#fr-6-1">↩</a> <a href="#fr-6-2">↩2</a></p>
+</li>
+<li id="footnote-7">
+<p>Specter DIY source code, commit bec1ab1 (7 October 2026): <code>src/specter.py</code>, lines 650–676, reads a scanned phrase as Standard SeedQR (digits), Compact SeedQR (binary) or plain words and asks for confirmation ("Data looks like a %s mnemonic. Do you want to use it?"); <code>src/gui/screens/transaction.py</code>, lines 85–92 and 256–261: each output as "[amount] BTC to" and the address, and "Fee: N satoshi (x.xx%)". Chapter 10 covers change. <a href="#fr-7-1">↩</a> <a href="#fr-7-2">↩2</a></p>
+</li>
+<li id="footnote-8">
+<p>BIP174, "Partially Signed Bitcoin Transaction Format", <a href="https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki</a> , Abstract. <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p>Specter DIY, wallet "Default", "Native Segwit, single key", "Receiving address #0" (Figure 15.5): <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>, which is receive 0 in BIP84's test values (chapter 6, note 16) and in Sparrow (Figure 15.4). <a href="#fr-9-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch14-verifying-a-wallet.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch16-ethereum-keys-and-addresses.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch14-verifying-a-wallet.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch16-ethereum-keys-and-addresses.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

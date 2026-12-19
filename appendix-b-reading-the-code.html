@@ -1,0 +1,492 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Appendix B. Reading the code - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="appendix-b-reading-the-code"><a class="header" href="#appendix-b-reading-the-code">Appendix B. Reading the code</a></h1>
+<p>This appendix shows seven pieces of the journey from dice to address as the tools write them, with a table that says what each line does. You don't need to program to follow them. If you do, the notes give the file and line numbers.</p>
+<p>You can also see the whole code for yourself, in either of two ways. Open a tool in Chrome on your offline computer, then:</p>
+<ul>
+<li><strong>Press Ctrl + U</strong> (Windows and Linux) or <strong>⌘ + Option + U</strong> (Mac). Chrome shows the file's code in a new tab, as text you can read but not change.</li>
+<li><strong>Or use the menu.</strong> Click the three dots at the top right, then <strong>More tools</strong>, then <strong>Developer tools</strong>. In the panel that opens, choose <strong>Sources</strong>, then the <strong>Page</strong> tab, and click the tool's file.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></li>
+</ul>
+<p>Either way, nothing is downloaded: it is the same file you checked in chapter 12. Developer tools is made for programmers, and it can do more than show code. Its <strong>Console</strong> runs any code typed or pasted into it, so paste code in only when you have checked that it comes from a source you can trust and you understand what it does. Chrome's developers call that trick self-XSS, "a type of social engineering attack", and Chrome blocks pasting into the Console until you type "allow pasting".<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup> To read the code, you need neither.</p>
+<p>The seven excerpts follow the journey from chapter 1, in order:</p>
+<p><strong>Table B.1.</strong> <em>The seven excerpts</em></p>
+<div class="table-wrapper"><table><thead><tr><th>#</th><th>Excerpt</th><th>Explained in</th></tr></thead><tbody>
+<tr><td>1</td><td>Dice to entropy</td><td>Chapter 5</td></tr>
+<tr><td>2</td><td>Entropy to words</td><td>Chapter 7</td></tr>
+<tr><td>3</td><td>Where the big numbers come in</td><td>Chapters 6, 12</td></tr>
+<tr><td>4</td><td>Seed to root key</td><td>Chapter 8</td></tr>
+<tr><td>5</td><td>One step down the tree</td><td>Chapter 8</td></tr>
+<tr><td>6</td><td>Public key to <code>bc1q</code> address</td><td>Chapters 6, 10</td></tr>
+<tr><td>7</td><td>Ethereum's capital letters</td><td>Chapter 10</td></tr>
+</tbody></table>
+</div>
+<p>All but the last are from the Bitcoin tool; the Ethereum tool uses the same lines for excerpts 2 to 5.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> The code is shown exactly as in the file, with the programmer's comments left out.</p>
+<h2 id="six-words-to-know"><a class="header" href="#six-words-to-know">Six words to know</a></h2>
+<p>You will meet these in every excerpt:</p>
+<ul>
+<li><strong><code>function</code></strong> starts a named set of steps. Its inputs are in brackets; its steps are between <code>{</code> and <code>}</code>.</li>
+<li><strong><code>var</code></strong> gives a value a name, so that later lines can use it.</li>
+<li><strong><code>return</code></strong> hands the result back to whatever asked for it.</li>
+<li><strong><code>if</code></strong> does something only when a condition is true. <code>a ? b : c</code> is a short form: if <code>a</code>, then <code>b</code>, otherwise <code>c</code>.</li>
+<li><strong><code>for</code></strong> repeats a step, counting as it goes.</li>
+<li><strong><code>slice(a, b)</code></strong> keeps part of a list, from position <code>a</code> up to but not including <code>b</code>. Counting starts at 0.</li>
+</ul>
+<p>Most values are lists of <strong>bytes</strong>, 8 bits each. <code>concat</code> joins two lists end to end.</p>
+<h2 id="1-dice-to-entropy"><a class="header" href="#1-dice-to-entropy">1. Dice to entropy</a></h2>
+<pre><code class="language-js">var cleaned = $('dice').value.replace(/[^1-6]/g, '');
+var bits = $('wordCount').value === '12' ? 128 : 256;
+var diceBytes = asciiToBytes(cleaned);
+var hash = sha256Bytes(diceBytes);
+var entropy = hash.slice(0, bits / 8);
+var words = entropyToMnemonic(entropy);
+</code></pre>
+<p><strong>Table B.2.</strong> <em>Excerpt 1, dice to entropy, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>replace(/[^1-6]/g, '')</code></td><td>Take what you typed in the dice box and keep only the digits 1 to 6. (Any other character, apart from spaces and line breaks, has already switched the button off: chapter 5.)<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></td></tr>
+<tr><td><code>=== '12' ? 128 : 256</code></td><td>If you chose 12 words, the seed needs 128 bits; otherwise 256.</td></tr>
+<tr><td><code>asciiToBytes</code>, <code>sha256Bytes</code></td><td>Put the digits, as text, through SHA-256, the blender. Out come 32 bytes: 256 bits.</td></tr>
+<tr><td><code>hash.slice(0, bits / 8)</code></td><td>Keep the first 16 bytes (128 bits), or all 32. This is the <strong>Entropy (hex)</strong> you see.</td></tr>
+<tr><td><code>entropyToMnemonic(entropy)</code></td><td>Hand the entropy to excerpt 2.</td></tr>
+</tbody></table>
+</div>
+<p>With the demonstration rolls, the result is <code>ee72ae915a4e6ea7ccbeb8e5e5eecef2</code>, the value chapter 5 worked out.<sup class="footnote-reference" id="fr-2-2"><a href="#footnote-2">2</a></sup></p>
+<p>Notice what is missing: nothing asks the computer for a random number. Every bit comes from your rolls. None of the three tools asks for one anywhere.<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<h2 id="2-entropy-to-words"><a class="header" href="#2-entropy-to-words">2. Entropy to words</a></h2>
+<pre><code class="language-js">function entropyToMnemonic(entropy) {
+  var totalBits = entropy.length * 8;
+  var csLen = totalBits / 32;
+  var h = sha256Bytes(entropy);
+  var bits = bytesToBits(entropy) + bytesToBits(h).slice(0, csLen);
+  var words = [], i;
+  for (i = 0; i &lt; bits.length; i += 11) {
+    words.push(WORDLIST[parseInt(bits.slice(i, i + 11), 2)]);
+  }
+  return words;
+}
+</code></pre>
+<p><strong>Table B.3.</strong> <em>Excerpt 2, entropy to words, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>entropy.length * 8</code>, <code>totalBits / 32</code></td><td>Count the bits (128), and divide by 32: the checksum is 4 bits (8 for 24 words).</td></tr>
+<tr><td><code>sha256Bytes(entropy)</code>, <code>slice(0, csLen)</code></td><td>Hash the entropy, and put the first 4 bits of the hash on the end: 132 bits.</td></tr>
+<tr><td><code>for (…; i += 11)</code></td><td>Walk along the bits, 11 at a time.</td></tr>
+<tr><td><code>WORDLIST[parseInt(…, 2)]</code></td><td>Read each group of 11 bits as a number from 0 to 2,047, and look up that word in the list.</td></tr>
+</tbody></table>
+</div>
+<p>That is BIP39's paragraph from chapter 7, almost sentence for sentence: "A checksum is generated by taking the first ENT / 32 bits of its SHA256 hash", then "split into groups of 11 bits".<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup></p>
+<h2 id="3-where-the-big-numbers-come-in"><a class="header" href="#3-where-the-big-numbers-come-in">3. Where the big numbers come in</a></h2>
+<p>These are the first lines of the curve code, which every later step uses.</p>
+<pre><code class="language-js">function initEC() {
+  if (EC) return EC;
+  if (typeof BigInt !== 'function') return null;
+  var P  = BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F');
+  var N  = BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141');
+  var Gx = BigInt('0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798');
+  var Gy = BigInt('0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8');
+  var B  = BigInt(7);
+</code></pre>
+<p><strong>Table B.4.</strong> <em>Excerpt 3, where the big numbers come in, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>if (EC) return EC;</code></td><td>If the curve is already set up, use it.</td></tr>
+<tr><td><code>typeof BigInt !== 'function'</code></td><td>Ask the browser whether it has BigInt. If not, stop here: nothing after the dice can run.</td></tr>
+<tr><td><code>P</code>, <code>N</code></td><td>The curve's two big numbers: p, the size of the number range the curve lives in, and n, the number every private key must be smaller than (chapter 6).</td></tr>
+<tr><td><code>Gx</code>, <code>Gy</code></td><td>The two halves of the curve's starting point, G (chapter 6).</td></tr>
+<tr><td><code>BigInt(7)</code></td><td>The 7 in the curve's equation, y² = x³ + 7.</td></tr>
+</tbody></table>
+</div>
+<p>Each of these numbers is 64 hex digits long, up to 78 in decimal. An ordinary number in the browser's language can't hold that: V8, the engine inside Chrome, explains in the article that announced BigInt that a whole number is only safe up to 2^53 − 1, a 16-digit number.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> BigInt is the browser's own tool for whole numbers of any size. Its code is part of the browser, not the file, which is why the check comes first. The four numbers are digit for digit the ones BIP340, a Bitcoin standard that restates the curve, lists for secp256k1.<sup class="footnote-reference" id="fr-6-2"><a href="#footnote-6">6</a></sup></p>
+<p>This check is why the note under each tool's title names a browser from 2020 or later. Chrome is not the only browser with BigInt. MDN, Mozilla's reference for web developers, cited because it keeps a public record of which browser versions support which features, lists it from Firefox 68, Safari 14 and Edge 79, the first Edge built on Chrome's engine.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> Those, with Chrome 67, are the versions the note names, so those browsers pass this check. The tools were tested in Chrome and Firefox, and this check is the only thing they ask of the browser. Chapter 12 lists the versions.</p>
+<h2 id="4-seed-to-root-key"><a class="header" href="#4-seed-to-root-key">4. Seed to root key</a></h2>
+<pre><code class="language-js">function bip32MasterFromSeed(seedBytes, hmacSha512, sha512) {
+  var keyStr = [0x42,0x69,0x74,0x63,0x6f,0x69,0x6e,0x20,0x73,0x65,0x65,0x64];
+  var I = hmacSha512(keyStr, seedBytes, sha512);
+  var IL = I.slice(0, 32);
+  var IR = I.slice(32, 64);
+  if (isZero256(IL) || cmp256(IL, SECP256K1_N) &gt;= 0) return null;
+  return { key: IL, chainCode: IR };
+}
+</code></pre>
+<p><strong>Table B.5.</strong> <em>Excerpt 4, seed to root key, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>keyStr = [0x42, …]</code></td><td>Twelve bytes, each one letter in plain ASCII: B, i, t, c, o, i, n, a space, s, e, e, d. The text <code>Bitcoin seed</code>.<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup></td></tr>
+<tr><td><code>hmacSha512(keyStr, seedBytes, …)</code></td><td>Run HMAC-SHA512 once over the 64-byte seed, keyed with that text. Out come 64 bytes.</td></tr>
+<tr><td><code>IL</code>, <code>IR</code>, <code>return</code></td><td>Split them: the left 32 bytes are the root private key, the right 32 the chain code (chapter 8).</td></tr>
+<tr><td><code>if (…) return null</code></td><td>The rare invalid case: the left half is zero, or not smaller than the curve's number n (chapter 6).</td></tr>
+</tbody></table>
+</div>
+<p>The names <code>I</code>, <code>IL</code> and <code>IR</code> are BIP32's own, so the code lies beside the standard: "Calculate I = HMAC-SHA512(Key = "Bitcoin seed", Data = S)".<sup class="footnote-reference" id="fr-8-2"><a href="#footnote-8">8</a></sup> For the test phrase, this gives the root key <code>xprv9s21ZrQH143K3GJpoapn…</code>. The Ethereum tool uses the same text, because Ethereum wallets grow the same tree (chapter 8).</p>
+<h2 id="5-one-step-down-the-tree"><a class="header" href="#5-one-step-down-the-tree">5. One step down the tree</a></h2>
+<pre><code class="language-js">function deriveChild(node, index, hardened) {
+  var childNum = hardened ? index + 0x80000000 : index;
+  var data;
+  if (hardened) {
+    data = [0x00].concat(node.key).concat(ser32(childNum));
+  } else {
+    data = node.pub.concat(ser32(childNum));
+  }
+  var I = hmacSha512(node.chainCode, data, sha512Bytes);
+  var IL = I.slice(0, 32), IR = I.slice(32, 64);
+  if (cmp256(IL, SECP256K1_N) &gt;= 0) return null;
+  var childKey = addModN(IL, node.key);
+  if (isZero256(childKey)) return null;
+  return makeNode(childKey, IR, node.depth + 1, node.fingerprint, childNum);
+}
+</code></pre>
+<p><strong>Table B.6.</strong> <em>Excerpt 5, one step down the tree, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>index + 0x80000000</code></td><td>A hardened step adds 2^31 (<code>0x80000000</code> is hex for 2,147,483,648). So <code>84'</code> becomes 2,147,483,732.</td></tr>
+<tr><td><code>if (hardened)</code> … <code>node.key</code></td><td>Hardened: mix in the parent's <strong>private</strong> key.</td></tr>
+<tr><td><code>else</code> … <code>node.pub</code></td><td>Normal: mix in the parent's <strong>public</strong> key.</td></tr>
+<tr><td><code>hmacSha512(node.chainCode, …)</code></td><td>Run HMAC-SHA512, keyed with the parent's chain code, and split the result.</td></tr>
+<tr><td><code>addModN(IL, node.key)</code></td><td>The child's private key: the left half plus the parent's key, wrapping round at n. Then <code>makeNode</code> adds its public key.</td></tr>
+</tbody></table>
+</div>
+<p>The whole difference between a hardened and a normal step is one <code>if</code>. A hardened step needs the private key, which is why someone holding only an xpub cannot follow it (chapter 8).<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup></p>
+<p>BIP32 puts the chance of the invalid cases at "lower than 1 in 2^127". If one happened, the tool would stop with an error rather than show a wrong key.<sup class="footnote-reference" id="fr-9-2"><a href="#footnote-9">9</a></sup></p>
+<h2 id="6-public-key-to-bc1q-address"><a class="header" href="#6-public-key-to-bc1q-address">6. Public key to <code>bc1q</code> address</a></h2>
+<pre><code class="language-js">function encodeP2WPKH(pubBytes) {
+  var prog = hash160(pubBytes);
+  var data = [0].concat(convertBits(prog, 8, 5, true));
+  var chk = bech32CreateChecksum('bc', data);
+  var out = 'bc1';
+  var combined = data.concat(chk);
+  for (var i = 0; i &lt; combined.length; i++) out += BECH32_CHARSET.charAt(combined[i]);
+  return out;
+}
+</code></pre>
+<p><strong>Table B.7.</strong> <em>Excerpt 6, public key to bc1q address, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>hash160(pubBytes)</code></td><td>SHA-256, then RIPEMD-160, of the public key: 20 bytes (chapter 6).</td></tr>
+<tr><td><code>[0].concat(convertBits(prog, 8, 5, true))</code></td><td>Put a 0 in front, the version number, then regroup the 160 bits into 32 pieces of 5 bits. Each piece will be one character.</td></tr>
+<tr><td><code>bech32CreateChecksum('bc', data)</code></td><td>Work out a 6-character checksum over <code>bc</code> and the data.</td></tr>
+<tr><td><code>'bc1'</code>, <code>charAt(…)</code></td><td>Write <code>bc</code>, the separator <code>1</code>, then each 5-bit number as one of bech32's 32 characters.</td></tr>
+</tbody></table>
+</div>
+<p>The version number 0 becomes <code>q</code>, the first character in bech32's alphabet. That is why every address of this kind starts <code>bc1q</code>.<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup> Count them: <code>bc1</code>, the <code>q</code>, 32 characters and a 6-character checksum make 3 + 1 + 32 + 6 = 42, the length Appendix A used. For the test phrase, receive address 0 is <code>bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu</code>, the value BIP84 publishes as its own example (chapter 6).</p>
+<div class="note look">
+<p class="note-title">Look closer: the checksum, beside the standard</p>
+<p>BIP173, the standard that defines bech32, gives its checksum as four lines of Python.<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup> The tool's version follows it, comment left out:</p>
+<pre><code class="language-python">def bech32_create_checksum(hrp, data):
+  values = bech32_hrp_expand(hrp) + data
+  polymod = bech32_polymod(values + [0,0,0,0,0,0]) ^ 1
+  return [(polymod &gt;&gt; 5 * (5 - i)) &amp; 31 for i in range(6)]
+</code></pre>
+<pre><code class="language-js">function bech32CreateChecksum(hrp, data) {
+  var values = bech32HrpExpand(hrp).concat(data).concat([0, 0, 0, 0, 0, 0]);
+  var polymod = bech32Polymod(values) ^ 1;
+  var out = [];
+  for (var i = 0; i &lt; 6; i++) out.push((polymod &gt;&gt;&gt; (5 * (5 - i))) &amp; 31);
+  return out;
+}
+</code></pre>
+<p>The same steps in the same order: six zeros, <code>^ 1</code>, then six pieces taken out with <code>5 * (5 - i)</code> and <code>&amp; 31</code>. Only the language differs.</p>
+</div>
+<h2 id="7-ethereums-capital-letters"><a class="header" href="#7-ethereums-capital-letters">7. Ethereum's capital letters</a></h2>
+<p>This one is from the Ethereum tool.<sup class="footnote-reference" id="fr-2-3"><a href="#footnote-2">2</a></sup></p>
+<pre><code class="language-js">function toChecksumAddress(hex40) {
+  var lower = hex40.toLowerCase();
+  var h = keccak256Bytes(asciiToBytes(lower));
+  var out = '0x', i, c, nibble;
+  for (i = 0; i &lt; 40; i++) {
+    c = lower.charAt(i);
+    nibble = (i % 2 === 0) ? (h[i &gt;&gt; 1] &gt;&gt; 4) : (h[i &gt;&gt; 1] &amp; 15);
+    out += (c &gt;= 'a' &amp;&amp; c &lt;= 'f' &amp;&amp; nibble &gt;= 8) ? c.toUpperCase() : c;
+  }
+  return out;
+}
+</code></pre>
+<p><strong>Table B.8.</strong> <em>Excerpt 7, Ethereum's capital letters, in plain words</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Code</th><th>In plain words</th></tr></thead><tbody>
+<tr><td><code>toLowerCase()</code>, <code>keccak256Bytes(…)</code></td><td>Write the address in small letters and hash those 40 characters, as text, with Keccak-256.</td></tr>
+<tr><td><code>for</code>, <code>nibble = …</code></td><td>For each character, find the hash's hex digit in the same position. A byte holds two, so even positions take its first half and odd positions its second.</td></tr>
+<tr><td><code>c &gt;= 'a' &amp;&amp; c &lt;= 'f' &amp;&amp; nibble &gt;= 8</code></td><td>If the character is a letter and that digit is 8 or more, write it as a capital. Otherwise leave it.</td></tr>
+</tbody></table>
+</div>
+<p>That is the rule chapter 10 worked by hand for <code>0x9858EfFD…</code>, and the same test, <code>&gt;= 8</code>, that EIP-55's own JavaScript version uses.<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup></p>
+<hr />
+<p>Public code is not the same as checked code. Ledger's chief technology officer said that one seed-generation flaw "sat in public code for more than five years",<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup> open to anyone and noticed by no one. Reading these excerpts shows how the tools work. Running the tests shows that they do.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Google, "Chrome keyboard shortcuts", Google Chrome Help, <a href="https://support.google.com/chrome/answer/157179">https://support.google.com/chrome/answer/157179</a> , cited because it is Chrome's own list of shortcuts: "Display non-editable HTML source code for the current page", <strong>Ctrl + u</strong> (Windows &amp; Linux) and <strong>⌘ + Option + u</strong> (Mac). Chrome's own guides for programmers, cited for the menu route and the warning: "Open Chrome DevTools", <a href="https://developer.chrome.com/docs/devtools/open">https://developer.chrome.com/docs/devtools/open</a> : "select <strong>More Tools</strong> &gt; <strong>Developer Tools</strong>" (the menu itself shows More tools and Developer tools); "Sources panel overview", <a href="https://developer.chrome.com/docs/devtools/sources">https://developer.chrome.com/docs/devtools/sources</a> : "Use the Sources panel to view and edit your website's resources"; "Click the Page tab to view all of the resources that the page has loaded."; Wolfgang Beyer, "How Chrome DevTools helps to defend against self-XSS attacks", Chrome for Developers blog, section "What are self-XSS attacks?", last updated 5 December 2023, <a href="https://developer.chrome.com/blog/self-xss">https://developer.chrome.com/blog/self-xss</a> : "Self-XSS, or self cross-site scripting, is a type of social engineering attack"; pasting "is blocked and the Console shows a warning instead"; "you need to type 'allow pasting' to do so." <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a></p>
+</li>
+<li id="footnote-2">
+<p><code>offline_seed_tool_btc.html</code>: <code>generateFromDice</code> lines 1020–1034, excerpt lines 1023–1028 (lines 1029–1034 put the results on the page); <code>entropyToMnemonic</code> 944–954; <code>bip32MasterFromSeed</code> 771–779; <code>deriveChild</code> 1691–1706; <code>encodeP2WPKH</code> 1757–1765; <code>bech32CreateChecksum</code> 1732–1738. <code>offline_seed_tool_eth.html</code>: <code>toChecksumAddress</code> 1420–1430; <code>entropyToMnemonic</code> 985–995, <code>bip32MasterFromSeed</code> 801–809 and <code>deriveChild</code> 1312–1327 are identical to the Bitcoin tool's; <code>generateFromDice</code> 1475–1489 does the same steps, with two lines joined. Comments left out: lines 769–770, the end of 772, 776, 1690, the end of 1734 and 1756 (Bitcoin); 1418–1419 (Ethereum). Line 1692, a setup call for the curve code, left out of excerpt 5. <a href="#fr-2-1">↩</a> <a href="#fr-2-2">↩2</a> <a href="#fr-2-3">↩3</a></p>
+</li>
+<li id="footnote-3">
+<p><code>offline_seed_tool_btc.html</code>, function <code>updateDiceCounter</code>, lines 1006–1019. <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>None of the three files (<code>offline_seed_tool_btc.html</code> and <code>offline_seed_tool_eth.html</code>, note 2, and <code>offline_seed_tool_btc_multisig.html</code>) contains <code>Math.random</code> or <code>getRandomValues</code>, the usual ways a web page asks the browser for random numbers, nor any other call to the browser's own cryptography. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>BIP39, "Mnemonic code for generating deterministic keys", <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki</a> , section "Generating the mnemonic" (chapter 7, note 2): "A checksum is generated by taking the first ENT / 32 bits of its SHA256 hash. This checksum is appended to the end of the initial entropy. Next, these concatenated bits are split into groups of 11 bits, each encoding a number from 0-2047, serving as an index into a wordlist." <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p><code>offline_seed_tool_btc.html</code>, function <code>initEC</code>, lines 1444–1454, excerpt without the blank line 1447 and the comment lines 1448–1449; the function continues to line 1631. <code>offline_seed_tool_eth.html</code>, lines 1065–1075, identical. Mathias Bynens, "BigInt: arbitrary-precision integers in JavaScript", V8, 1 May 2018, <a href="https://v8.dev/features/bigint">https://v8.dev/features/bigint</a> (chapter 12, note 9): "Numbers in JavaScript are represented as double-precision floats. This means they have limited precision."; "The Number.MAX_SAFE_INTEGER constant gives the greatest possible integer that can safely be incremented. Its value is 2**53-1." BIP340, "Schnorr Signatures for secp256k1", Pieter Wuille, Jonas Nick and Tim Ruffing, <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki</a> , section "Specification", "with constants as defined for secp256k1": "The constant p refers to the field size, 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F"; "The constant n refers to the curve order, 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141"; "the curve with equation y2 = x3 + 7"; "x(G) = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798 and y(G) = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8". The n given in SEC 2 itself: chapter 6, note 4. Up to 78 digits: chapter 6, note 5. <a href="#fr-6-1">↩</a> <a href="#fr-6-2">↩2</a></p>
+</li>
+<li id="footnote-7">
+<p>MDN Web Docs, "BigInt", <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/BigInt">https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/BigInt</a> , whose compatibility table comes from MDN's open dataset, <a href="https://github.com/mdn/browser-compat-data">https://github.com/mdn/browser-compat-data</a> , file <code>javascript/builtins/BigInt.json</code>: chrome "version_added": "67"; firefox "68"; safari "14"; edge "mirror", which the same dataset's <code>browsers/edge.json</code> resolves through its upstream, chrome, to Edge 79, released 15 January 2020, engine "Blink". <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>BIP32, "Hierarchical Deterministic Wallets", <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki</a> , section "Master key generation" (chapter 8, note 2): "Calculate I = HMAC-SHA512(Key = "Bitcoin seed", Data = S)"; "In case parse256(IL) is 0 or parse256(IL) ≥ n, the master key is invalid." <a href="#fr-8-1">↩</a> <a href="#fr-8-2">↩2</a></p>
+</li>
+<li id="footnote-9">
+<p>BIP32 (note 8), section "Child key derivation (CKD) functions" (chapter 8, note 10): for a hardened child, "I = HMAC-SHA512(Key = cpar, Data = 0x00 || ser256(kpar) || ser32(i))"; for a normal child, "Data = serP(point(kpar)) || ser32(i)"; "The returned child key ki is parse256(IL) + kpar (mod n)"; "In case parse256(IL) ≥ n or ki = 0, the resulting key is invalid … (Note: this has probability lower than 1 in 2^127.)" Section "Extended keys": "a number iH represents i+2^31". What the tool does with an invalid result: <code>offline_seed_tool_btc.html</code> lines 1892–1898 and 1943–1945. <a href="#fr-9-1">↩</a> <a href="#fr-9-2">↩2</a></p>
+</li>
+<li id="footnote-10">
+<p><code>offline_seed_tool_btc.html</code>, line 1709 (the bech32 alphabet; its first character is <code>q</code>). BIP141, "Segregated Witness (Consensus layer)", and BIP173 (note 11), as in chapter 6, notes 14 and 15. BIP173, section "Segwit address format": "Version 0 witness addresses are always 42 or 62 characters". BIP84 test vectors, chapter 6, note 16. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p>BIP173, "Base32 address format for native v0-16 witness outputs", Pieter Wuille and Greg Maxwell, <a href="https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki</a> , section "Bech32", under "Checksum"; the Python function is quoted exactly. <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p>EIP-55, "Mixed-case checksum address encoding" (chapter 10, note 20), <a href="https://eips.ethereum.org/EIPS/eip-55">https://eips.ethereum.org/EIPS/eip-55</a> , section "Implementation", JavaScript version: <code>if (parseInt(hash[i], 16) &gt;= 8) {</code>. That version capitalises any character in such a position; capitalising a digit changes nothing, so the result is the same as the tool's, which tests for a letter first. <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p>Jason Nelson, "Ledger Says Coldcard Exploit Shows Bitcoin Wallet Security Must Adapt to AI", Decrypt, 4 August 2026, <a href="https://decrypt.co/374914/ledger-coldcard-exploit-bitcoin-wallet-security-ai">https://decrypt.co/374914/ledger-coldcard-exploit-bitcoin-wallet-security-ai</a> . <a href="#fr-13-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appendix-a-why-the-tools-are-so-small.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="downloads.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appendix-a-why-the-tools-are-so-small.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="downloads.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

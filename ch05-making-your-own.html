@@ -1,0 +1,461 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 5. Making your own: rolling dice for a seed - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-5-making-your-own-rolling-dice-for-a-seed"><a class="header" href="#chapter-5-making-your-own-rolling-dice-for-a-seed">Chapter 5. Making your own: rolling dice for a seed</a></h1>
+<h2 id="how-much-one-roll-is-worth"><a class="header" href="#how-much-one-roll-is-worth">How much one roll is worth</a></h2>
+<p>Chapter 3 measured randomness in bits, where one bit is one fair coin flip: two equally likely outcomes. A die has six equally likely outcomes, so one roll is worth more than one flip. How much more?</p>
+<p>Count it the same way chapter 3 did. One coin flip gives 2 outcomes; two flips give 4; three flips give 8. A die's 6 outcomes sit between 4 (two flips) and 8 (three flips). So one roll is worth more than 2 bits and less than 3. The exact figure is the power of 2 that makes 6, which mathematicians write as log₂ 6:</p>
+<p><strong>one roll of a fair six-sided die ≈ 2.585 bits</strong> (2^2.585 ≈ 6).</p>
+<p>Rolls add up, just as coin flips do. Each roll multiplies the number of possible sequences by 6, which adds another 2.585 bits:</p>
+<p><strong>Table 5.1.</strong> <em>How many dice rolls give how many bits</em></p>
+<div class="table-wrapper"><table><thead><tr><th>Rolls</th><th>Possible sequences</th><th>Bits (rolls × 2.585)</th><th>Enough for</th></tr></thead><tbody>
+<tr><td>49</td><td>6^49 ≈ 1.3 × 10^38</td><td>126.7</td><td>not quite 128</td></tr>
+<tr><td><strong>50</strong></td><td>6^50 ≈ 8.1 × 10^38</td><td><strong>129.2</strong></td><td><strong>12 words (128 bits)</strong></td></tr>
+<tr><td>98</td><td>6^98</td><td>253.3</td><td>not quite 256</td></tr>
+<tr><td><strong>99</strong></td><td>6^99 ≈ 1.09 × 10^77</td><td><strong>255.9</strong></td><td><strong>24 words (256 bits), to within a tenth of a bit</strong></td></tr>
+<tr><td>100</td><td>6^100</td><td>258.5</td><td>256, with room to spare</td></tr>
+</tbody></table>
+</div>
+<p><em>Each figure is 6 multiplied by itself once per roll; you can check it on any calculator. For comparison, 2^128 ≈ 3.4 × 10^38 and 2^256 ≈ 1.16 × 10^77.</em></p>
+<p>Read Table 5.1 from the top. Forty-nine rolls fall just short of 128 bits. Fifty rolls pass it. So <strong>50 is the smallest number of rolls that holds 128 bits</strong>, and that is where the tools' first menu line, "12 words (128 bits) — 50 dice rolls", comes from.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></p>
+<p>The 99-roll line deserves an honest footnote. Ninety-nine rolls hold 255.9 bits, a tenth of a bit under 256. (6^99 is about 1.09 × 10^77; 2^256 is about 1.16 × 10^77.) Does it matter? No, for the reason chapter 3 gave: the best known attack on a Bitcoin or Ethereum key costs about 2^128 steps whatever the seed holds, so a 24-word seed is already far past the ceiling. A tenth of a bit below 256 is nowhere near it.</p>
+<p>These are the numbers that matter in chapter 2's Coldcard case: 50 rolls carry more than the 128 bits a seed needs, however the device's own generator behaves. You have just done the arithmetic yourself.</p>
+<div class="note test">
+<p class="note-title">Test it</p>
+<p>You can check the key line of Table 5.1 with any calculator that has a "log" button.</p>
+<ol>
+<li>Work out log 6 ÷ log 2. You should get 2.58496…, the bits in one roll. (Any kind of log works, as long as you use the same one both times.)</li>
+<li>Multiply by 50. You should get 129.248…, which is more than 128.</li>
+<li>Multiply 2.58496 by 49 instead. You should get 126.66…, which is less than 128.</li>
+</ol>
+<p>That is the whole reason the tools stop at 50 and not 49.</p>
+</div>
+<h2 id="what-the-tool-does-with-your-rolls"><a class="header" href="#what-the-tool-does-with-your-rolls">What the tool does with your rolls</a></h2>
+<p>You now have a string of 50 digits, each from 1 to 6. The seed needs 128 bits. How do you get from one to the other?</p>
+<h3 id="the-blender"><a class="header" href="#the-blender">The blender</a></h3>
+<p>The tools use a <strong>hash function</strong>. A hash function is a recipe that takes any input, of any length, and produces an output of one fixed length. Think of it as a blender. Whatever you put in, a handful of digits or a whole book, what comes out is one glass of the same size, thoroughly mixed. You can't look at the glass and tell what went in. Change one ingredient, even slightly, and the whole glass comes out different.</p>
+<p>The hash function the tools use is called <strong>SHA-256</strong>. It is a US federal standard, published by NIST in a document called FIPS 180-4. The standard describes these functions as able to "process a message to produce a condensed representation called a message digest", and states that "The final result of SHA-256 is a 256-bit message digest." It also states the property that makes the blender comparison fair: "any change to the message will, with a very high probability, result in a different message digest."<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<p>Here is exactly what the tools do, step by step. Every step is taken from the tool's own code:<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup></p>
+<ol>
+<li><strong>Keep only the rolls.</strong> The tool removes the spaces from what you typed. If anything is left that is not a digit from 1 to 6, it stops and tells you (more on that in the worked example).</li>
+<li><strong>Blend them.</strong> It puts the string of digits through SHA-256, exactly as you typed them: the characters "1", "2", "3" and so on, in order. Out come 256 bits.</li>
+<li><strong>Keep what the seed needs.</strong> For a 12-word seed it keeps the first 128 of those 256 bits; for a 24-word seed it keeps all 256. This is the value the tool shows you as <strong>Entropy (hex)</strong> (chapter 3 explained hex).</li>
+<li><strong>Turn the bits into words.</strong> It adds a short checksum and turns the result into 12 or 24 words from the standard BIP39 word list. Chapter 7 explains this step in full.</li>
+</ol>
+<p>Why blend at all, rather than turn the rolls into bits directly? Blending spreads the randomness evenly across all the bits, and it avoids a bias that creeps in when base-6 numbers are turned straight into binary.<sup class="footnote-reference" id="fr-1-3"><a href="#footnote-1">1</a></sup></p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d04-dice-blender.svg" alt="Figure 5.1. What the tool does with your dice. The demonstration rolls go into SHA-256, the &quot;blender&quot;; 256 mixed bits come out; the tool keeps the first 128, wh" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.1.</strong> <em>What the tool does with your dice. The demonstration rolls go into SHA-256, the "blender"; 256 mixed bits come out; the tool keeps the first 128, which become the Entropy (hex) value. These are demonstration rolls (<code>123456</code> repeated), which are not random and must never be used for a real seed.</em></p>
+</figcaption>
+</figure>
+<p>SeedSigner, an open-source signing device, uses the same method, cited here because its code is public and shows the recipe plainly: the rolls are "treated as string data" and "hashed via SHA256", and for 12 words it keeps the first 128 bits.<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup> Two separately written pieces of software, using one recipe. That matters for checking, as you will see at the end of this chapter.</p>
+<p>One thing the blender cannot do, and chapter 4 made the point with brain wallets: <strong>it cannot add randomness.</strong> SHA-256 is a recipe, and a recipe is predictable. Put the same rolls in and you get the same 256 bits out, every time, on every computer. All the unpredictability in the result comes from the rolls. Fifty honest rolls give a result with 2^129 possibilities behind it. Fifty rolls copied from this page give a result anyone can reproduce.</p>
+<div class="note look">
+<p class="note-title">Look closer: why not just convert the rolls directly?</p>
+<p>Why would turning base-6 numbers straight into binary cause a bias? Here is what that means, with numbers.</p>
+<p>Fifty rolls can be read as one enormous number written with six digits instead of ten (that is what "base 6" means). It can be any of 6^50 values. A 12-word seed needs a 128-bit number: one of 2^128 values. The obvious idea is to convert one into the other.</p>
+<p>The trouble is that the two counts don't divide evenly. 6^50 is about 2.375 times 2^128. Squeeze 6^50 possibilities into 2^128 slots in the simplest way, by keeping the last 128 bits, and every slot gets either 2 or 3 of them. About 37.5% of the slots get 3; the rest get 2. So some seeds would come up one and a half times as often as others. That is a <strong>bias</strong>: a tilt towards some results. It is small, but it is exactly the kind of unevenness a careful tool should not have.</p>
+<p>There are two ways out. One is to throw away part of each roll so that everything divides evenly. Ian Coleman's widely used BIP39 tool does this in its default dice mode: its code turns each roll into one or two bits, and its comments give the average as "1.66 bits per roll without bias".<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> It works, but you need more rolls for the same entropy. The other way is the blender: hash all the rolls together and keep the bits you need. That is what the tools in this guide do, and what SeedSigner does.<sup class="footnote-reference" id="fr-3-2"><a href="#footnote-3">3</a></sup></p>
+</div>
+<h3 id="why-50-is-a-minimum-not-an-exact-number"><a class="header" href="#why-50-is-a-minimum-not-an-exact-number">Why 50 is a minimum, not an exact number</a></h3>
+<p>Because the tool blends whatever you give it, it does not need exactly 50 rolls. It needs at least 50. If you roll 51, or 60, the tool takes them all, puts them all through the blender, and still keeps 128 bits. The counter simply reads "51 / 50 rolls", and the <strong>Generate master seed</strong> button stays on.<sup class="footnote-reference" id="fr-1-4"><a href="#footnote-1">1</a></sup></p>
+<p>Extra rolls never hurt. Each honest extra roll adds possibilities to the input. The output can't hold more than 128 bits, so past 50 rolls you are not making the seed "stronger" than 128 bits. You are just making sure you are over the line.</p>
+<h2 id="a-worked-example-roll-by-roll"><a class="header" href="#a-worked-example-roll-by-roll">A worked example, roll by roll</a></h2>
+<p>Now the whole process, in the Bitcoin tool's section 1. (The Ethereum tool's section 1 is the same, and the same rolls give the same words in both.<sup class="footnote-reference" id="fr-1-5"><a href="#footnote-1">1</a></sup>)</p>
+<p>First, a word about the rolls. This example uses the <strong>demonstration dice</strong> from chapter 1: the digits <code>123456</code>, repeated until there are 50. They are as far from random as rolls can be, which is the point. Nobody could mistake them for a real seed. They make their own phrase, <code>unveil nice picture …</code>, which is not the public test phrase used from chapter 6 onwards. <strong>Never use these rolls, or this phrase, for anything real.</strong></p>
+<h3 id="step-1-choose-the-length"><a class="header" href="#step-1-choose-the-length">Step 1: choose the length</a></h3>
+<p>The first box on the page is <strong>Seed length</strong>. Leave it on "12 words (128 bits) — 50 dice rolls" for this example. (The choice between 12 and 24 words is discussed in chapter 13.)</p>
+<h3 id="step-2-start-typing"><a class="header" href="#step-2-start-typing">Step 2: start typing</a></h3>
+<p>Below it is the <strong>Dice rolls</strong> box, where you type each roll as a digit from 1 to 6; spaces are optional. Before you type anything, the counter under the box already shows how many rolls the tool needs:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-04-dice-empty-0-rolls.png" alt="Figure 5.2. The empty Dice rolls box in the Bitcoin tool. The counter reads &quot;0 / 50 rolls&quot; and the Generate master seed button is off." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.2.</strong> <em>The empty Dice rolls box in the Bitcoin tool. The counter reads "0 / 50 rolls" and the <strong>Generate master seed</strong> button is off.</em></p>
+</figcaption>
+</figure>
+<p>You roll the die, type the number, and roll again. The counter climbs with each roll. In a real session, you would type each roll the moment it lands. Here, the first 23 demonstration rolls are in:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-05-dice-partial-23-of-50.png" alt="Figure 5.3. Part way: &quot;23 / 50 rolls&quot;. The button stays off until the counter reaches 50. Demonstration rolls (123456 repeated); not random." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.3.</strong> <em>Part way: "23 / 50 rolls". The button stays off until the counter reaches 50. Demonstration rolls (<code>123456</code> repeated); not random.</em></p>
+</figcaption>
+</figure>
+<p>Spaces don't count. You can type <code>1 2 3 4 5 6</code> or <code>123456</code>, or group your rolls in fives to keep your place; the tool counts only the digits, and the same digits give the same words either way.</p>
+<h3 id="step-3-a-typo"><a class="header" href="#step-3-a-typo">Step 3: a typo</a></h3>
+<p>Suppose your finger slips and you type a 7. A die can't roll a 7, so the tool refuses to guess what you meant:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-06-dice-typo-button-off.png" alt="Figure 5.4. A &quot;7&quot; typed among the 50 demonstration rolls. The counter turns red: &quot;50 / 50 rolls — remove characters that are not 1-6&quot;, and the Generate master s" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.4.</strong> <em>A "7" typed among the 50 demonstration rolls. The counter turns red: "50 / 50 rolls — remove characters that are not 1-6", and the <strong>Generate master seed</strong> button stays off even though 50 valid rolls are present.</em></p>
+</figcaption>
+</figure>
+<p>Notice what the tool does <em>not</em> do. It does not quietly drop the 7 and carry on. A 7 might be a typo for a 6, or a sign that you lost your place and skipped a roll, and only you know which. So it stops and asks you to fix it. Delete the 7, check you haven't lost a roll, and the counter turns back.</p>
+<h3 id="step-4-fifty-rolls"><a class="header" href="#step-4-fifty-rolls">Step 4: fifty rolls</a></h3>
+<p>When the fiftieth roll is in, the counter reads "50 / 50 rolls" and the button turns on:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-02-counter-50-of-50.png" alt="Figure 5.5. All 50 demonstration rolls entered. The counter reads &quot;50 / 50 rolls&quot; and Generate master seed is on. These rolls (123456 repeated) are not random a" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.5.</strong> <em>All 50 demonstration rolls entered. The counter reads "50 / 50 rolls" and <strong>Generate master seed</strong> is on. These rolls (<code>123456</code> repeated) are not random and must never be used for a real seed.</em></p>
+</figcaption>
+</figure>
+<h3 id="step-5-generate"><a class="header" href="#step-5-generate">Step 5: generate</a></h3>
+<p>Press <strong>Generate master seed</strong>. The tool blends the rolls, keeps 128 bits, adds the checksum and shows the result:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-07-dice-result-words-entropy.png" alt="Figure 5.6. The result of the 50 demonstration rolls: twelve numbered word boxes, the Entropy (hex) value, the full phrase on one line, the Use in section 2 but" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.6.</strong> <em>The result of the 50 demonstration rolls: twelve numbered word boxes, the Entropy (hex) value, the full phrase on one line, the <strong>Use in section 2</strong> button, and the tool's warning. Demonstration only: anyone who reads this guide can reproduce these words.</em></p>
+</figcaption>
+</figure>
+<p>The twelve words are:</p>
+<p><code>unveil nice picture region tragic fault cream strike tourist control recipe tourist</code></p>
+<p>and the Entropy (hex) is <code>ee72ae915a4e6ea7ccbeb8e5e5eecef2</code>: the first 128 bits of the blender's output, written as 32 hex characters.</p>
+<p>Under the result, the tool reminds you to keep these words offline. In practice that means making your backup by hand or on the offline computer: on paper or metal, or on one of the other offline media in chapter 20, such as an encrypted USB stick, a CD or DVD, or a photo from a camera with no connection. Never as a screenshot, in a note app or on a phone. This guide adds one more step: before you trust the words with real funds, check them in a second, separately written offline tool, then in your companion app and hardware wallet.<sup class="footnote-reference" id="fr-1-6"><a href="#footnote-1">1</a></sup> Treat that as an extra check. The main one comes later, when your hardware wallet shows the same fingerprint and addresses (chapters 15 and 18). The check in a second tool needs care. It means you type your <strong>words</strong> into the second tool and check that it accepts them, and later that it gives the same fingerprint and addresses. It does <strong>not</strong> mean typing your <strong>rolls</strong> into another tool: other tools turn dice into words differently, so the same rolls usually give different words there, and that tells you nothing about your seed. The last section of this chapter shows how to do the check properly. Chapter 13 covers the buttons and the rest of the result, field by field.</p>
+<h3 id="what-the-tool-could-not-tell-you"><a class="header" href="#what-the-tool-could-not-tell-you">What the tool could not tell you</a></h3>
+<p>Look again at those words. <em>Unveil nice picture region tragic fault.</em> They look exactly like any other seed phrase. The Entropy (hex) looks like random noise. And the tool accepted the rolls without a murmur: no warning, no "these look suspicious".</p>
+<p>It accepted <code>123456123456…</code> because <strong>no tool can tell good rolls from bad.</strong> Chapter 3 showed that entropy belongs to how a secret was made, not to how it looks. The tool sees only digits. It can count them and check that each is between 1 and 6. It cannot know whether you rolled them, copied them from this page, or typed your birthday over and over. A sequence of real rolls and a sequence you made up look the same to it, and they come out of the blender looking the same.</p>
+<div class="note test">
+<p class="note-title">Test it: change one roll</p>
+<p>Using the demonstration rolls only, change the very last roll from 2 to 3, and generate again. You should get a completely different phrase:</p>
+<p><code>reform blast orbit auto sort clerk order glad accident enrich celery business</code></p>
+<p>with Entropy (hex) <code>b442ee6f87ccf854e70b14016960940f</code>.</p>
+<p>One roll out of fifty changed, and nothing in the result looks related to the first one. Compare the two hex values bit by bit and 67 of the 128 bits differ: about half, which is what you would expect from two unrelated random values. That is the blender at work.</p>
+</div>
+<div class="note test">
+<p class="note-title">Test it: check the blender yourself</p>
+<p>You don't have to take the tool's word that it uses SHA-256. Any Mac or Linux computer has SHA-256 built in. Open a terminal and type, for the <strong>demonstration rolls only</strong>:</p>
+<p><code>printf '%s' 12345612345612345612345612345612345612345612345612 | shasum -a 256</code></p>
+<p>(On Linux, <code>sha256sum</code> in place of <code>shasum -a 256</code> gives the same answer.) The computer prints 64 hex characters, all 256 bits of the blender's output:</p>
+<p><code>ee72ae915a4e6ea7ccbeb8e5e5eecef29a1d0d90f053183726a424b6d3b07325</code></p>
+<p>The first 32 characters, <code>ee72ae915a4e6ea7ccbeb8e5e5eecef2</code>, are exactly the Entropy (hex) the tool showed. Your computer's own SHA-256, written by different people from the tool's, gave the same answer from the same rolls. That is a real, independent check of steps 1 to 3.</p>
+<p><strong>It is advisable not to do this with real rolls.</strong> A terminal command can be saved in the computer's history, and an everyday computer is online. Your real rolls go into one place only: the tool, on the offline computer.</p>
+</div>
+<h2 id="rolling-well"><a class="header" href="#rolling-well">Rolling well</a></h2>
+<p>The arithmetic above assumes three things: that each roll is <strong>fair</strong> (every face equally likely), <strong>independent</strong> (no roll influenced by the ones before it, or by you), and <strong>private</strong> (nobody else knows the results). The tools can check that you rolled enough. Fair, independent and private are up to you.</p>
+<h3 id="fair-the-dice-and-the-throw"><a class="header" href="#fair-the-dice-and-the-throw">Fair: the dice and the throw</a></h3>
+<p>Use ordinary six-sided dice in good condition. Be aware that no die is perfect. Researchers at Western Kentucky University who tested dice with an automated rolling machine open their summary with a blunt sentence: "Dice are not fair." They tested 20-sided dice, which are harder to make evenly than six-sided ones, and their other finding matters just as much: "Results indicate that the method of rolling heavily influences the outcome."<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> So how you roll matters as well as what you roll.</p>
+<p>In practice:</p>
+<ul>
+<li><strong>Roll properly.</strong> Shake the die and let it tumble, ideally in a box, a tray or a dice cup so it bounces off the sides. Don't drop it from a centimetre above the table, or slide it, or set it down. A die that barely turns over is not being rolled.</li>
+<li><strong>Use the same die, or a fixed order.</strong> If you roll one die 50 times, type each result as it lands. If you roll several dice at once, decide the reading order before you look (left to right, say) and stick to it. Choosing the order after you see the numbers is choosing.</li>
+<li><strong>Count as you go.</strong> Typing in groups of five, with a space after each group, makes it easy to check you haven't skipped or doubled a roll. The tool ignores the spaces.</li>
+</ul>
+<p>No source we found says how much a slightly worn die weakens a seed in practice, so this guide does not put a number on it. The safe course is the simple one: decent dice, rolled properly.</p>
+<h3 id="independent-never-re-roll"><a class="header" href="#independent-never-re-roll">Independent: never re-roll</a></h3>
+<p>This is the rule people break without noticing. You roll five 6s in a row, it looks wrong, and you're tempted to roll again. Or a run of 1s feels "not random enough", so you skip one.</p>
+<p>Don't. A run of five 6s is exactly as likely as any other particular run of five rolls. Real dice produce runs like that all the time; chapter 4 showed that people expect randomness to look "tidier" than it is. The moment you reject a result you don't like, you are no longer recording the dice. You are choosing, and choosing is the weakness chapter 4 was all about.</p>
+<p>It also costs you bits, and you can count them. Suppose you re-roll every 1 because 1s "look weak". Then each roll you keep has only 5 possible outcomes, not 6. That is log₂ 5 ≈ 2.32 bits a roll, so 50 rolls hold about 116 bits, not 129. You would need 56 rolls to reach 128. The tool can't see this. Its counter would still say "50 / 50 rolls".</p>
+<h3 id="private-nobody-else-sees-the-rolls"><a class="header" href="#private-nobody-else-sees-the-rolls">Private: nobody else sees the rolls</a></h3>
+<p>Your rolls <em>are</em> your seed. Anyone who has the 50 digits can type them into this tool, or simply run them through SHA-256 as you did above, and get your exact words. Treat the rolls with the same care as the words themselves. Keep the rolls <strong>private</strong>: anyone who sees them has your seed.</p>
+<p>So:</p>
+<ul>
+<li><strong>No cameras.</strong> Roll away from phones, webcams, security cameras and smart devices. A phone lying face up on the table can see the dice.</li>
+<li><strong>Don't say the numbers aloud.</strong> Not to yourself, not to a helper. Phones and smart speakers have microphones.</li>
+<li><strong>Don't write the rolls down if you can avoid it.</strong> Type each roll straight into the tool on the offline computer as it lands. If you do write them on paper to keep your place, destroy the paper afterwards, thoroughly. The words are your backup; the rolls are not needed once you have them.</li>
+<li><strong>Close the tool when you are done.</strong> The rolls stay in the box until you close the page. Chapter 13 covers what to do with the result.</li>
+</ul>
+<div class="note off">
+<p class="note-title">Offline only</p>
+<p>Real rolls are typed in one place only: the tool you downloaded and checked, on an offline computer that has never been online (chapter 11 describes it). Never into a phone, never into an online computer, never into a terminal command, never into a website, and never into an AI chatbot. The demonstration rolls in this chapter are the only rolls you should ever type anywhere else.</p>
+</div>
+<h2 id="check-the-result"><a class="header" href="#check-the-result">Check the result</a></h2>
+<p>Dice make the randomness. They do not protect you from a typo, a misread word or a bug. Chapter 1's first principle, test before you trust, applies here as everywhere. Two checks come straight after you generate.</p>
+<div class="note test">
+<p class="note-title">Test it: check the words in a second tool</p>
+<ol>
+<li><strong>Every word is in the official list.</strong> BIP39 publishes the English word list of 2,048 words.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> Each of your words must be on it, spelled exactly. (The tools only ever produce words from that list, so this check is really about what you <em>wrote down</em>: a misspelled word on your paper backup is the mistake you are looking for.)</li>
+<li><strong>The phrase passes in a second, independently written tool.</strong> Type your words, not your rolls, into a second offline tool, such as Ian Coleman's BIP39 tool (chapter 13 comes back to it). It should accept the phrase without a checksum error. The checksum is a built-in check on the words. In a 12-word phrase it is 4 bits, so a wrong word slips past it only about once in 16 tries (2^4 = 16); chapter 7 explains how it works.</li>
+</ol>
+<p><strong>Why the words, and not the rolls?</strong> Because different tools turn dice into words in different ways. In its default mode, Ian Coleman's tool converts each roll straight into one or two bits, the bias-free method from the "Look closer" panel above, so the same rolls give a different phrase. Even when you pick a word count, which makes it hash the rolls, it first changes every 6 into a 0, so the input to its blender is different again.<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup> Both tools are working correctly; they simply use different recipes. So type your rolls into a second tool and you will usually get different words, which tells you nothing. Type your words, and the check means something.</p>
+<p>Section 2 of the tools adds the deeper check: the same words must give the same fingerprint and addresses in the second tool (chapters 14 and 16), and your wallet must show the same values (chapters 15 and 18). Chapter 21 puts all of it into one routine.</p>
+</div>
+<p>If you want to check the whole dice step, there is a way that works with the demonstration rolls. The terminal check above reproduces the Entropy (hex) independently. Ian Coleman's tool then turns that hex value into words: tick <strong>Show entropy details</strong>, paste <code>ee72ae915a4e6ea7ccbeb8e5e5eecef2</code> into the <strong>Entropy</strong> box, choose <strong>Hex [0-9A-F]</strong>, and leave <strong>Mnemonic Length</strong> on "Use Raw Entropy (3 words per 32 bits)". The <strong>BIP39 Mnemonic</strong> box shows <code>unveil nice picture region tragic fault cream strike tourist control recipe tourist</code>, the same words as the tool.<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup> Two separately written programs, one for the blender and one for the words, agree with the tool from start to finish. Chapter 23 records how the tools were checked against Coleman's tool and others.</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/2026-11-27-author/coleman-hex-entropy-demo-unveil.png" alt="Figure 5.7. Ian Coleman's BIP39 tool, run offline, with the demonstration Entropy (hex) typed in. Entropy Type: hexadecimal; Total Bits: 128; Mnemonic Length: &quot;" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 5.7.</strong> <em>Ian Coleman's BIP39 tool, run offline, with the demonstration Entropy (hex) typed in. Entropy Type: hexadecimal; Total Bits: 128; Mnemonic Length: "Use Raw Entropy (3 words per 32 bits)". The BIP39 Mnemonic box shows the same twelve words as the tool. Demonstration value only; not random.</em></p>
+</figcaption>
+</figure>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>Very little, and that is the point. Fifty fair, private rolls give an AI nothing to learn from: no pattern, no habit, no preference. Chapter 3 explained why no computer, AI or not, can search 2^128 possibilities, and nothing about how the tool blends the rolls changes that.</p>
+<p>AI comes back in only where a person does. If you re-roll results you don't like, or "help" the dice along, you put a person's pattern back into the seed, and guessing people's patterns is exactly what AI password models are good at (chapter 4). And the devices that might see or hear your rolls, phones and smart speakers, are online, often with AI assistants built in. Keep them out of the room. Never type rolls or words into an AI chatbot to "check" them.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>One roll of a fair six-sided die is worth about <strong>2.585 bits</strong> (log₂ 6). <strong>50 rolls</strong> hold about 129.2 bits, the first count above 128; <strong>99 rolls</strong> hold about 255.9 bits, a tenth of a bit under 256, which makes no practical difference.</li>
+<li>The tools put your rolls, as typed digits, through <strong>SHA-256</strong>, a <strong>hash function</strong>: a blender that turns any input into 256 thoroughly mixed bits. They keep the first 128 (12 words) or all 256 (24 words). A blender cannot add randomness; it only mixes what you give it.</li>
+<li>Hashing avoids the <strong>bias</strong> of converting base 6 straight into binary, and it makes 50 a <strong>minimum</strong>: extra rolls are accepted, and every roll changes the result.</li>
+<li>In the worked example, the demonstration rolls give <code>unveil nice picture region tragic fault cream strike tourist control recipe tourist</code>. The tool accepted them without complaint, because <strong>no tool can tell good rolls from bad. Only you can.</strong></li>
+<li>Roll <strong>fairly</strong> (decent dice, properly tumbled), <strong>independently</strong> (never re-roll or skip a result) and <strong>privately</strong> (no cameras, no speaking, no paper you keep). Your rolls are your seed.</li>
+<li>Check the <strong>words</strong>, not the rolls, in a second tool, because different tools turn dice into words differently.</li>
+</ul>
+<p>In the tools, this chapter leads to section 1 of the Bitcoin and Ethereum tools: <strong>Seed length</strong>, the <strong>Dice rolls</strong> box and its counter, <strong>Generate master seed</strong>, the numbered word boxes and <strong>Entropy (hex)</strong>. Chapter 13 takes every field of section 1 in turn. Next, Part III follows the words onwards: chapter 6 shows how one seed becomes keys and addresses in Bitcoin and Ethereum.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p><code>offline_seed_tool_btc.html</code>: seed-length options, lines 321–322; the note under the seed-length menu, lines 325–327; the dice box label, line 332; the warning under the result, lines 351–353; the counter, the message for characters other than 1 to 6, and the button rule, lines 1006–1019; the hashing (digits only, SHA-256, first 128 or 256 bits), lines 1020–1035. The Ethereum tool, <code>offline_seed_tool_eth.html</code>, has the same section 1, with a note that it uses the same method, so the same rolls give the same words in both files. <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a> <a href="#fr-1-3">↩3</a> <a href="#fr-1-4">↩4</a> <a href="#fr-1-5">↩5</a> <a href="#fr-1-6">↩6</a></p>
+</li>
+<li id="footnote-2">
+<p>NIST, "Secure Hash Standard (SHS)", Federal Information Processing Standards Publication 180-4, August 2015, p. 3 (introduction: "condensed representation called a message digest"; "any change to the message will, with a very high probability, result in a different message digest") and p. 21 (section 6.2: "The final result of SHA-256 is a 256-bit message digest"). <a href="https://doi.org/10.6028/NIST.FIPS.180-4">https://doi.org/10.6028/NIST.FIPS.180-4</a> . <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>SeedSigner, <code>src/seedsigner/helpers/mnemonic_generation.py</code>, function <code>generate_mnemonic_from_dice</code>, dev branch, <a href="https://github.com/SeedSigner/seedsigner/blob/dev/src/seedsigner/helpers/mnemonic_generation.py">https://github.com/SeedSigner/seedsigner/blob/dev/src/seedsigner/helpers/mnemonic_generation.py</a> . Docstring "dice rolls are treated as string data." and "hashed via SHA256."; code <code>entropy_bytes = hashlib.sha256(roll_data.encode()).digest()</code>, then <code>entropy_bytes[:16]</code> for 12 words. The docstring also says the method "is NOT compatible with iancoleman's 'Dice' mode", which agrees with this chapter's "Why the words, and not the rolls?". <a href="#fr-3-1">↩</a> <a href="#fr-3-2">↩2</a></p>
+</li>
+<li id="footnote-4">
+<p>Ian Coleman, "BIP39 – Mnemonic Code" tool, version 0.5.6, source code on GitHub: <code>src/js/entropy.js</code> (dice are converted to base 6 by changing each 6 to 0; the comment "Average (4<em>2 + 2</em>1) / 6 = 1.66 bits per roll without bias") and <code>src/js/index.js</code> (when a word count is chosen instead of "Use Raw Entropy", the converted string is hashed with SHA-256). <a href="https://github.com/iancoleman/bip39">https://github.com/iancoleman/bip39</a> . <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a></p>
+</li>
+<li id="footnote-5">
+<p>Warren Campbell and Hunter Wimsatt, "Dice Testing with the Running Chi-Square Distribution", SEAS Faculty Publications, paper 7, Western Kentucky University (TopSCHOLAR), published online 27 July 2022. <a href="https://digitalcommons.wku.edu/seas_faculty_pubs/7">https://digitalcommons.wku.edu/seas_faculty_pubs/7</a> . The study tested 30 twenty-sided dice, each rolled at least 3,000 times by machine, and some of the same dice by hand in a dice tower. <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>BIP39, "Mnemonic code for generating deterministic keys", and its English word list. <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki</a> <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Ian Coleman, "BIP39 – Mnemonic Code" tool, version 0.5.6 (note 4), run offline with the demonstration Entropy (hex), as shown in Figure 5.7. <a href="https://github.com/iancoleman/bip39">https://github.com/iancoleman/bip39</a> <a href="#fr-7-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch04-where-randomness-comes-from.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch06-two-systems-one-foundation.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch04-where-randomness-comes-from.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch06-two-systems-one-foundation.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

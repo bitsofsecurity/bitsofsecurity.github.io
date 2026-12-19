@@ -1,0 +1,351 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 13. From dice to seed - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-13-from-dice-to-seed"><a class="header" href="#chapter-13-from-dice-to-seed">Chapter 13. From dice to seed</a></h1>
+<h2 id="a-gallery-full-of-secrets"><a class="header" href="#a-gallery-full-of-secrets">A gallery full of secrets</a></h2>
+<p>In February 2025, two researchers at the security company Kaspersky, Dmitry Kalinin and Sergey Puzan, reported on malware they named <strong>SparkCat</strong>. It was hidden inside ordinary-looking apps, among them a food delivery app, in the official Google Play and Apple App Store. On Google Play alone, the infected apps had "been downloaded more than 242,000 times". The researchers called it "the first time a stealer had been found in Apple's App Store".<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></p>
+<p>When you opened the support chat in one of these apps, it asked for access to your photos. If you agreed, it read the text in every picture, looking for crypto recovery phrases, and sent any it found to the attackers.<sup class="footnote-reference" id="fr-1-2"><a href="#footnote-1">1</a></sup> Nobody had typed their words anywhere. They had only taken a photo or a screenshot, to be safe. Kaspersky's blog drew the lesson: "Storing documents, passwords, banking data, or photos of seed phrases in your smartphone's gallery is highly unsafe".<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<p>This chapter is about the moment your words first appear on the screen: what section 1 shows you, and what to do with the words, and what never to do with them.</p>
+<h2 id="the-same-in-both-tools"><a class="header" href="#the-same-in-both-tools">The same in both tools</a></h2>
+<p>Section 1 is the same in the Bitcoin and the Ethereum tool: the same rolls give the same words in both. The multisig tool makes each key's seed from dice in the same way (chapter 19). Chapter 5 has already walked through it, roll by roll, with the demonstration dice. Here we cover what is left: which length to choose, the buttons under the result, and the QR box. The examples again use the <strong>demonstration dice</strong> (<code>123456</code> repeated).</p>
+<h2 id="12-or-24-words"><a class="header" href="#12-or-24-words">12 or 24 words</a></h2>
+<p>The <strong>Seed length</strong> menu offers "12 words (128 bits) — 50 dice rolls" and "24 words (256 bits) — 99 dice rolls".</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-03-seed-length-menu.png" alt="Figure 13.1. The Seed length menu, with both choices shown. The Ethereum tool has the same menu." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 13.1.</strong> <em>The Seed length menu, with both choices shown. The Ethereum tool has the same menu.</em></p>
+</figcaption>
+</figure>
+<p>Chapter 3 showed that both are sound. <strong>Twelve words</strong> from 50 honest, private rolls already reach the 128-bit ceiling set by the keys themselves. <strong>Twenty-four words</strong>, made from 99 rolls, hold 256 bits. That does not lift the wallet above the 128-bit ceiling, but it keeps the seed itself well clear of it: in theory, a quantum search for the seed would halve the bits it faces, leaving 24 words at about 128 and 12 words at about 64 (chapter 3).<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup> The cost is twice the work at every step where people make mistakes.</p>
+<p><strong>Our suggestion:</strong> if you are unsure, 12 words are enough. Choose 24 if you want the margin and will do the extra work with the same care. A careless 24-word backup is worth less than a careful 12-word one, because it may not restore at all. Either way, make sure your hardware wallet accepts that length.</p>
+<h2 id="rolls-in-words-out"><a class="header" href="#rolls-in-words-out">Rolls in, words out</a></h2>
+<p>Type your rolls into the <strong>Dice rolls</strong> box as digits from 1 to 6. Spaces and line breaks are ignored; anything else, including a 0 or a 7, turns the counter red and keeps the <strong>Generate master seed</strong> button off until you remove it. The button turns on once the counter reaches 50 (or 99); extra rolls are accepted and change the result (chapter 5).<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<p>Press <strong>Generate master seed</strong> and the result appears:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-07-dice-result-words-entropy.png" alt="Figure 13.2. The result of the 50 demonstration rolls: twelve numbered word boxes, Entropy (hex), the full phrase on one line, the Use in section 2 button, and " loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 13.2.</strong> <em>The result of the 50 demonstration rolls: twelve numbered word boxes, Entropy (hex), the full phrase on one line, the Use in section 2 button, and the warning under the words. Demonstration only.</em></p>
+</figcaption>
+</figure>
+<p>The <strong>word boxes</strong> show the words numbered, so you copy them in order. <strong>Entropy (hex)</strong> is the randomness itself, 32 characters for 12 words or 64 for 24 (chapter 3). It is your seed in another form, as secret as the words, and you don't need to write it down: the words carry all of it. <strong>Full phrase (space separated)</strong> is the same words on one line, the form other tools expect. With 24 words the result looks the same, only longer:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-19-dice-24-words-99-rolls.png" alt="Figure 13.3. The 99 demonstration rolls: 24 numbered words, from few to bubble, and a 64-character Entropy (hex). Demonstration only." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 13.3.</strong> <em>The 99 demonstration rolls: 24 numbered words, from <code>few</code> to <code>bubble</code>, and a 64-character Entropy (hex). Demonstration only.</em></p>
+</figcaption>
+</figure>
+<h2 id="use-in-section-2"><a class="header" href="#use-in-section-2">Use in section 2</a></h2>
+<p><strong>Use in section 2</strong> puts the phrase straight into section 2 of the same page, without the clipboard.<sup class="footnote-reference" id="fr-4-2"><a href="#footnote-4">4</a></sup> The tools have no button that copies the words, on purpose. The clipboard, the computer's short-term memory for copy and paste, can remember more than the last item. On Windows, clipboard history can keep up to 25 entries until you restart the computer.<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> Copying something harmless does not remove the words from that list; only restarting the computer clears it.</p>
+<h2 id="the-qr-box"><a class="header" href="#the-qr-box">The QR box</a></h2>
+<p>Click the words or the full phrase, and a box opens in the top right corner with the phrase as a QR code. Click again, or press <strong>Close</strong>, to hide it. The Bitcoin tool shows a <strong>Standard SeedQR</strong>; the Ethereum tool shows the words as plain text.<sup class="footnote-reference" id="fr-4-3"><a href="#footnote-4">4</a></sup></p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-10-qr-popup-demo-phrase-caution.png" alt="Figure 13.4. The Bitcoin tool's QR box for the demonstration phrase, as a Standard SeedQR, with its red caution. The Ethereum tool's box looks the same but hold" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 13.4.</strong> <em>The Bitcoin tool's QR box for the demonstration phrase, as a Standard SeedQR, with its red caution. The Ethereum tool's box looks the same but holds the plain words. Demonstration only.</em></p>
+</figcaption>
+</figure>
+<p>The QR code is used to load the seed into a hardware wallet that has a camera, such as Specter DIY (see chapter 15). A QR code of your mnemonic seed is as good as the seed itself, and anyone who sees or photographs it can take your funds.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> Open it only on the offline computer, never let a phone or any connected device see it, and close it as soon as the scan is done. If you want a picture of it as a backup, use only a camera with no Wi-Fi or other connection, and handle its images only on an offline computer. Treat the camera's memory card like the seed itself.</p>
+<h2 id="write-it-down-then-check-it"><a class="header" href="#write-it-down-then-check-it">Write it down, then check it</a></h2>
+<p>Two things matter now: write the words by hand, and confirm them in your companion app and hardware wallet before you trust them with real funds.<sup class="footnote-reference" id="fr-4-4"><a href="#footnote-4">4</a></sup></p>
+<p><strong>Make your first copy by hand</strong>, in order, on paper or metal, never as a screenshot, in a note app or on a phone. Other offline backups, such as an encrypted USB stick or a disc, are in chapter 20. If you also want a photo, use only a camera with no Wi-Fi or other connection, as for the QR code above. SparkCat shows why. Number the lines, write each word in full, read the list back against the screen, and check every word against the official BIP39 word list.</p>
+<p><strong>Check the words, not the rolls</strong>, in your companion app and hardware wallet. Other tools turn dice into words differently, so the same rolls give different words there (chapter 5).<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></p>
+<div class="note test">
+<p class="note-title">Test it: check the words in a second tool</p>
+<p>On the offline computer. Practise first with the demonstration phrase.</p>
+<ol>
+<li>Ian Coleman's BIP39 tool is a single file, <code>bip39-standalone.html</code>, which its GitHub page tells you to download and "Open the file in a browser by double clicking it."<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup> Carry it across and open it as in chapter 12.</li>
+<li>Type your words <strong>from your paper</strong>, not from the screen, into its <strong>BIP39 Mnemonic</strong> box. That checks the phrase and your paper at the same time.</li>
+<li>It should accept the phrase without an error. If not, compare the paper with the screen, word by word.</li>
+</ol>
+<p>Section 2 adds the deeper check: the same words must give the same fingerprint and addresses in both tools (chapters 14 and 16), and your wallet must show them too (chapters 15 and 18).</p>
+</div>
+<p>When you are done, close the tool and the browser, restart the computer if you copied anything, and make sure nothing was saved.</p>
+<h2 id="what-ai-changes-here"><a class="header" href="#what-ai-changes-here">What AI changes here</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>SparkCat used software that reads text in images to search whole galleries automatically.<sup class="footnote-reference" id="fr-1-3"><a href="#footnote-1">1</a></sup> Reading images by machine is now cheap and good, so every photo of a seed is easier to find, wherever it is stored. Never show your words or the QR code to an AI to ask whether they are right, whether as a photo or typed into a chatbot. The check belongs offline.</p>
+</div>
+<div class="note off">
+<p class="note-title">Offline only</p>
+<p>Type real rolls, see real words and open the QR box only in the checked tools, on a computer that never goes online.</p>
+</div>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>Section 1 is the <strong>same in both tools</strong>; only the QR format differs.</li>
+<li><strong>12 words</strong> are enough; <strong>24</strong> add margin at twice the work. If unsure, 12 careful words.</li>
+<li>The result shows one secret three ways: <strong>word boxes</strong>, <strong>Entropy (hex)</strong> and <strong>Full phrase</strong>.</li>
+<li><strong>Use in section 2</strong> fills section 2 without the clipboard; the tools have no button that copies the words. Don't copy them yourself: Windows clipboard history keeps copies until you restart.</li>
+<li>The <strong>QR box</strong> is only for scanning into a hardware wallet. A QR code of your words is your words.</li>
+<li><strong>Write the words by hand</strong>; a photo only with a camera that has no connection; check the <strong>words, not the rolls</strong>, in a second tool, typed from your paper.</li>
+</ul>
+<p>Next, chapter 14 takes your words into section 2 of the Bitcoin tool; for Ethereum, see chapter 16.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Dmitry Kalinin and Sergey Puzan, "Take my money: OCR crypto stealers in Google Play and App Store", Securelist (Kaspersky), 5 February 2025, <a href="https://securelist.com/sparkcat-stealer-in-app-store-and-google-play/115385/">https://securelist.com/sparkcat-stealer-in-app-store-and-google-play/115385/</a> : the malware uses optical character recognition to "recognize text it found in images inside the gallery" and sends matching images to the attackers; its target is crypto wallet recovery phrases; it is "the first time a stealer had been found in Apple's App Store"; the infected Google Play apps had "been downloaded more than 242,000 times"; one of them, ComeCome, is a "food delivery app in the UAE and Indonesia", infected on both Android and iOS; it asked for gallery access when the user opened the support chat; "SparkCat has been active since March 2024." Kaspersky, press release "Kaspersky discovers new crypto-stealing Trojan in AppStore and Google Play", 5 February 2025, <a href="https://www.kaspersky.com/about/press-releases/kaspersky-discovers-new-crypto-stealing-trojan-in-appstore-and-google-play">https://www.kaspersky.com/about/press-releases/kaspersky-discovers-new-crypto-stealing-trojan-in-appstore-and-google-play</a> : "In Google Play, these apps have been downloaded over 242,000 times."; "since at least March 2024". The Kaspersky blog (note 2) rounds it to "almost 250,000". <a href="#fr-1-1">↩</a> <a href="#fr-1-2">↩2</a> <a href="#fr-1-3">↩3</a></p>
+</li>
+<li id="footnote-2">
+<p>Kaspersky Team, "SparkCat trojan stealer infiltrates App Store and Google Play, steals data from photos", Kaspersky official blog, 7 February 2025, <a href="https://www.kaspersky.com/blog/ios-android-ocr-stealer-sparkcat/52980/">https://www.kaspersky.com/blog/ios-android-ocr-stealer-sparkcat/52980/</a> : "almost 250,000 downloads of infected apps from Google Play alone"; "this marks the first time a stealer Trojan has been detected in the App Store"; "Storing documents, passwords, banking data, or photos of seed phrases in your smartphone's gallery is highly unsafe". The blog also advises that once a wallet's seed phrase is compromised, the owner should create a new wallet and move the funds. <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Chapter 3, "Look closer: what about quantum computers?", and chapter 3, notes 4 and 5 (NIST SP 800-131A Rev. 3, initial public draft, October 2024; NIST IR 8547, October 2026). The halving is the theoretical effect of Grover's algorithm; NIST writes about encryption keys, not seeds, as chapter 3 says. <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>Everything in this chapter can be checked in <code>offline_seed_tool_btc.html</code>: section 1, lines 315–355, generating from dice, lines 1020–1035, and the QR box, lines 1327–1420; and in <code>offline_seed_tool_eth.html</code>: section 1, lines 324–365, generating, lines 1475–1489, and the QR box, lines 1912–2005. <a href="#fr-4-1">↩</a> <a href="#fr-4-2">↩2</a> <a href="#fr-4-3">↩3</a> <a href="#fr-4-4">↩4</a></p>
+</li>
+<li id="footnote-5">
+<p>Microsoft Support, "Using the clipboard" (applies to Windows 11 and Windows 10), <a href="https://support.microsoft.com/en-us/windows/apps/using-the-clipboard">https://support.microsoft.com/en-us/windows/apps/using-the-clipboard</a> : "Your clipboard history is limited to 25 copied entries."; "Clipboard history gets cleared each time you restart your PC, except for the items you've pinned."; under Settings &gt; System &gt; Clipboard, "In the Clear clipboard data area, select Clear."; the history opens with the Windows logo key and V; "The sync feature is tied to your Microsoft account or your work account" (the option "Clipboard history across your devices"). <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>SeedSigner, "SeedQR Format Specification", <a href="https://github.com/SeedSigner/seedsigner/blob/main/docs/seed_qr/README.md">https://github.com/SeedSigner/seedsigner/blob/main/docs/seed_qr/README.md</a> , caption of its example photo: "Obviously this SeedQR is just for demonstration purposes; never photograph your SeedQRs!" See chapter 7, note 14. That Specter DIY scans SeedQR: chapter 15 gives the source. <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>Ian Coleman, "BIP39 – Mnemonic Code" tool, version 0.5.6, source code: <code>src/js/entropy.js</code> and <code>src/js/index.js</code>. See chapter 5, note 4. <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>Ian Coleman, <code>bip39</code> repository on GitHub, README, section "Standalone offline version", <a href="https://github.com/iancoleman/bip39">https://github.com/iancoleman/bip39</a> : "Download <code>bip39-standalone.html</code> from the releases."; "Open the file in a browser by double clicking it." The README gives no checksum or signature for the file; check the releases page for what is offered at the time of download. <a href="#fr-8-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch12-getting-set-up.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch14-verifying-a-wallet.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch12-getting-set-up.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch14-verifying-a-wallet.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

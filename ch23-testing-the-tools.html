@@ -1,0 +1,278 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 23. Testing the tools - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-23-testing-the-tools"><a class="header" href="#chapter-23-testing-the-tools">Chapter 23. Testing the tools</a></h1>
+<p>At the end of your last driving lesson, the instructor gets out of the car. The car is the same as it was. What has changed is you: you know what every pedal and mirror is for, and you no longer need someone beside you to say so.</p>
+<p>This guide began with the one thing you can't fix later: the randomness of your seed (chapter 1). Since then you have seen how randomness fails (chapter 2) and how to make your own with dice (chapter 5). You have followed it from dice to words, from words to keys, and from keys to the addresses your wallet shows (chapters 6 to 10). You have set up a quiet place (chapter 11), checked the tools (chapter 12), and used them beside Sparrow, a hardware signer and a Trezor (chapters 13 to 18). And you have a routine and a checklist to put it all into practice (chapters 21 and 22).</p>
+<h2 id="how-the-tools-were-checked"><a class="header" href="#how-the-tools-were-checked">How the tools were checked</a></h2>
+<p>The tools did not reach you untried. Each piece of their cryptography was checked against the test values published in its own standard. Whole wallets were checked against two widely used code libraries written by other people: bitcoinjs-lib for Bitcoin, and ethers for Ethereum.</p>
+<p>Then came a documented check, on 20 November 2026. Twenty throwaway phrases, made from random dice in Chrome with the network switched off, half of them with a passphrase, went through both tools and through Ian Coleman's tool. Both tools gave the same words from the same rolls, and the same fingerprint. For each phrase, the first five receive and five change addresses for Bitcoin, and the first five Ethereum addresses, matched Ian Coleman's tool. That made 340 comparisons, and all 340 matched. The multisig tool of chapter 19, which came later, was checked in the same spirit: against the published sortedmulti and descriptor-checksum test values, against two libraries, embit and bitcoinjs-lib, for every setup from 1-of-2 to 5-of-5, and by hand in Sparrow and on Specter DIY.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> Results were also compared, across several test phrases, with three more separately written tools: the bitcoiner.guide Seed Tool, EntropyLab and a browser version of Specter DIY. Fingerprints, extended keys, descriptor checksums and addresses always matched.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<h2 id="test-the-tools-yourself"><a class="header" href="#test-the-tools-yourself">Test the tools yourself</a></h2>
+<p>You can repeat a small version of that check. You need a <strong>throwaway phrase</strong>: a recovery phrase made only to test something. It is a real, valid phrase, but it never holds money, so nothing is lost if anyone sees it. Making one costs nothing and is recorded nowhere. There is no account to open, because a wallet is only what the words work out (chapters 8 and 20).</p>
+<div class="note test">
+<p class="note-title">Test it: one throwaway phrase, checked three ways</p>
+<p>On the offline computer, in your browser, with the tools and Ian Coleman's tool downloaded and checked as in chapters 12 and 13.</p>
+<ol>
+<li>Roll real dice into section 1 of the Bitcoin tool, 50 times, and press <strong>Generate master seed</strong>. These words are your throwaway phrase.</li>
+<li>Press <strong>Use in section 2</strong>, then <strong>Derive wallet details</strong>. Note the fingerprint and the first three receive addresses.</li>
+<li>Type the same words into section 2 of the Ethereum tool and press <strong>Derive wallet details</strong>. The fingerprint must be the same. Note account #1 to #3.</li>
+<li>Type the words into Ian Coleman's tool. Its BIP84 addresses must match your Bitcoin notes (chapter 14), and its Ethereum addresses your Ethereum notes (chapter 16).</li>
+</ol>
+<p>Then throw the phrase away. Never send anything to it, and never use it as a real wallet.</p>
+</div>
+<h2 id="harden-your-own-setup"><a class="header" href="#harden-your-own-setup">Harden your own setup</a></h2>
+<p>The randomness behind your seed no longer has to be taken on trust. You now have the tools to make randomness yourself, test it independently, and know what every key and address rests on.</p>
+<p>Begin with the security checklist and close any gaps it reveals. Before any amount you care about goes in, run the full test routine and check your backups every few months.</p>
+<p>Test before you trust.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Tests of the multisig tool, 3 and 4 December 2026: the BIP383 <code>sortedmulti</code> test vector with xpubs and the BIP380 checksum vector; 20 wallets from 1-of-2 to 5-of-5 compared with embit (530 checks) and bitcoinjs-lib (948 checks), with no mismatches; an outside reviewer's 36 random setups against embit, also in Firefox; and tests in Sparrow and on Specter DIY, all passed. See chapter 19, note 12. <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>Published test values the tools can be checked against: the NIST examples for SHA-256 and SHA-512, RFC 4231 for HMAC-SHA512, BIP39's test values, BIP32's test vectors, BIP84's addresses, BIP380's descriptor checksum and EIP-55's examples; independent libraries: bitcoinjs-lib and ethers. Other tools for comparison: Ian Coleman's BIP39 tool, <a href="https://github.com/iancoleman/bip39">https://github.com/iancoleman/bip39</a> (chapter 13, note 8); the bitcoiner.guide Seed Tool, <a href="https://github.com/BitcoinQnA/seedtool">https://github.com/BitcoinQnA/seedtool</a> (Appendix A, note 5), Bitcoin only; EntropyLab, <a href="https://entropylab.online">https://entropylab.online</a> , Bitcoin only; a browser version of Specter DIY, <a href="https://try.clavastack.com">https://try.clavastack.com</a> , whose operator is not confirmed (Specter DIY's own code: <a href="https://github.com/cryptoadvance/specter-diy">https://github.com/cryptoadvance/specter-diy</a> , chapter 15, note 1). The last two are websites: if you try them, use the public test phrase only. Never type a real seed into any website. <a href="#fr-2-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch22-a-security-checklist.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-a-why-the-tools-are-so-small.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch22-a-security-checklist.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-a-why-the-tools-are-so-small.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

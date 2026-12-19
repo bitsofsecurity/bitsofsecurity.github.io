@@ -1,0 +1,384 @@
+<!DOCTYPE HTML>
+<html lang="en" class="quiet-paper sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Chapter 1. The one thing you can&#x27;t fix later - Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/quiet-paper.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "quiet-paper";
+            const default_dark_theme = "quiet-paper";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('quiet-paper')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <!-- One-click switch between the two designs (author, 18 Dec 2026). mdBook's own
+                             theme menu stays in the page, hidden, because book.js expects it. -->
+                        <button id="theme-toggle" class="icon-button" type="button" title="Switch light / dark" aria-label="Switch light / dark">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu" hidden>
+                            <li role="none"><button role="menuitem" class="theme" id="quiet-paper">Quiet paper</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Bits of Security: A Practical Guide to Randomness, Seeds and Wallets</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="chapter-1-the-one-thing-you-cant-fix-later"><a class="header" href="#chapter-1-the-one-thing-you-cant-fix-later">Chapter 1. The one thing you can't fix later</a></h1>
+<p>Think about a house. Over the years you can repaint it, rewire it, replace the windows and change every lock on every door. If the roof leaks, you fix the roof. Almost everything about a house can be improved after it is built.</p>
+<p>Almost everything. The foundation is the exception. It is poured first, before anything else exists, and everything else rests on it. Once the walls are up, you cannot swap it for a better one. If the foundation was poured badly, the only real fix is to build again somewhere else and move in.</p>
+<p>Your crypto wallet has a foundation too. It is the <strong>seed</strong>: the secret from which every key and every address in your wallet is worked out. You probably know it as your <strong>seed phrase</strong> (also called a recovery phrase): the 12 or 24 words you were told to write down when you set up the wallet. We will look at exactly how words turn into a seed in chapter 7. For now, what matters is this: the words stand for a large random number, and that number is the foundation.</p>
+<p>Like a house, a wallet can be improved after it is built. You can update your hardware wallet's software. You can move to a different wallet app. You can add a passphrase. You can store your backup in a safer place. All of these are worth doing. But none of them changes the seed. If the number behind your words was not random enough when it was made, it stays that way. No update can make it more random afterwards. The only fix is the house-builder's fix: make a new seed, and move your funds to it.</p>
+<p>Of everything in your security setup, the randomness of your seed is the one thing you cannot repair later. It is also the one thing most people never look at.</p>
+<h2 id="this-is-not-a-theoretical-worry"><a class="header" href="#this-is-not-a-theoretical-worry">This is not a theoretical worry</a></h2>
+<p>In July 2026 this happened to owners of Coldcard hardware wallets, made by the company Coinkite. A flaw in some versions of the device's software meant that seeds created on those devices were far less random than they should have been, and attackers began emptying wallets. A software update could fix the device, but not the seeds it had already made. Those could only be replaced.<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup></p>
+<p>Think of the house again. The device could be fixed. The seeds it had already made could not. Chapter 2 tells the full story, along with four earlier cases where wallets were made with too little randomness.</p>
+<h2 id="why-almost-nobody-looks"><a class="header" href="#why-almost-nobody-looks">Why almost nobody looks</a></h2>
+<p>If the seed matters this much, why do so few people ever think about it?</p>
+<p>Because good wallets are designed so that you don't have to. When you set one up, it makes the seed for you, quietly, in a fraction of a second. You never see the random number. You see twelve or twenty-four ordinary English words and an instruction: write these down and keep them safe.</p>
+<p>That instruction is correct, and it is about all most guides ever say. It tells you how to <em>keep</em> your seed. It says nothing about how your seed was <em>made</em>, or whether it was made well. And from the outside you cannot tell. A seed made with far too little randomness produces words that look exactly as ordinary as a good one. There is no warning light.</p>
+<p>So most people trust the machine that made their seed, without knowing they are trusting it. Usually that trust is deserved. Chapter 2 shows what happens when it is not.</p>
+<h2 id="what-ai-changes-and-what-it-doesnt"><a class="header" href="#what-ai-changes-and-what-it-doesnt">What AI changes, and what it doesn't</a></h2>
+<div class="note ai">
+<p class="note-title">What AI changes here</p>
+<p>This is the first of a box you will see in every chapter where it applies. Each one says, briefly and with sources, what artificial intelligence changes about the topic in front of you, and what it does not.</p>
+</div>
+<p>There are two halves to this, and you need both.</p>
+<p><strong>What AI does not change.</strong> A seed that is properly random cannot be guessed, by a person, by a computer, or by an AI. A 12-word seed is chosen from about 3.4 × 10^38 possibilities (that is 2^128, a number we unpack in chapter 3). An AI is very good at learning patterns. A properly random number has no pattern to learn. No amount of cleverness gets around that, and you should be suspicious of anyone who says otherwise.</p>
+<p><strong>What AI can change.</strong> Many secrets are not properly random. People choose passwords, passphrases and "memorable" phrases, and people are predictable. AI is good at learning how they choose. In 2023, researchers at ETH Zürich trained a language model, PassGPT, on leaked passwords and reported that it guesses 20% more previously unseen passwords than earlier generative models.<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup> Chapters 3 and 4 return to this, because it matters for passphrases.</p>
+<p>Machines can be flawed too, and AI may help people find the flaws. After the Coldcard incident, Ledger's chief technology officer, Charles Guillemet, said the flaw had sat in public code for more than five years "until, reportedly, an adversary used AI to find it".<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup> Notice the word <em>reportedly</em>. As ForkLog reported a day later, "there is no public evidence that attackers actually used artificial intelligence."<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup> That distinction matters, and we will keep it every time AI comes up: what is known, what is suspected, and what is only feared.</p>
+<p>Put the two halves together and you reach the point of this section. The gap between <em>random</em> and <em>looks random</em> has always mattered. As finding patterns and flaws gets cheaper, it matters more.</p>
+<h2 id="the-answer-make-it-yourself-and-test-it"><a class="header" href="#the-answer-make-it-yourself-and-test-it">The answer: make it yourself, and test it</a></h2>
+<p>If you can't see whether your seed was made well, there is a simple way out: make the randomness yourself, in a way you <em>can</em> see.</p>
+<p>The method used here is ordinary six-sided dice. You roll a die, type the number, and repeat: 50 times for a 12-word seed, 99 times for a 24-word seed. Every roll is something you watched happen. You do not have to trust a chip, a manufacturer or a piece of software to have done this part correctly. Chapter 5 shows the whole process, roll by roll, and explains why 50 rolls is enough.</p>
+<p>The affected seeds were left with about 40 or 72 bits of randomness, far short of the 128 bits a seed needs. This chapter explains why 128, in "Why '128 bits'", and chapter 3 shows how big the gap is. A seed made from 50 private dice rolls carries about 129 bits whatever the device does (chapter 5). We come back to that in chapter 2.</p>
+<p>Dice make the randomness. They do not make everything else safe. A tool could have a bug. You could mistype a word. A wallet could use a different setting from the one you expect. So there is a first principle, and it applies to every step, from the dice to the final transaction:</p>
+<p><strong>Test before you trust.</strong></p>
+<p>Everything is a test until you set up the final version. And the final version is just your last test, repeated with real funds.</p>
+<p>In practice this means you confirm every real seed in your wallet itself, and check it again in a second, independent tool, you send a small amount before a large one, and you restore your wallet from your backup before you rely on that backup. It also means you test any instruction before you follow it for real, including a command an AI assistant gives you. Each chapter where something can be tested has a box like this one:</p>
+<div class="note test">
+<p class="note-title">Test it</p>
+<p>A short, concrete check you can do yourself, with the result you should expect to see.</p>
+</div>
+<p>Chapter 21 gathers all the tests into one routine.</p>
+<h2 id="why-128-bits"><a class="header" href="#why-128-bits">Why "128 bits"</a></h2>
+<p>One number comes up again and again in this guide: 128 bits. Here is the short version of what it means.</p>
+<p>Randomness is measured in <strong>bits</strong>. One bit is the randomness in one fair coin toss: heads or tails, two possibilities. Two bits give four possibilities, three give eight, and each extra bit doubles the count. The amount of randomness in something is called its <strong>entropy</strong>, and it is counted in bits.</p>
+<p>A 12-word seed holds 128 bits of entropy. That is 128 coin tosses' worth, or 2^128 possible seeds.</p>
+<p>A 24-word seed holds 256 bits. You might expect that to be twice as strong. It isn't, quite, and the reason is not obvious. The keys that actually control your coins, on both Bitcoin and Ethereum, are built on a kind of mathematics that has a known shortcut for attackers. Even with that shortcut, breaking one key would take about 2^128 steps.<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> So whether you start with 128 bits or 256, the security you end up with is about 128 bits. The extra randomness of 24 words adds a margin; it does not double the strength.</p>
+<p>Chapter 3 explains what 128 bits means and how big a number it is. Chapter 6 explains where the 128-bit ceiling comes from.</p>
+<h2 id="a-first-look-at-the-tools"><a class="header" href="#a-first-look-at-the-tools">A first look at the tools</a></h2>
+<p>This guide exists to introduce three tools: one for Bitcoin, one for Ethereum, and a third for Bitcoin wallets that need more than one key to spend, called multisig. Each is a single file that you open in a web browser. They do two jobs:</p>
+<ol>
+<li><strong>Turn dice rolls into a seed phrase.</strong> You type your rolls, and the tool gives you the 12 or 24 words.</li>
+<li><strong>Show you what a seed produces.</strong> You type a seed phrase (and a passphrase, if you use one), and the tool shows the keys and addresses that phrase leads to, so you can check them against your real wallet.</li>
+</ol>
+<p>Here is the Bitcoin tool:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/btc-01-top-section1-demo-dice.png" alt="Figure 1.1. The Bitcoin tool. Section 1 is filled with demonstration rolls (123456 repeated, 50 rolls). These are not random and must never be used for a real s" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 1.1.</strong> <em>The Bitcoin tool. Section 1 is filled with demonstration rolls (<code>123456</code> repeated, 50 rolls). These are not random and must never be used for a real seed. The counter shows "50 / 50 rolls", and the tool has turned the rolls into 12 words.</em></p>
+</figcaption>
+</figure>
+<p>The words in Figure 1.1 are <code>unveil nice picture region tragic fault cream strike tourist control recipe tourist</code>. Underneath them, the tool shows the same randomness as a raw number, labelled <strong>Entropy (hex)</strong>: <code>ee72ae915a4e6ea7ccbeb8e5e5eecef2</code>. Hex is a compact way of writing numbers that we explain in chapter 3. Every field on this page has a job, and by Part V you will know what each one is and why it is there.</p>
+<p>And here is the Ethereum tool:</p>
+<figure class="screenshot">
+<div class="shot"><img src="screenshots/templates/eth-01-top-section2-test-phrase.png" alt="Figure 1.2. The Ethereum tool. Section 1 (dice) is empty. Section 2 has been given the public test phrase, and the tool shows the first Ethereum address it lead" loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 1.2.</strong> <em>The Ethereum tool. Section 1 (dice) is empty. Section 2 has been given the public test phrase, and the tool shows the first Ethereum address it leads to.</em></p>
+</figcaption>
+</figure>
+<p>The large value at the bottom, <code>0x9858EfFD232B4033E47d90003D41EC34EcaEda94</code>, is the first address of the test phrase. Type the same phrase into an Ethereum wallet and that is the address it will show you. If the wallet shows a different address, then the phrase or the passphrase is not the same. That is the tool's main purpose after the dice: to let you check that your wallet is the wallet you think it is.</p>
+<p>The Bitcoin and Ethereum tools work the same way underneath. The same dice rolls give the same words in both. What follows from the words is where Bitcoin and Ethereum go their separate ways, and Parts V and VI take each tool field by field. The multisig tool builds on the Bitcoin tool, and chapter 19 takes it field by field.</p>
+<figure class="diagram">
+<div class="shot"><img src="diagrams/d01-journey.svg" alt="Figure 1.3. From dice to address: the journey the chapters follow. Each step is worked out from the one before. Only the first step is random." loading="lazy"></div>
+<figcaption>
+<p><strong>Figure 1.3.</strong> <em>From dice to address: the journey the chapters follow. Each step is worked out from the one before. Only the first step is random.</em></p>
+</figcaption>
+</figure>
+<p>Figure 1.3 is the map for most of the chapters ahead. Dice give randomness (chapter 5). Randomness is measured as entropy (chapter 3). Entropy becomes words (chapter 7). Words, together with an optional passphrase, become the seed (chapters 7 and 9). The seed becomes a tree of keys (chapters 8 and 10), and the keys become the addresses you send and receive with (chapters 10 and 16). In the Bitcoin and Ethereum tools, section 1 covers the first half of the journey and section 2 covers the second.</p>
+<p>Notice the line under the title: only the first step is random. Everything after it is arithmetic, done the same way by every correct wallet. That is why the first step is the one that matters most, and why it is the one you should be able to see.</p>
+<h3 id="two-example-sets"><a class="header" href="#two-example-sets">Two example sets</a></h3>
+<p>You have now seen two different phrases, and it is important not to mix them up. Every example uses one of exactly two sets of values, and only these two.</p>
+<p><strong>The demonstration dice.</strong> The rolls <code>123456</code>, repeated until there are 50 of them (or 99, for 24 words). They appear only where we show how dice become words, in section 1 of the tools. They are obviously not random, which is the point: you can see at a glance that they are an example. They produce their own phrase, the <code>unveil nice picture …</code> phrase you saw in Figure 1.1. That phrase is printed here, so it is public, and it must never be used for real funds. Chapter 5 works through it step by step.</p>
+<p><strong>The public test phrase.</strong> <code>abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about</code>. This is a standard test phrase, published in the test values of the BIP39 and BIP84 standards and known to everyone who works with wallets. It is a different phrase from the one the dice made. It is used for everything from chapter 6 onwards, because you can type it into the tools, or into a wallet, and see exactly the values printed here. It must never hold funds. Anyone can type it in, and people do: chapter 15 shows strangers' transactions appearing on it.</p>
+<p>Whenever you see either of these, you are looking at an example. Nothing else is ever used. You will never be asked for your own seed, and you should never give it to anyone, including a guide, a website or an AI.</p>
+<h3 id="how-to-use-the-tools-in-a-real-setup"><a class="header" href="#how-to-use-the-tools-in-a-real-setup">How to use the tools in a real setup</a></h3>
+<p>The screenshots here are pictures, with fixed example values. The text itself contains no working tool. When you use the tools for real, three rules apply, and you will see them repeated often:</p>
+<div class="note off">
+<p class="note-title">Offline only</p>
+<p>Use the tools only from the file you downloaded, after checking its checksum (a fingerprint of the file that shows it is the genuine, unaltered version), and only on an <strong>offline computer</strong>: one that has never been online and never will be. Never type a real seed into a computer that is connected to the internet.</p>
+</div>
+<p>Chapter 11 describes the offline computer, which we call "a quiet place", and shows how to make sure it is offline. Chapter 12 shows how to download the tools and check that you have the right file.</p>
+<p>To keep the examples concrete, this guide uses a small set of reference tools throughout: Sparrow as the Bitcoin wallet on your computer, Specter DIY and Trezor as hardware wallets that keep the keys and sign, and Ian Coleman's BIP39 tool as a second, independent checker. Other wallets that follow the same standards work the same way, but the steps and screenshots show these. Whichever you use, the seed comes from your own dice: a hardware wallet is there to sign, not to make your seed.</p>
+<h2 id="how-the-chapters-are-laid-out"><a class="header" href="#how-the-chapters-are-laid-out">How the chapters are laid out</a></h2>
+<ul>
+<li><strong>Part I: Why randomness is the foundation</strong> (chapters 1 and 2)</li>
+<li><strong>Part II: Entropy</strong> (chapters 3 to 5)</li>
+<li><strong>Part III: From randomness to wallets</strong> (chapters 6 to 10)</li>
+<li><strong>Part IV: The offline computer and the tools</strong> (chapters 11 to 13)</li>
+<li><strong>Part V: The Bitcoin tool</strong> (chapters 14 and 15)</li>
+<li><strong>Part VI: The Ethereum tool</strong> (chapters 16 to 18)</li>
+<li><strong>Part VII: Putting it into practice</strong> (chapters 19 to 22)</li>
+<li><strong>Part VIII: Under the hood</strong> (chapter 23)</li>
+</ul>
+<p>Appendix A explains why the tools are so small, and Appendix B walks through their code. Three boxes repeat throughout: <strong>What AI changes here</strong>, <strong>Test it</strong> and <strong>Offline only</strong>.</p>
+<h2 id="the-limits"><a class="header" href="#the-limits">The limits</a></h2>
+<p>Before you rely on anything here, you should know exactly what the tools are, and what they are not.</p>
+<p>The tools' cryptography is hand-written: it was written from scratch, with AI, rather than taken from the large, widely used code libraries that most wallet software is built on. That is part of what keeps each tool to a single file you can read. It also means the code has not had the many eyes that a widely used library has had.</p>
+<p>What has been done is testing. Each piece of the cryptography was checked against the published test values in its own specification, and whole wallets were checked against independent code libraries. The Bitcoin and Ethereum tools' results were also cross-checked against four separately written tools: Ian Coleman's BIP39 tool, the bitcoiner.guide Seed Tool, EntropyLab, and a browser version of Specter DIY.<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup></p>
+<p>What has not been done is an audit. <strong>Nobody other than the AI that wrote the code has reviewed it.</strong> Passing every published test is strong evidence that the arithmetic is right. It is not proof that the tools have no mistakes, and it is not a security review. The tools carry the same warning at the bottom of the page.</p>
+<p>That is exactly why the first principle is test before you trust. It is advisable to not rely on these types of tools alone. Confirm every real seed in a companion software wallet or hardware wallet before you send funds to it.</p>
+<p>Finally: this guide is education, not financial or legal advice. Wherever a procedure is described, preventing the loss of your funds comes before everything else. If a step is unclear, stop, and test with the public test phrase first.</p>
+<h2 id="what-you-now-know"><a class="header" href="#what-you-now-know">What you now know</a></h2>
+<ul>
+<li>The <strong>randomness of your seed</strong> is the foundation of your wallet. Everything else can be improved later; the seed's randomness cannot. A weak seed can only be replaced, by making a new one and moving the funds.</li>
+<li>You cannot tell a weak seed from a good one by looking at the words. Most people never look at how their seed was made.</li>
+<li><strong>AI does not weaken a properly random seed.</strong> It may make it cheaper to guess what people choose, and to find flaws in the machines that make seeds.</li>
+<li>The answer is to <strong>make the randomness yourself, with dice</strong>, and to <strong>test before you trust</strong>.</li>
+<li>A 12-word seed holds <strong>128 bits</strong> of randomness, and even a 24-word seed gives about 128 bits of security.</li>
+<li>The three tools turn dice into words, and show the keys and addresses a phrase leads to. Real use is only from the downloaded file, checksum checked, on an offline computer.</li>
+<li>Every example uses one of two sets: the <strong>demonstration dice</strong> and the <strong>public test phrase</strong>. Neither may ever hold funds.</li>
+</ul>
+<p>In the Bitcoin and Ethereum tools, this chapter leads to the first box on the page, <strong>Seed length</strong>, with its two choices, "12 words (128 bits) — 50 dice rolls" and "24 words (256 bits) — 99 dice rolls". By chapter 5 you will know what every part of those two lines means.</p>
+<hr />
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>All sources were checked on 2 December 2026.</p>
+<hr>
+<ol class="footnote-definition"><li id="footnote-1">
+<p>Coinkite, "Coldcard Security Advisory", published 30 July 2026, updated 1 August 2026, for the affected devices and firmware. <a href="https://blog.coinkite.com/coldcard-mk3-seed-generation-warning/">https://blog.coinkite.com/coldcard-mk3-seed-generation-warning/</a> <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>Javier Rando, Fernando Perez-Cruz and Briland Hitaj, "PassGPT: Password Modeling and (Guided) Generation with Large Language Models", ETH Zürich, arXiv:2306.01545, June 2023. <a href="https://arxiv.org/abs/2306.01545">https://arxiv.org/abs/2306.01545</a> <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>Jason Nelson, "Ledger Says Coldcard Exploit Shows Bitcoin Wallet Security Must Adapt to AI", Decrypt, 4 August 2026. <a href="https://decrypt.co/374914/ledger-coldcard-exploit-bitcoin-wallet-security-ai">https://decrypt.co/374914/ledger-coldcard-exploit-bitcoin-wallet-security-ai</a> <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>ForkLog, "Ledger Warns of AI Risks Following Coldcard Exploit", 5 August 2026. <a href="https://forklog.com/en/ledger-warns-of-ai-risks-following-coldcard-exploit/">https://forklog.com/en/ledger-warns-of-ai-risks-following-coldcard-exploit/</a> <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>Certicom Research, "SEC 2: Recommended Elliptic Curve Domain Parameters", version 2.0, 27 January 2010, Table 1, which gives the curve used by Bitcoin and Ethereum (secp256k1) a security strength of 128 bits. <a href="https://www.secg.org/sec2-v2.pdf">https://www.secg.org/sec2-v2.pdf</a> . Daniel J. Bernstein and Tanja Lange, "SafeCurves", rho page, which puts the cost of the best known attack on secp256k1 at about 2^127.8 steps. <a href="https://safecurves.cr.yp.to/rho.html">https://safecurves.cr.yp.to/rho.html</a> <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>The four tools used for cross-checking: Ian Coleman's BIP39 tool, <a href="https://github.com/iancoleman/bip39">https://github.com/iancoleman/bip39</a> ; the bitcoiner.guide Seed Tool, <a href="https://github.com/BitcoinQnA/seedtool">https://github.com/BitcoinQnA/seedtool</a> , Bitcoin only; EntropyLab, <a href="https://entropylab.online">https://entropylab.online</a> , Bitcoin only; a browser version of Specter DIY, <a href="https://try.clavastack.com">https://try.clavastack.com</a> , whose operator is not confirmed (Specter DIY's own code: <a href="https://github.com/cryptoadvance/specter-diy">https://github.com/cryptoadvance/specter-diy</a> ). Chapter 23 says more about each. The last two are websites: if you try them, use the public test phrase only. Never type a real seed into any website. <a href="#fr-6-1">↩</a></p>
+</li>
+</ol>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch00-preface.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="ch02-when-randomness-fails.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch00-preface.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="ch02-when-randomness-fails.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+        <script>
+            // Replace mdBook's theme menu with a single toggle: Quiet paper <-> Ayu.
+            (function () {
+                const old = document.getElementById('theme-toggle');
+                const btn = old.cloneNode(true);  // the copy has none of book.js's menu handlers
+                old.parentNode.replaceChild(btn, old);
+                const isDark = () => document.documentElement.classList.contains('ayu');
+                function label() {
+                    const t = isDark() ? 'Switch to the light design (Quiet paper)' : 'Switch to the dark design (Ayu)';
+                    btn.title = t;
+                    btn.setAttribute('aria-label', t);
+                }
+                btn.addEventListener('click', function () {
+                    // book.js changes the theme when one of its menu buttons is clicked
+                    document.getElementById(isDark() ? 'quiet-paper' : 'ayu').click();
+                    label();
+                });
+                label();
+            })();
+        </script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
